@@ -1,0 +1,89 @@
+<div id="dlg-assets" class="scrim" hidden>
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="as-title">
+    <header><h2 id="as-title">Media</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="body">
+      <div class="as-tools">
+        <input id="as-q" class="field" type="search" placeholder="Filter by name" spellcheck="false" aria-label="Filter media">
+        <button class="btn" type="button" id="as-upload" title="Add an image from your computer">Upload…</button>
+      </div>
+      <form class="as-tools" id="as-urlform" novalidate>
+        <input id="as-url" class="field" type="url" placeholder="…or paste an image URL (https://…)" spellcheck="false" aria-label="Image URL" aria-describedby="as-url-err">
+        <button class="btn" type="submit">Use URL</button>
+      </form>
+      <p class="err" id="as-url-err" role="alert"></p>
+      <p class="muted" id="as-info"></p>
+      <div id="as-grid" role="list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="dlg-prompt" class="scrim" hidden>
+  <form class="dialog sm" role="dialog" aria-modal="true" aria-labelledby="pr-title" id="pr-form">
+    <header><h2 id="pr-title"></h2></header>
+    <div class="body"><label class="sr-only" for="pr-in" id="pr-label"></label><input id="pr-in" class="field" type="text" spellcheck="false" autocomplete="off" aria-describedby="pr-err"><p class="err" id="pr-err" role="alert"></p></div>
+    <footer><button class="btn" type="button" id="pr-cancel">Cancel</button><button class="btn pri" type="submit" id="pr-ok">OK</button></footer>
+  </form>
+</div>
+
+<div id="dlg-settings" class="scrim" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="st-title">
+    <header><h2 id="st-title">Settings</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="body">
+      <div class="sec"><h3>Presentation</h3>
+        <div class="row"><label for="st-footer">Footer text (F)</label><input id="st-footer" class="field" type="text" maxlength="120" placeholder="Defaults to the presentation name"></div>
+        <div class="row"><span class="lbl">Saved to</span><span class="muted" id="st-store"></span></div>
+        <div class="row"><span class="lbl">Slide order</span><span class="muted" id="st-order"></span><button class="btn" type="button" id="st-reset">Reset to file names</button></div>
+      </div>
+      <div class="sec"><h3>Appearance</h3>
+        <div class="row"><span class="lbl" id="st-theme-l">Theme</span><fieldset class="radios" id="st-theme" aria-labelledby="st-theme-l"><label><input type="radio" name="theme" value="auto">Auto</label><label><input type="radio" name="theme" value="light">Light</label><label><input type="radio" name="theme" value="dark">Dark</label></fieldset><span class="muted small">Auto follows your system</span></div>
+        <div class="row"><span class="lbl" id="st-accent-l">Accent color</span><fieldset class="swatches" id="st-accent" aria-labelledby="st-accent-l" aria-describedby="st-accent-name"></fieldset><span class="muted small" id="st-accent-name"></span></div>
+        <div class="row"><span class="lbl" id="st-prog-l">Progress bar color</span><fieldset class="swatches" id="st-prog" aria-labelledby="st-prog-l" aria-describedby="st-prog-name"></fieldset><span class="muted small" id="st-prog-name"></span></div>
+        <div class="row"><label for="st-fade">Fade between slides</label><input id="st-fade" type="checkbox"></div>
+        <div class="row"><label for="st-count">Countdown (minutes)</label><input id="st-count" class="field num" type="number" min="0" max="600" step="1" inputmode="numeric" aria-describedby="st-count-err st-count-hint"><span class="muted" id="st-count-hint">0 counts up</span></div>
+        <p class="err" id="st-count-err" role="alert"></p>
+        <div class="row"><label for="st-auto">Auto-update when files change</label><input id="st-auto" type="checkbox"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dlg-help" class="scrim" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="hp-title">
+    <header><h2 id="hp-title">Keyboard shortcuts</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="body">
+      <table class="keys" id="help-keys"><!-- built from KEYMAP in src/app/23-keyboard.js --></table>
+    </div>
+  </div>
+</div>
+
+<div id="dlg-summary" class="scrim" hidden>
+  <div class="dialog sm" role="dialog" aria-modal="true" aria-labelledby="sum-title">
+    <header><h2 id="sum-title">Export complete</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="body" id="sum-body"></div>
+  </div>
+</div>
+
+<div id="dlg-recent" class="scrim" hidden>
+  <div class="dialog sm" role="dialog" aria-modal="true" aria-labelledby="rc-title" aria-describedby="rc-hint">
+    <header><h2 id="rc-title">Recent Presentations</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div class="body"><ul id="rc-list" aria-labelledby="rc-title"></ul><p class="muted small" id="rc-hint"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> opens · <kbd>Delete</kbd> removes · <kbd>Esc</kbd> closes</p></div>
+  </div>
+</div>
+
+<div id="dlg-tour" class="scrim" hidden>
+  <div class="dialog sm" role="dialog" aria-modal="true" aria-labelledby="tr-title">
+    <div class="tour-bar" aria-hidden="true"><i id="tr-prog"></i></div>
+    <button class="ib tour-x" type="button" data-close aria-label="Close tour"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <div class="body" id="tr-body" aria-live="polite"></div>
+    <footer><span class="tour-dots" id="tr-dots" aria-hidden="true"></span><button class="btn" type="button" id="tr-back">Back</button><button class="btn pri" type="button" id="tr-next">Next</button></footer>
+  </div>
+</div>
+
+<div id="dlg-confirm" class="scrim" hidden>
+  <div class="dialog sm" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-body">
+    <header><h2 id="cf-title"></h2></header>
+    <div class="body" id="cf-body"></div>
+    <footer><button class="btn" type="button" id="cf-cancel">Cancel</button><button class="btn" type="button" id="cf-alt" hidden></button><button class="btn pri" type="button" id="cf-ok">OK</button></footer>
+  </div>
+</div>
+

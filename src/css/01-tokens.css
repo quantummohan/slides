@@ -1,0 +1,93 @@
+/* =====================================================================================
+   MATERIAL 3 EXPRESSIVE: colour roles, shapes, type and spring motion.
+   Every colour role is derived in OKLCH from one accent: --h (hue, degrees) and --c (chroma).
+   --c:0 gives a pure grey scheme (the default, "Graphite"). Settings › Accent color sets both.
+   ===================================================================================== */
+:root{
+  /* ---- accent: hue + chroma (set by Settings; 0 chroma = shades of grey) ---- */
+  --h:0;--c:0;
+  --h3:calc(var(--h) + 60);                 /* tertiary sits 60° round the colour wheel */
+  /* ---- colour roles: dark scheme ---- */
+  --primary:oklch(.84 calc(var(--c) * .9) var(--h));--on-primary:oklch(.26 calc(var(--c) * .8) var(--h));
+  --primary-container:oklch(.40 calc(var(--c) * .85) var(--h));--on-primary-container:oklch(.93 calc(var(--c) * .35) var(--h));
+  --secondary-container:oklch(.35 calc(var(--c) * .3) var(--h));--on-secondary-container:oklch(.92 calc(var(--c) * .2) var(--h));
+  --tertiary:oklch(.84 calc(var(--c) * .75) var(--h3));--tertiary-container:oklch(.40 calc(var(--c) * .6) var(--h3));--on-tertiary-container:oklch(.93 calc(var(--c) * .3) var(--h3));
+  --error:#f2b8b5;--on-error:#601410;--error-container:#8c1d18;--on-error-container:#f9dedc;
+  --surface:oklch(.17 calc(var(--c) * .08) var(--h));--surface-lowest:oklch(.14 calc(var(--c) * .06) var(--h));--surface-low:oklch(.20 calc(var(--c) * .08) var(--h));
+  --surface-mid:oklch(.22 calc(var(--c) * .09) var(--h));--surface-high:oklch(.26 calc(var(--c) * .1) var(--h));--surface-highest:oklch(.30 calc(var(--c) * .1) var(--h));
+  --on-surface:oklch(.92 calc(var(--c) * .06) var(--h));--on-surface-variant:oklch(.81 calc(var(--c) * .1) var(--h));
+  --outline:oklch(.64 calc(var(--c) * .1) var(--h));--outline-variant:oklch(.40 calc(var(--c) * .1) var(--h));
+  --scrim:rgba(0,0,0,.55);--shadow:rgba(0,0,0,.5);
+  --warn:#ffb95c;                         /* app extra: timer running late */
+  --stage:#000;                           /* behind slides, the same in both themes */
+  /* ---- fixed colours (same in both themes; every literal colour in the CSS lives here) ---- */
+  --slide-bg:#fff;                        /* a slide page before its own CSS paints */
+  --blank-dark:#000;--blank-light:#fff;   /* B and W blank screens */
+  --on-swatch:#fff;                       /* check mark on an accent swatch */
+  --glass-edge:color-mix(in srgb,#fff 14%,transparent);   /* top highlight of the frosted toolbar */
+  --prog-default:#3b82f6;                 /* progress line before a colour is chosen */
+  --rainbow:conic-gradient(from 0deg,#f44,#fb3,#4c4,#3bd,#46f,#c4f,#f44);   /* the custom-colour swatch */
+  /* ---- code editor ---- */
+  --code-fg:#e6e0e9;--caret:#fff;--mark:rgba(255,185,92,.3);--mark-cur:rgba(255,185,92,.65);
+  --t-tag:#8ecbff;--t-attr:#d0bcff;--t-str:#a6e3a1;--t-com:#938f99;--t-pun:#a09aa8;--t-kw:#ffb0c8;--t-num:#ffb86b;--t-fn:#82d2ff;--t-prop:#9ee7e0;--t-sel:#ffd479;--t-doc:#938f99;--t-lit:#ff9e64;
+
+  /* ---- derived tints (state layers follow M3: hover 8%, focus/press 12%) ---- */
+  --tint:color-mix(in srgb,var(--on-surface) 6%,transparent);
+  --tint2:color-mix(in srgb,var(--on-surface) 11%,transparent);
+  --p-soft:color-mix(in srgb,var(--primary) 16%,transparent);
+
+  /* ---- shape scale: expressive = round and generous ---- */
+  --sh-xs:8px;--sh-s:12px;--sh-m:16px;--sh-l:20px;--sh-xl:28px;--sh-xli:32px;--sh-full:999px;
+  /* ---- elevation ---- */
+  --el-1:0 1px 2px var(--shadow),0 1px 3px 1px color-mix(in srgb,var(--shadow) 50%,transparent);
+  --el-2:0 2px 6px 2px color-mix(in srgb,var(--shadow) 50%,transparent),0 1px 2px var(--shadow);
+  --el-3:0 8px 24px 4px color-mix(in srgb,var(--shadow) 60%,transparent),0 4px 8px var(--shadow);
+  /* ---- spacing (4dp grid) ---- */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  /* ---- type ---- */
+  --sans:"Google Sans Flex","Google Sans","Roboto Flex",Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  /* ---- motion: M3 Expressive motion scheme ----
+     Spatial springs (overshoot) are for things the user DOES: press, select, open a menu or dialog.
+     Hover never bounces: it expands and reveals on the emphasized-decelerate curve, smooth, no overshoot.
+     Effects (colour, opacity) use the flat effects curve. */
+  --spring-fast:cubic-bezier(.42,1.67,.21,.9);--d-spring-fast:.35s;   /* M3E fast spatial: press, toggles */
+  --bubbly:cubic-bezier(.38,1.21,.22,1);--d-bubbly:.5s;              /* M3E default spatial: menus, dialogs, selection */
+  --ease-reveal:cubic-bezier(.05,.7,.1,1);--d-reveal:.5s;            /* emphasized decelerate: every hover expand / reveal */
+  --fx:cubic-bezier(.34,.8,.34,1);                                    /* M3E default effects */
+  --d1:.15s;--d2:.2s;--d3:var(--d-bubbly);
+  --reveal:var(--d-reveal) var(--ease-reveal);
+  /* ---- transitions by kind of control: each component uses ONE of these, in its own file ----
+     surface = cards, tiles, list rows, sections · button = text buttons and the slide counter
+     icon = icon buttons · segment = connected button groups · swatch = colour swatches */
+  --t-surface:background var(--d2) var(--fx),color var(--d2) var(--fx),box-shadow var(--reveal),border-radius var(--reveal),corner-shape var(--morph),scale var(--d-spring-fast) var(--spring-fast);
+  --t-button:background var(--d1) var(--fx),color var(--d1) var(--fx),box-shadow var(--reveal),border-radius var(--morph),corner-shape var(--morph),padding var(--reveal),scale var(--d-spring-fast) var(--spring-fast),opacity var(--d1);
+  --t-icon:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph),scale var(--d-spring-fast) var(--spring-fast);
+  --t-segment:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph),padding var(--d3) var(--bubbly),scale var(--d-spring-fast) var(--spring-fast);
+  --t-swatch:box-shadow var(--reveal),border-radius var(--reveal),corner-shape var(--morph),scale var(--reveal);
+  /* ---- shape morph: circles and pills keep their radius; only the corner curve changes,
+     round -> squircle, on a smooth curve with no overshoot (so they never flash through a square) ---- */
+  --morph-ease:cubic-bezier(.2,.8,.2,1);--morph:var(--d3) var(--morph-ease);--morph-to:squircle;
+
+  --blur:saturate(150%) blur(20px);
+  --bar-h:56px; /* toolbar height; the footer matches it */
+  --nav-lift:14px; /* gap between the floating toolbar pill (and the page-number chip) and the screen edge */
+  color-scheme:dark;
+}
+:root[data-theme=light]{
+  --primary:oklch(.44 calc(var(--c) * 1) var(--h));--on-primary:#fff;
+  --primary-container:oklch(.90 calc(var(--c) * .45) var(--h));--on-primary-container:oklch(.26 calc(var(--c) * .7) var(--h));
+  --secondary-container:oklch(.91 calc(var(--c) * .2) var(--h));--on-secondary-container:oklch(.26 calc(var(--c) * .25) var(--h));
+  --tertiary:oklch(.50 calc(var(--c) * .8) var(--h3));--tertiary-container:oklch(.91 calc(var(--c) * .4) var(--h3));--on-tertiary-container:oklch(.26 calc(var(--c) * .6) var(--h3));
+  --error:#b3261e;--on-error:#fff;--error-container:#f9dedc;--on-error-container:#410e0b;
+  --surface:oklch(.985 calc(var(--c) * .04) var(--h));--surface-lowest:#fff;--surface-low:oklch(.965 calc(var(--c) * .05) var(--h));
+  --surface-mid:oklch(.95 calc(var(--c) * .06) var(--h));--surface-high:oklch(.93 calc(var(--c) * .07) var(--h));--surface-highest:oklch(.91 calc(var(--c) * .07) var(--h));
+  --on-surface:oklch(.22 calc(var(--c) * .08) var(--h));--on-surface-variant:oklch(.40 calc(var(--c) * .1) var(--h));
+  --outline:oklch(.56 calc(var(--c) * .08) var(--h));--outline-variant:oklch(.83 calc(var(--c) * .06) var(--h));
+  --scrim:rgba(29,27,32,.32);--shadow:rgba(40,30,60,.14);
+  --warn:#8b5000;
+  --code-fg:#1d1b20;--caret:#111;--mark:rgba(255,185,92,.45);--mark-cur:rgba(240,150,20,.7);
+  --t-tag:#0550ae;--t-attr:#7c3aed;--t-str:#0a7d33;--t-com:#79747e;--t-pun:#5f5a66;--t-kw:#b3261e;--t-num:#b35900;--t-fn:#7c3aed;--t-prop:#00696b;--t-sel:#953800;--t-doc:#79747e;--t-lit:#b3261e;
+  color-scheme:light;
+}
+

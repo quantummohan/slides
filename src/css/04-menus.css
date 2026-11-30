@@ -1,0 +1,21 @@
+/* =====================================================================================
+   MENUS
+   ===================================================================================== */
+.menu{position:absolute;z-index:56;min-width:248px;padding:var(--s2);border-radius:var(--sh-m);background:var(--surface-mid);box-shadow:var(--el-2);transform-origin:top center;animation:pop var(--d3) var(--bubbly)}
+/* menu items: the hover state layer expands across the row from the left */
+.menu button{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--sh-s);background:linear-gradient(var(--tint2),var(--tint2)) 0 0/0% 100% no-repeat;text-align:left;font-size:14px;transition:background-size var(--reveal),background-color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph)}
+.menu button:hover,.menu button:focus-visible{background-size:100% 100%;outline:none}
+.menu button:active{background:var(--secondary-container);border-radius:var(--sh-full)}
+.menu button .ico{width:20px;height:20px;flex:none;color:var(--on-surface-variant)}
+.menu button span{flex:1}
+.menu button kbd{font-size:11px;color:var(--on-surface-variant);background:none;padding:0}
+.menu button[aria-checked=true]{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:600}
+.menu hr{border:0;border-top:1px solid var(--outline-variant);margin:var(--s2) 4px}
+.menu [role=menuitemradio]::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--outline)}
+.menu [role=menuitemradio][aria-checked=true]::before{background:var(--primary);border-color:var(--primary)}
+.split{display:inline-flex;gap:2px}
+.split .btn:first-child{border-radius:var(--sh-full) var(--sh-xs) var(--sh-xs) var(--sh-full)}
+.split .btn:last-child{border-radius:var(--sh-xs) var(--sh-full) var(--sh-full) var(--sh-xs);padding:0 12px}
+.split .btn svg{width:18px;height:18px;transition:transform var(--d3) var(--bubbly)}
+.split .btn[aria-expanded=true] svg{transform:rotate(180deg)}
+

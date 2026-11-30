@@ -1,0 +1,18 @@
+/* ---------- tooltips: names every icon on hover / keyboard focus (replaces the slow native title tooltip) ---------- */
+#tip{position:fixed;z-index:250;left:0;top:0;max-width:calc(100vw - 12px);padding:6px 10px;border-radius:var(--sh-xs);background:var(--on-surface);color:var(--surface);
+  font-size:12.5px;font-weight:500;line-height:1.35;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; /* every tooltip on one line */box-shadow:var(--el-2);
+  opacity:0;scale:.9;transform-origin:var(--tip-o,center bottom);transition:opacity .15s var(--fx),scale .3s var(--ease-reveal)}
+#tip.nav{font-size:14px;font-weight:600}
+#tip.show{opacity:1;scale:1}
+
+/* ---------- toasts: M3 snackbar ---------- */
+#toasts{position:fixed;z-index:200;left:50%;top:16px;transform:translateX(-50%);display:flex;flex-direction:column;gap:var(--s2);align-items:center;width:min(560px,calc(100vw - 24px));pointer-events:none}
+.toast{display:flex;align-items:center;gap:var(--s3);padding:8px 8px 8px 18px;min-height:52px;border-radius:var(--sh-m);background:var(--on-surface);color:var(--surface);box-shadow:var(--el-3);pointer-events:auto;animation:pop var(--d3) var(--bubbly);max-width:100%;font-weight:500}
+.toast.error{background:var(--error-container);color:var(--on-error-container)}
+.toast.error::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--error);color:var(--on-error);font-weight:800;font-size:13px}
+.toast span{flex:1;min-width:0;overflow-wrap:anywhere}
+.toast button{flex:none;border:0;background:transparent;color:var(--primary-container);font-weight:700;padding:8px 14px;border-radius:var(--sh-full);transition:background var(--d1),corner-shape var(--morph)}
+.toast.error button{color:inherit}
+.toast button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+.toast .tx{opacity:.75;padding:8px 10px}
+

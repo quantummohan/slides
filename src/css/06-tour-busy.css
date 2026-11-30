@@ -1,0 +1,34 @@
+/* ---------- welcome tour ---------- */
+#dlg-tour .dialog{position:relative;width:min(440px,100%);overflow:hidden;text-align:center}
+.tour-bar{height:4px;margin:12px 56px 0;border-radius:4px;background:var(--secondary-container);overflow:hidden}
+.tour-bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--primary);transition:width var(--d3) var(--ease-reveal)}
+.tour-x{position:absolute;top:var(--s2);right:var(--s2);z-index:1}
+#dlg-tour .body{min-height:270px;padding:28px 28px 8px}
+.tour-step{display:flex;flex-direction:column;align-items:center;animation:rise var(--d3) var(--bubbly) both}
+.tour-ico{display:grid;place-items:center;width:76px;height:76px;margin-bottom:var(--s4);border-radius:38%;background:var(--tertiary-container);color:var(--on-tertiary-container);animation:morph 10s ease-in-out infinite}
+.tour-ico>svg{width:32px;height:32px}
+.tour-ico>svg.logo{width:46px;height:46px;padding:0;background:none;box-shadow:none;border-radius:0;color:var(--on-surface);animation:spin 24s linear infinite}
+.tour-ico>svg.credit-gh{width:32px;height:32px;fill:currentColor;stroke:none}
+.tour-step h2{margin:0 0 10px;font-size:26px;font-weight:700;letter-spacing:-.015em}
+.tour-step p{margin:0 0 10px;color:var(--on-surface-variant);line-height:1.6}
+.tour-step ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px;text-align:left;width:100%}
+.tour-step li{color:var(--on-surface-variant);padding:12px 16px;background:var(--surface-highest);border-radius:var(--sh-xs);line-height:1.55;transition:var(--t-surface)}
+.tour-step li:first-child{border-radius:var(--sh-l) var(--sh-l) var(--sh-xs) var(--sh-xs)}
+.tour-step li:last-child{border-radius:var(--sh-xs) var(--sh-xs) var(--sh-l) var(--sh-l)}
+.tour-step li:only-child{border-radius:var(--sh-l)}
+.tour-step li b{color:var(--on-surface)}
+.tour-step .tour-gh{display:inline-flex;align-items:center;gap:var(--s2);margin-top:6px;padding:10px 18px;border-radius:var(--sh-full);background:var(--secondary-container);color:var(--on-secondary-container);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;max-width:100%;transition:border-radius var(--morph),corner-shape var(--morph),box-shadow var(--d2)}
+.tour-step .tour-gh:hover,.tour-step .tour-gh:focus-visible{box-shadow:var(--el-1)}
+.tour-step .tour-gh:active{corner-shape:var(--morph-to)}
+.tour-step .tour-sign{margin:14px 0 8px;font-size:12px;color:var(--on-surface-variant);text-wrap:balance}
+.tour-sign b{color:var(--on-surface)}
+#dlg-tour footer{align-items:center}
+.tour-dots{flex:none;display:flex;gap:6px;margin-right:auto}
+.tour-dots i{width:8px;height:8px;border-radius:50%;background:var(--outline-variant);transition:width var(--d3) var(--bubbly),background var(--d2)}
+.tour-dots i.on{width:24px;border-radius:4px;background:var(--primary)}
+body.dropping::after{content:"Drop your folder or files to open them";position:fixed;inset:16px;border:3px dashed var(--primary);border-radius:var(--sh-xl);background:color-mix(in srgb,var(--primary-container) 85%,transparent);color:var(--on-primary-container);display:grid;place-items:center;font-size:28px;font-weight:700;z-index:100;pointer-events:none;animation:fadein var(--d2)}
+
+/* ---------- busy overlay ---------- */
+#busy{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:var(--scrim);animation:fadein .2s .15s both}
+.busy-card{display:flex;align-items:center;gap:var(--s4);padding:20px 28px;border-radius:var(--sh-xl);background:var(--surface-high);box-shadow:var(--el-3);font-weight:500}
+

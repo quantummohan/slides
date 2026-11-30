@@ -1,0 +1,71 @@
+<main id="home" hidden aria-labelledby="home-title">
+  <canvas id="home-dots" aria-hidden="true"></canvas>
+  <button class="ib" type="button" id="home-gear" aria-label="Settings and theme" title="Settings and theme"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+  <svg class="logo home-logo" viewBox="-52 -52 104 104" aria-hidden="true" focusable="false">
+    <circle r="50" fill="#fff"/>
+    <path d="M0,-50 A50,50 0 0,1 0,50 A25,25 0 0,1 0,0 A25,25 0 0,0 0,-50Z" fill="#000"/>
+    <circle cy="-25" r="7" fill="#000"/>
+    <circle cy="25" r="7" fill="#fff"/>
+    <circle r="50" fill="none" stroke="currentColor" stroke-width="1.6"/>
+  </svg>
+  <div class="home-in">
+    <h1 id="home-title">Slides</h1>
+    <!-- Symbol cards stacked in a column. Hover or keyboard focus slides each card open sideways to show its live controls. -->
+    <div class="choices hcards" role="group" aria-label="Start">
+      <section class="hcard" aria-label="Open a presentation">
+        <div class="hc-head">
+          <button class="choice hc-main" type="button" id="home-open" data-act="open" aria-haspopup="menu" aria-expanded="false" aria-controls="home-menu" aria-keyshortcuts="O" aria-label="Open a presentation" title="Open a presentation (O)"><svg aria-hidden="true"><use href="#i-folder"/></svg></button>
+          <kbd class="hc-key" aria-hidden="true">O</kbd>
+        </div>
+        <div class="hc-more"><div class="hc-in">
+          <div class="hc-acts">
+            <button class="hc-act" type="button" data-go="folder" aria-label="Open a folder, auto-update" title="Folder · auto-update"><svg aria-hidden="true"><use href="#i-folder"/></svg></button>
+            <button class="hc-act" type="button" data-go="files" aria-label="Open files" title="Files · slides or combined.html"><svg aria-hidden="true"><use href="#i-file"/></svg></button>
+            <button class="hc-act" type="button" data-go="recent" aria-label="Recent presentations" title="Recent presentations (R)" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#i-recent"/></svg><b class="hc-badge" id="home-recent-n" aria-hidden="true">0</b></button>
+          </div>
+          <p class="hc-note" title="Or drop a folder anywhere"><svg aria-hidden="true"><use href="#i-drop"/></svg><span class="sr-only">Or drop a folder anywhere on the page</span></p>
+        </div></div>
+      </section>
+      <section class="hcard" aria-label="New slide">
+        <div class="hc-head">
+          <button class="choice hc-main" type="button" data-act="code" aria-keyshortcuts="C" aria-label="New slide" title="New slide (C)"><svg aria-hidden="true"><use href="#i-code"/></svg></button>
+          <kbd class="hc-key" aria-hidden="true">C</kbd>
+        </div>
+        <div class="hc-more"><div class="hc-in">
+          <div class="hc-acts">
+            <button class="hc-act" type="button" data-go="blank" aria-label="Blank slide" title="Blank slide"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <button class="hc-act" type="button" data-go="starter" aria-label="New slide from a template" title="Template"><svg aria-hidden="true"><use href="#i-template"/></svg></button>
+          </div>
+          <fieldset class="hc-seg" id="home-edmode" aria-label="Editor opens in">
+            <label title="Design: drag and type on the slide"><input type="radio" name="edmode-home" value="design" aria-label="Design mode"><svg aria-hidden="true"><use href="#i-cursor"/></svg></label>
+            <label title="Inspect: click to find the source"><input type="radio" name="edmode-home" value="pick" aria-label="Inspect mode"><svg aria-hidden="true"><use href="#i-target"/></svg></label>
+            <label title="Code view"><input type="radio" name="edmode-home" value="off" aria-label="Code view"><svg aria-hidden="true"><use href="#i-code"/></svg></label>
+          </fieldset>
+        </div></div>
+      </section>
+      <section class="hcard" aria-label="Appearance">
+        <div class="hc-head">
+          <span class="hc-main hc-tile" aria-hidden="true"><svg aria-hidden="true"><use href="#i-palette"/></svg></span>
+        </div>
+        <div class="hc-more"><div class="hc-in">
+          <fieldset class="hc-seg" id="home-theme" aria-label="Theme">
+            <label title="Auto: follows your system"><input type="radio" name="theme-home" value="auto" aria-label="Auto theme"><svg aria-hidden="true"><use href="#i-auto"/></svg></label>
+            <label title="Light"><input type="radio" name="theme-home" value="light" aria-label="Light theme"><svg aria-hidden="true"><use href="#i-sun"/></svg></label>
+            <label title="Dark"><input type="radio" name="theme-home" value="dark" aria-label="Dark theme"><svg aria-hidden="true"><use href="#i-theme"/></svg></label>
+          </fieldset>
+          <fieldset class="swatches sm" id="home-accent" aria-label="Accent color"></fieldset>
+        </div></div>
+      </section>
+    </div>
+    <div id="home-menu" class="menu" role="menu" aria-labelledby="home-open" hidden></div>
+    <p class="home-hint"><span title="Drop a folder anywhere"><svg aria-hidden="true"><use href="#i-drop"/></svg></span><span class="dot" aria-hidden="true"></span><span title="Keyboard shortcuts (?)"><svg aria-hidden="true"><use href="#i-keys"/></svg><kbd>?</kbd></span><span class="dot" aria-hidden="true"></span><button class="ib" type="button" id="home-tour" aria-label="Getting started tour" title="Getting started tour"><svg aria-hidden="true"><use href="#i-tour"/></svg></button></p>
+    <p class="home-note" id="home-note" hidden></p>
+    <a class="credit hud" href="https://github.com/quantummohan" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mohan P. Opens github.com/quantummohan in a new tab">
+      <span class="credit-ver" aria-hidden="true">V3</span><span class="fsep" aria-hidden="true"></span>
+      <svg class="credit-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span class="credit-by">Developed by <b>Mohan P</b></span>
+      <span class="credit-handle" aria-hidden="true">@quantummohan ↗</span>
+    </a>
+  </div>
+</main>
+

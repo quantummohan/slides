@@ -1,0 +1,179 @@
+<section id="editor" class="layer" hidden role="dialog" aria-modal="true" aria-label="Slide editor">
+  <div class="bar ed-bar">
+    <div class="ed-name">
+      <label class="sr-only" for="ed-name">File name</label>
+      <input id="ed-name" class="field" type="text" spellcheck="false" autocomplete="off" aria-describedby="ed-name-err" placeholder="slide-1.html" title="File path inside the presentation">
+      <p class="err" id="ed-name-err" role="alert"></p>
+    </div>
+    <span class="dirty" id="ed-dirty" hidden title="Unsaved changes"><span class="sr-only">Unsaved changes</span></span>
+    <span class="ed-status" id="ed-status" aria-live="polite"></span>
+    <span class="grow"></span>
+    <div class="seg" role="group" aria-label="Preview mode">
+      <button class="btn" type="button" id="ed-design" aria-pressed="false" title="Design: select, move, resize and type directly on the slide (D)">Design</button>
+      <button class="btn" type="button" id="ed-pick" aria-pressed="false" title="Inspect: click an element to jump to its source, CSS rules and JS references">Inspect</button>
+    </div>
+    <button class="btn" type="button" id="ed-codebtn" aria-pressed="true" title="Show or hide the code">Code</button>
+    <button class="btn" type="button" id="ed-assets" title="Insert a picture or file from the presentation">Media</button>
+    <button class="btn" type="button" id="ed-findbtn" title="Find (Ctrl+F)">Find</button>
+    <div class="split" role="group" aria-label="New slide">
+      <button class="btn" type="button" id="ed-next" aria-keyshortcuts="Alt+N">+ New slide</button><button class="btn" type="button" id="ed-next-more" aria-label="Layout for the new slide" aria-haspopup="menu" aria-expanded="false" aria-controls="ed-next-menu" title="Layout for the new slide"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+    </div>
+    <div id="ed-next-menu" class="menu" role="menu" aria-label="New slide layout" hidden></div>
+    <button class="btn pri" type="button" id="ed-save" title="Save (Ctrl+S)">Save</button>
+    <button class="ib" type="button" id="ed-close" aria-label="Close editor" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="ed-main">
+    <aside id="ds-panel" hidden aria-label="Format pane">
+      <!-- Format pane. Every box in #ds-boxes can be dragged by its grip; the order and open/closed state are saved (settings.dsOrder, settings.dsClosed). -->
+
+      <!-- BOX: nothing selected (hint) -->
+      <div class="ds-box ds-none" id="ds-none">
+        <p class="ds-hint flush">Click an element on the slide to select it. Double-click text to type.</p>
+        <details class="ds-keys"><summary>Shortcuts</summary>
+          <p class="ds-hint flush">Drag to move (hold <kbd>Alt</kbd> to stop snapping) · pull a handle to resize<br><kbd>Del</kbd> delete · <kbd>Ctrl D</kbd> duplicate · <kbd>Ctrl C</kbd>/<kbd>V</kbd> copy, paste<br>arrows nudge (<kbd>⇧</kbd> ×10) · <kbd>Enter</kbd> edit text · <kbd>Esc</kbd> parent · <kbd>Ctrl Z</kbd> undo</p>
+        </details>
+      </div>
+
+      <div id="ds-boxes">
+        <!-- BOX: progressive reveal (kept first: used most often) -->
+        <div class="ds-box ds-sel ds-box-reveal" data-sec="reveal" hidden>
+          <label class="ds-check ds-reveal" title="Hidden until the next key press while presenting (adds class=&quot;fragment&quot;)"><input type="checkbox" id="ds-frag"> Build in on a later click</label><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Build in box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span>
+        </div>
+
+        <!-- BOX: selected element (name, parents, actions, text formatting while typing) -->
+        <div class="ds-box ds-sel" data-sec="element" hidden>
+          <nav class="ds-trail" id="ds-trail" aria-label="Parents of the selection"></nav>
+          <div class="ds-head"><b id="ds-name"></b><button class="ib" type="button" data-do="parent" title="Select container (Esc)" aria-label="Select container"><svg aria-hidden="true"><use href="#i-parent"/></svg></button><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Selection box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></div>
+          <div class="ds-tools">
+            <button class="ib" type="button" data-do="edit" title="Edit text (Enter or double-click)" aria-label="Edit text"><svg aria-hidden="true"><use href="#i-edit-2"/></svg></button>
+            <button class="ib" type="button" data-do="duplicate" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><svg aria-hidden="true"><use href="#i-duplicate"/></svg></button>
+            <button class="ib" type="button" data-do="earlier" title="Move earlier among its siblings" aria-label="Move earlier"><svg aria-hidden="true"><use href="#i-earlier"/></svg></button>
+            <button class="ib" type="button" data-do="later" title="Move later among its siblings" aria-label="Move later"><svg aria-hidden="true"><use href="#i-later"/></svg></button>
+            <button class="ib" type="button" data-do="front" title="Bring forward" aria-label="Bring forward"><svg aria-hidden="true"><use href="#i-front"/></svg></button>
+            <button class="ib" type="button" data-do="back" title="Send backward" aria-label="Send backward"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+            <span class="grow"></span>
+            <button class="ib bad" type="button" data-do="delete" title="Delete (Del)" aria-label="Delete"><svg aria-hidden="true"><use href="#i-delete"/></svg></button>
+          </div>
+          <div class="ds-tools" id="ds-rt" hidden>
+            <button class="ib" type="button" data-x="bold" title="Bold selection (Ctrl+B)" aria-label="Bold"><b>B</b></button><button class="ib" type="button" data-x="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button><button class="ib" type="button" data-x="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button><button class="ib" type="button" data-x="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+            <button class="ib" type="button" data-x="createLink" title="Link the selected text" aria-label="Link"><svg aria-hidden="true"><use href="#i-createlink"/></svg></button>
+            <button class="ib" type="button" data-x="removeFormat" title="Clear formatting of the selection" aria-label="Clear formatting">T<sub>x</sub></button>
+            <button class="btn pri sm" type="button" data-do="done" title="Finish editing (Esc)">Done</button>
+          </div>
+        </div>
+
+        <!-- BOX: Footer (slide-level: shown whether or not something is selected) -->
+        <details class="ds-box" data-sec="footer"><summary><span class="ds-st">Footer</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Footer box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="dr"><span>Text</span><input type="text" id="ds-foot" maxlength="200" placeholder="Add footer to this slide" aria-label="Footer text" title="Small text pinned to the bottom of this slide. Press Enter to apply; clear it to remove the footer."></div>
+          <div class="dr"><span>Size</span><div class="f"><input type="number" id="ds-foot-size" min="6" max="60" step="1" class="narrow" aria-label="Footer text size (px)" title="Footer text size (px)"><span class="ds-unit">px</span></div></div>
+          <div class="dr"><span>Align</span><div class="f"><button class="ib" type="button" data-foot-al="left" title="Footer on the left" aria-label="Footer on the left"><svg aria-hidden="true"><use href="#i-talign-left"/></svg></button><button class="ib" type="button" data-foot-al="center" title="Footer in the centre" aria-label="Footer in the centre"><svg aria-hidden="true"><use href="#i-talign-center"/></svg></button><button class="ib" type="button" data-foot-al="right" title="Footer on the right" aria-label="Footer on the right"><svg aria-hidden="true"><use href="#i-talign-right"/></svg></button></div></div>
+          <div class="dr"><span></span><button class="btn" type="button" id="ds-foot-del" title="Remove the footer from this slide">Remove footer</button></div>
+        </div></details>
+
+        <!-- BOX: Text -->
+        <details class="ds-box ds-sel" data-sec="text" hidden data-g="text"><summary><span class="ds-st">Text</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Text box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="dr"><span>Font</span><select data-css="font-family" aria-label="Font"><option value="">Inherit</option><option value="system-ui, -apple-system, 'Segoe UI', sans-serif">Sans</option><option value="Georgia, 'Times New Roman', serif">Serif</option><option value="ui-monospace, Menlo, Consolas, monospace">Mono</option><option value="'Inter', system-ui, sans-serif">Inter</option><option value="'Helvetica Neue', Arial, sans-serif">Helvetica</option></select></div>
+          <div class="dr"><span>Size</span><div class="f"><button class="ib" type="button" data-fs="-1" title="Smaller (−2px)" aria-label="Smaller text">A−</button><input type="number" data-css="font-size" data-unit="px" min="1" max="1000" step="1" title="Font size (px)" aria-label="Font size"><button class="ib" type="button" data-fs="1" title="Bigger (+2px)" aria-label="Bigger text">A+</button></div></div>
+          <div class="dr"><span>Weight</span><select data-css="font-weight" aria-label="Font weight"><option value="">Inherit</option><option value="300">Light</option><option value="400">Regular</option><option value="500">Medium</option><option value="600">Semibold</option><option value="700">Bold</option><option value="800">Heavy</option></select></div>
+          <div class="dr"><span>Style</span><div class="f"><button class="ib" type="button" data-tog="font-style" title="Italic" aria-label="Italic"><i>I</i></button><button class="ib" type="button" data-tog="text-decoration" title="Underline" aria-label="Underline"><u>U</u></button></div></div>
+          <div class="dr"><span>Align</span><div class="f"><button class="ib" type="button" data-set="text-align" data-v="left" title="Align text left" aria-label="Align text left"><svg aria-hidden="true"><use href="#i-talign-left"/></svg></button><button class="ib" type="button" data-set="text-align" data-v="center" title="Center text" aria-label="Center text"><svg aria-hidden="true"><use href="#i-talign-center"/></svg></button><button class="ib" type="button" data-set="text-align" data-v="right" title="Align text right" aria-label="Align text right"><svg aria-hidden="true"><use href="#i-talign-right"/></svg></button></div></div>
+          <div class="dr"><span>Color</span><div class="f"><input type="color" data-css="color" title="Text color" aria-label="Text color"><input type="text" data-css="color" placeholder="inherit" spellcheck="false" aria-label="Text color value"><button class="ib" type="button" data-clear="color" title="Inherit" aria-label="Clear text color">✕</button></div></div>
+          <div class="sw" data-sw="color" aria-label="Colors used on this slide"></div>
+          <div class="dr"><span>Line height</span><input type="number" data-css="line-height" step="0.05" min="0" title="Line height (× font size)" aria-label="Line height"></div>
+          <div class="dr"><span>Letters</span><input type="number" data-css="letter-spacing" data-unit="px" step="0.5" title="Letter spacing (px)" aria-label="Letter spacing"></div>
+        </div></details>
+
+        <!-- BOX: Picture -->
+        <details class="ds-box ds-sel" data-sec="img" hidden data-g="img"><summary><span class="ds-st">Picture</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Picture box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="dr"><span>Picture</span><div class="f"><input type="text" data-attr="src" spellcheck="false" aria-label="Picture source"><button class="ib" type="button" data-do="replace" title="Change picture: choose or upload one" aria-label="Change picture">…</button></div></div>
+          <div class="dr"><span>Alt text</span><input type="text" data-attr="alt" aria-label="Alt text"></div>
+          <div class="dr"><span>Fit</span><select data-css="object-fit" aria-label="Picture fit"><option value="">Default</option><option value="contain">Fit</option><option value="cover">Fill</option><option value="fill">Stretch</option></select></div>
+        </div></details>
+
+        <!-- BOX: Link -->
+        <details class="ds-box ds-sel" data-sec="link" hidden data-g="link"><summary><span class="ds-st">Link</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Link box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="dr"><span>URL</span><input type="text" data-attr="href" spellcheck="false" aria-label="Link URL"></div>
+        </div></details>
+
+        <!-- BOX: Fill & line -->
+        <details class="ds-box ds-sel" data-sec="fill" hidden><summary><span class="ds-st">Fill &amp; line</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Fill & line box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="dr"><span>Fill</span><div class="f"><input type="color" data-css="background" title="Fill color" aria-label="Fill color"><input type="text" data-css="background" placeholder="none" spellcheck="false" title="Any CSS background, e.g. a gradient" aria-label="Fill value"><button class="ib" type="button" data-clear="background" title="No fill" aria-label="Clear fill">✕</button></div></div>
+          <div class="sw" data-sw="background" aria-label="Colors used on this slide"></div>
+          <div class="dr"><span>Line</span><div class="f"><input type="number" data-css="border-width" data-unit="px" min="0" step="1" class="narrow" title="Width (px)" aria-label="Line width"><select data-css="border-style" aria-label="Line style"><option value="">—</option><option value="none">None</option><option value="solid">Solid</option><option value="dashed">Dashed</option><option value="dotted">Dotted</option><option value="double">Double</option></select><input type="color" data-css="border-color" title="Line color" aria-label="Line color"></div></div>
+          <div class="dr"><span>Radius</span><input type="number" data-css="border-radius" data-unit="px" min="0" step="1" aria-label="Corner radius"></div>
+          <div class="dr"><span>Padding</span><input type="number" data-css="padding" data-unit="px" min="0" step="1" aria-label="Padding"></div>
+          <div class="dr"><span>Shadow</span><select data-css="box-shadow" aria-label="Shadow"><option value="">As styled</option><option value="none">None</option><option value="0 4px 14px rgba(0,0,0,.25)">Soft</option><option value="0 14px 40px rgba(0,0,0,.45)">Deep</option><option value="0 0 0 3px currentColor">Outline</option><option value="0 0 30px rgba(142,162,255,.6)">Glow</option></select></div>
+          <div class="dr"><span>Opacity</span><div class="f"><input type="range" data-css="opacity" min="0" max="100" data-scale="0.01" aria-label="Opacity"><output id="ds-op"></output></div></div>
+        </div></details>
+
+        <!-- BOX: Align -->
+        <details class="ds-box ds-sel" data-sec="align" hidden data-g="lay"><summary title="Aligns within the element's container; flow elements are free-positioned first"><span class="ds-st">Align</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Align box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="ds-tools top">
+            <button class="ib" type="button" data-align="left" title="Align left edge" aria-label="Align left"><svg aria-hidden="true"><use href="#i-align-left"/></svg></button>
+            <button class="ib" type="button" data-align="center" title="Align center" aria-label="Align center"><svg aria-hidden="true"><use href="#i-align-center"/></svg></button>
+            <button class="ib" type="button" data-align="right" title="Align right edge" aria-label="Align right"><svg aria-hidden="true"><use href="#i-align-right"/></svg></button>
+            <button class="ib" type="button" data-align="top" title="Align top edge" aria-label="Align top"><svg aria-hidden="true"><use href="#i-align-top"/></svg></button>
+            <button class="ib" type="button" data-align="middle" title="Align middle" aria-label="Align middle"><svg aria-hidden="true"><use href="#i-align-middle"/></svg></button>
+            <button class="ib" type="button" data-align="bottom" title="Align bottom edge" aria-label="Align bottom"><svg aria-hidden="true"><use href="#i-align-bottom"/></svg></button>
+          </div>
+        </div></details>
+
+        <!-- BOX: Position & size -->
+        <details class="ds-box ds-sel" data-sec="pos" hidden data-g="lay"><summary><span class="ds-st">Position &amp; size</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Position & size box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="q4"><label><i>X</i><input type="number" data-lay="x" step="any" aria-label="X"></label><label><i>Y</i><input type="number" data-lay="y" step="any" aria-label="Y"></label><label><i>W</i><input type="number" data-lay="w" step="any" min="0" placeholder="auto" aria-label="Width"></label><label><i>H</i><input type="number" data-lay="h" step="any" min="0" placeholder="auto" aria-label="Height"></label></div>
+          <p class="ds-hint" id="ds-units"></p>
+          <div class="dr"><span>Rotate</span><input type="number" data-css="rotate" data-unit="deg" step="1" placeholder="0" aria-label="Rotation in degrees"></div>
+          <div class="dr"><span>Order</span><input type="number" data-css="z-index" step="1" placeholder="auto" title="z-index" aria-label="Order (z-index)"></div>
+          <div class="dr"><span></span><button class="btn" type="button" data-do="free" title="Take it out of the page flow so it can be placed anywhere">Free-position</button></div>
+        </div></details>
+
+        <!-- BOX: Advanced -->
+        <details class="ds-box ds-sel" data-sec="adv" hidden><summary><span class="ds-st">Advanced</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Advanced box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body">
+          <div class="dr"><span>id</span><input type="text" data-attr="id" spellcheck="false" aria-label="id"></div>
+          <div class="dr"><span>class</span><input type="text" data-attr="class" spellcheck="false" aria-label="class"></div>
+          <div class="dr"><span></span><button class="btn" type="button" data-do="clearstyle" title="Remove the element's style attribute">Reset style</button></div>
+        </div></details>
+
+      <!-- BOX: Insert -->
+      <details class="ds-box" data-sec="insert"><summary><span class="ds-st">Insert</span><span class="ds-grip" role="button" tabindex="0" aria-label="Move the Insert box (drag, or Alt+↑/↓)" title="Drag to move this box · Alt+↑/↓"><svg aria-hidden="true"><use href="#i-grip"/></svg></span></summary><div class="ds-body"><div class="ds-ins">
+        <button type="button" data-ins="text" title="Text box"><svg aria-hidden="true"><use href="#i-text"/></svg>Text</button>
+        <button type="button" data-ins="heading" title="Heading"><svg aria-hidden="true"><use href="#i-heading"/></svg>Heading</button>
+        <button type="button" data-ins="list" title="Bulleted list"><svg aria-hidden="true"><use href="#i-list"/></svg>Bullets</button>
+        <button type="button" data-ins="image" title="Picture from the presentation, your computer, or a URL"><svg aria-hidden="true"><use href="#i-image"/></svg>Picture</button>
+        <button type="button" data-ins="rect" title="Rectangle"><svg aria-hidden="true"><use href="#i-rect"/></svg>Rectangle</button>
+        <button type="button" data-ins="ellipse" title="Oval"><svg aria-hidden="true"><use href="#i-ellipse"/></svg>Oval</button>
+        <button type="button" data-ins="line" title="Line"><svg aria-hidden="true"><use href="#i-line"/></svg>Line</button>
+        <button type="button" data-ins="button" title="Button or link"><svg aria-hidden="true"><use href="#i-button"/></svg>Button</button>
+      </div></div></details>
+      </div>
+    </aside>
+    <div class="ed-split" id="ed-split" hidden role="separator" aria-orientation="vertical" aria-label="Resize the Format pane" tabindex="0" title="Drag to resize · double-click to reset"></div>
+    <div class="ed-right">
+      <div id="ed-pv">
+        <div class="ed-canvas" id="ed-canvas"></div>
+        <div id="ed-pickhint" class="hud" hidden></div>
+        <div id="ed-hover" class="hbox" hidden></div>
+        <div id="ed-box" class="hbox" hidden></div>
+        <div id="ed-refs" hidden></div>
+        <div class="state" id="ed-pv-state" hidden></div>
+      </div>
+      <div class="ed-hsplit" id="ed-hsplit" role="separator" aria-orientation="horizontal" aria-label="Resize preview and code" tabindex="0" title="Drag to resize · double-click to fit the 16:10 preview"></div>
+      <div class="ed-code" id="ed-code">
+        <div class="ed-gutter" aria-hidden="true"><pre id="ed-lines">1</pre></div>
+        <div class="ed-scroll">
+          <div id="ed-curline"></div>
+          <pre id="ed-marks" aria-hidden="true"></pre>
+          <pre id="ed-hl" aria-hidden="true"></pre>
+          <textarea id="ed-ta" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="Slide HTML source" aria-describedby="ed-hint"></textarea>
+        </div>
+        <span class="ed-hint" id="ed-hint">Tab indents · Ctrl+/ comments · Ctrl+M lets Tab move focus</span>
+        <div id="ed-find" hidden role="search">
+          <input id="ed-fq" class="field" type="text" placeholder="Find" spellcheck="false" autocomplete="off" aria-label="Find in source">
+          <span id="ed-fn" aria-live="polite">0/0</span>
+          <button type="button" data-f="-1" title="Previous (Shift+Enter)" aria-label="Previous match">↑</button><button type="button" data-f="1" title="Next (Enter)" aria-label="Next match">↓</button><button type="button" data-f="0" title="Close (Esc)" aria-label="Close find">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+

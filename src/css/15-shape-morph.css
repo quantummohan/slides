@@ -1,0 +1,12 @@
+/* =====================================================================================
+   SHAPE MORPH SYSTEM (M3 Expressive): every circle and pill rests round; PRESS and SELECTION
+   morph it toward a squircle. Hover keeps its shape, so hovering stays calm.
+   ===================================================================================== */
+.ib,.btn,.count,.hc-main,.hc-act,.swatch,.sw button,#ed-find button,.credit,.tour-gh,.toast button{corner-shape:round}
+.ib:active:not(:disabled),.btn:active:not(:disabled),.count:active,.toast button:active{corner-shape:var(--morph-to)}
+/* browsers without corner-shape: a radius change toward a rounded square instead */
+@supports not (corner-shape:squircle){
+  .hcard:is(:hover,:focus-within) .hc-main,.hc-act:active,.swatch:has(input:checked),.swatch.on,.sw button:active,#ed-find button:active{border-radius:32%}
+  .ib:is(:active,[aria-pressed=true]):not(:disabled),.btn:is(:active,[aria-pressed=true]):not(:disabled),.count:active,.tour-step .tour-gh:active{border-radius:14px}
+}
+

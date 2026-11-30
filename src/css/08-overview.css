@@ -1,0 +1,58 @@
+/* =====================================================================================
+   LAYERS: overview, editor, dialogs
+   ===================================================================================== */
+.layer{position:fixed;inset:0;z-index:60}
+#overview{--ov-size:320px;background:var(--surface);display:flex;flex-direction:column;animation:fadein .2s}
+.bar{display:flex;align-items:center;gap:var(--s2);padding:12px 20px;background:var(--surface-mid);flex-wrap:wrap}
+.bar h2{margin:0 6px 0 4px;font-size:24px;font-weight:700;letter-spacing:-.01em}
+#ov-count{font-size:13px;font-weight:600;padding:4px 12px;border-radius:var(--sh-s);background:var(--secondary-container);color:var(--on-secondary-container)}
+#ov-count:empty{display:none}
+#ov-grid{position:relative;flex:1;overflow:auto;padding:var(--s5) var(--s5) 100px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--ov-size),100%),1fr));gap:var(--s4);align-content:start;outline:none}
+#ov-grid:focus-visible{outline:none}
+.ov-size{display:inline-flex;align-items:center;gap:var(--s2);padding:0 var(--s2);color:var(--on-surface-variant)}
+.ov-size svg{width:20px;height:20px}
+.ov-size input{width:120px}
+/* cards (they are moved by script, so the card itself never gets a CSS transform) */
+.card{position:relative;border-radius:var(--sh-l);padding:8px;background:var(--surface-low);user-select:none;-webkit-user-select:none;transition:var(--t-surface)}
+.card:hover{background:var(--surface-high);border-radius:var(--sh-xl);box-shadow:var(--el-1)}
+.card.current{background:var(--primary-container);color:var(--on-primary-container)}
+#ov-grid:focus-visible .card.focus,#ov-grid.kb:focus .card.focus{outline:3px solid var(--primary);outline-offset:3px}
+.card.sel{background:var(--secondary-container);color:var(--on-secondary-container);box-shadow:inset 0 0 0 2px var(--primary)}
+.card.sel .num::before{content:"✓ ";color:var(--primary)}
+.tag-now{position:absolute;z-index:2;top:16px;left:16px;display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:var(--sh-full);background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700;box-shadow:var(--el-1);pointer-events:none}
+.tag-now::before{content:"";border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.card.ghost{border:2px dashed var(--primary);background:var(--p-soft);display:grid;place-items:center;color:var(--primary);font-weight:600;font-size:13px}
+.card.ghost .thumb{background:none;grid-area:1/1;box-shadow:none}
+.card.ghost span{grid-area:1/1}
+.card.carried{display:none}
+.drag-n{position:absolute;z-index:3;top:-10px;right:-10px;min-width:28px;height:28px;padding:0 8px;display:grid;place-items:center;border-radius:var(--sh-full);background:var(--tertiary);color:var(--surface);font-weight:700;font-size:13px;box-shadow:var(--el-2)}
+#ov-selbar{position:absolute;z-index:4;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s1);padding:8px 8px 8px 20px;border-radius:var(--sh-full);background:var(--surface-highest);box-shadow:var(--el-3);max-width:calc(100vw - 24px);flex-wrap:wrap;animation:pop var(--d3) var(--bubbly)}
+#ov-selbar b{margin-right:8px;font-variant-numeric:tabular-nums}
+#ov-selbar .btn{min-height:36px;padding:0 14px}
+.card.is-hidden .thumb{opacity:.38;filter:grayscale(.6)}
+.tag-hidden{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sh-xs);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:11px;font-weight:600}
+.tag-hidden .ico{width:13px;height:13px}
+.card.dragging{position:fixed;z-index:70;margin:0;pointer-events:none;touch-action:none;will-change:transform;box-shadow:var(--el-3);background:var(--surface-highest);transition:none}
+.thumb{position:relative;aspect-ratio:var(--ar,16/10);border-radius:var(--sh-s);overflow:hidden;background:var(--surface-lowest);transition:border-radius var(--morph),corner-shape var(--morph)}
+.card:hover .thumb{border-radius:var(--sh-l)}
+.thumb iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:var(--slide-bg)}
+.thumb.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--tint2) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-50% 0}}
+.thumb .terr{position:absolute;inset:0;display:grid;place-items:center;color:var(--error);font-size:13px;padding:8px;text-align:center}
+.cap{display:flex;align-items:center;gap:var(--s2);padding:10px 6px 4px;font-size:14px;font-weight:500;min-width:0}
+.cap b{font-variant-numeric:tabular-nums;opacity:.65;font-weight:700}
+.cap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* slide-card actions: wiped in from the right edge, smooth; each one then expands to show its name */
+.card-acts{position:absolute;top:16px;right:16px;display:flex;gap:4px;opacity:0;clip-path:inset(-10px -10px -10px 100% round 999px);transition:opacity var(--d2) var(--fx),clip-path var(--reveal)}
+.card:hover .card-acts,.card.focus .card-acts,.card:focus-within .card-acts{opacity:1;clip-path:inset(-10px -10px -10px -10px round 999px)}
+/* the "Now playing" tag steps aside while the actions show; narrow cards keep icon-only actions */
+.card:not(.dragging){container-type:inline-size}
+.tag-now{transition:opacity var(--d1)}
+.card:is(:hover,.focus,:focus-within) .tag-now{opacity:0}
+@container (max-width:340px){.card-acts .ib::after{display:none}}
+.card-acts .ib{height:34px;min-width:34px;padding:0 8px;--c:var(--surface-highest);--on:var(--on-surface);box-shadow:var(--el-1)}
+.card-acts .ib svg{width:18px;height:18px}
+.card-acts .ib.bad:hover{--c:var(--error-container);--on:var(--on-error-container)}
+.empty-state{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:72px 20px;text-align:center;color:var(--on-surface-variant)}
+.empty-state b{color:var(--on-surface);font-size:24px;font-weight:700}
+

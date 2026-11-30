@@ -1,0 +1,21 @@
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Claude Code: personal settings
+.claude/settings.local.json
+
+# local copies and scratch
+*.backup*.html
+*.bak
+tmp/
+
+# Node (in case dependencies are added later)
+node_modules/
+npm-debug.log*
+
+# secrets
+.env
+.env.*

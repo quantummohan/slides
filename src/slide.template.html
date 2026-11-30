@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- GENERATED FILE: edit the parts in src/ (see CODEMAP.md), then run  node build.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Slides V3 · https://github.com/quantummohan/slides
+Required Notice: Copyright (c) 2026 Mohan P (https://github.com/quantummohan)
+Licensed under the PolyForm Noncommercial License 1.0.0: https://polyformproject.org/licenses/noncommercial/1.0.0
+Keep this notice in every copy. Commercial use needs a separate licence from the author.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#2a2a2a">
+<title>Slides</title>
+<script id="theme-boot">
+@@include boot/theme-boot.js
+</script>
+<style>
+@@include css/01-tokens.css
+@@include css/02-base.css
+@@include css/03-controls.css
+@@include css/04-menus.css
+@@include css/05-home.css
+@@include css/06-tour-busy.css
+@@include css/07-presenter.css
+@@include css/08-overview.css
+@@include css/09-editor.css
+@@include css/10-design-panel.css
+@@include css/11-assets.css
+@@include css/12-dialogs.css
+@@include css/13-tips-toasts.css
+@@include css/14-motion.css
+@@include css/15-shape-morph.css
+@@include css/16-reduced-motion.css
+</style>
+</head>
+<body>
+@@include markup/01-icons.svg.html
+@@include markup/02-home.html
+@@include markup/03-presenter.html
+@@include markup/04-overview.html
+@@include markup/05-editor.html
+@@include markup/06-dialogs.html
+@@include markup/07-globals.html
+<script type="application/json" id="deck-data">null</script>
+
+<!-- Core: pure logic with no DOM access at load time. The unit tests load this block on its own in Node. -->
+<script id="slides-core">
+@@include core/00-intro.js
+@@include core/01-ordering.js
+@@include core/02-validation.js
+@@include core/03-meta.js
+@@include core/04-deck-data.js
+@@include core/05-text.js
+@@include core/06-mime.js
+@@include core/07-history.js
+@@include core/08-source-text.js
+@@include core/09-highlight.js
+@@include core/10-source-map.js
+@@include core/11-frame-shims/01-deck-shim.js
+@@include core/11-frame-shims/02-design-shim.js
+@@include core/11-frame-shims/03-inject.js
+@@include core/12-hidden.js
+@@include core/13-recent-exports.js
+</script>
+
+<script id="slides-app">
+@@include app/00-intro.js
+@@include app/01-helpers.js
+@@include app/02-settings-theme.js
+@@include app/03-state.js
+@@include app/04-feedback.js
+@@include app/05-layers.js
+@@include app/06-files.js
+@@include app/07-open-deck.js
+@@include app/08-recent.js
+@@include app/09-meta.js
+@@include app/10-watch.js
+@@include app/11-blobs.js
+@@include app/12-frames.js
+@@include app/13-player.js
+@@include app/14-chrome.js
+@@include app/15-presenter-tools.js
+@@include app/16-slide-ops.js
+@@include app/17-overview.js
+@@include app/18-prompt-assets.js
+@@include app/19-codeview.js
+@@include app/20-editor/00-state.js
+@@include app/20-editor/01-open-close.js
+@@include app/20-editor/02-next-slide.js
+@@include app/20-editor/03-code-view.js
+@@include app/20-editor/04-preview.js
+@@include app/20-editor/05-pick.js
+@@include app/20-editor/06-design-edits.js
+@@include app/20-editor/07-slide-footer.js
+@@include app/20-editor/08-inspector.js
+@@include app/20-editor/09-format-boxes.js
+@@include app/20-editor/10-modes-layout.js
+@@include app/20-editor/11-save-api.js
+@@include app/21-settings-dialog.js
+@@include app/22-export.js
+@@include app/23-keyboard.js
+@@include app/24-wiring.js
+@@include app/25-menus.js
+@@include app/26-tour.js
+@@include app/27-tips.js
+@@include app/28-home-boot.js
+</script>
+</body>
+</html>

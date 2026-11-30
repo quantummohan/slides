@@ -1,0 +1,50 @@
+<main id="app" hidden aria-label="Presentation">
+  <div id="stage"></div>
+  <div id="preload" hidden role="progressbar" aria-label="Loading slides" aria-valuemin="0"></div>
+  <div id="stage-state" class="state" hidden></div>
+  <div id="cite" class="hud" hidden></div>
+  <canvas id="laser" hidden aria-hidden="true"></canvas>
+  <div id="blank" hidden></div>
+  <div id="digits" hidden aria-hidden="true"></div>
+
+
+  <nav id="nav" aria-label="Slide controls">
+    <div class="nside nl">
+      <div class="ng ng-l" role="group" aria-label="Tools">
+        <button class="ib" type="button" id="nv-edit" aria-label="Edit slide" title="Edit slide (E)" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="ib" type="button" id="nv-notes" aria-label="Notes" aria-pressed="false" title="Notes (N)" aria-keyshortcuts="N"><svg aria-hidden="true"><use href="#i-notes"/></svg></button>
+        <button class="ib" type="button" id="nv-laser" aria-label="Laser pointer" aria-pressed="false" title="Laser pointer (L)" aria-keyshortcuts="L"><svg aria-hidden="true"><use href="#i-laser"/></svg></button>
+      </div>
+    </div>
+    <div class="ng ng-c" role="group" aria-label="Navigate">
+      <button class="ib" type="button" id="nv-skip-prev" aria-label="Previous slide, skip builds" title="Previous slide, skip builds ([)" aria-keyshortcuts="["><svg aria-hidden="true"><use href="#i-skip-prev"/></svg></button>
+      <button class="ib" type="button" id="nv-prev" aria-label="Previous" title="Previous (←)" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="count" type="button" id="nv-count" aria-haspopup="dialog" aria-keyshortcuts="Tab" title="Slide Sorter (Tab) · Compact Toolbar on/off (M)"><span class="cn"><span id="nv-num">0 / 0</span></span></button>
+      <button class="ib" type="button" id="nv-next" aria-label="Next" title="Next (→)" aria-keyshortcuts="ArrowRight"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      <button class="ib" type="button" id="nv-skip-next" aria-label="Next slide, skip builds" title="Next slide, skip builds (])" aria-keyshortcuts="]"><svg aria-hidden="true"><use href="#i-skip-next"/></svg></button>
+    </div>
+    <div class="nside nr">
+      <div class="ng ng-r" role="group" aria-label="View">
+        <button class="ib" type="button" id="nv-full" aria-label="Fullscreen" aria-pressed="false" title="Fullscreen (F11)" aria-keyshortcuts="F11"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+        <button class="ib" type="button" id="nv-gear" aria-label="Settings" title="Settings (S)" aria-keyshortcuts="S"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="ib" type="button" id="nv-more" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-menu" title="More: theme, hide slide, help, export, End Show"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+      </div>
+    </div>
+  </nav>
+  <div id="info-pills"><span id="f-text" class="info-pill"></span><span id="b-timer" class="info-pill paused" role="timer">00:00</span></div>
+  <div id="prog" aria-hidden="true"></div>
+  <button id="nv-chip" type="button" tabindex="-1" aria-label="Show toolbar" title="Show toolbar"><span id="nv-chip-num">0 / 0</span></button>
+  <div id="nav-menu" class="menu" role="menu" aria-labelledby="nv-more" hidden></div>
+
+  <aside id="notes" hidden aria-labelledby="nt-title">
+    <h2 id="nt-title">Notes</h2>
+    <button class="ib x" type="button" id="nt-close" aria-label="Close notes"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <h3>From the slide</h3>
+    <div id="nt-embedded" class="empty"></div>
+    <h3><label for="nt-user">Your notes</label></h3>
+    <textarea id="nt-user" class="field" maxlength="20000" placeholder="Jot private notes for this slide. Only you see them."></textarea>
+    <p class="muted small flush" id="nt-where"></p>
+    <div id="nt-next"></div>
+  </aside>
+</main>
+

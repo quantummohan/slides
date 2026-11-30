@@ -1,0 +1,90 @@
+/* =====================================================================================
+   HOME
+   ===================================================================================== */
+#home{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;isolation:isolate;padding:var(--s6) var(--s5)}
+/* scrolling dot matrix (drawn by HomeDots): the grid drifts diagonally, a lit band sweeps across,
+   and dots slide away from the cursor and glow in the accent colour; the grid fades out toward the edges */
+#home{background:var(--surface)}
+#home-dots{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%)}
+.home-in>*{animation:rise var(--d3) var(--bubbly) both}
+.home-in>:nth-child(2){animation-delay:.05s}.home-in>:nth-child(3){animation-delay:.1s}.home-in>:nth-child(4){animation-delay:.15s}.home-in>:nth-child(n+5){animation-delay:.22s}
+#home-gear{position:absolute;top:var(--s4);right:var(--s4);--c:var(--surface-high);--on:var(--on-surface)}
+.home-in{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3.4vh,32px);text-align:center;width:min(980px,100%)}
+.logo{width:min(13vmin,104px);height:auto;color:var(--on-surface)}
+.home-logo{position:absolute;top:var(--s4);left:var(--s4);width:clamp(44px,6vmin,60px);animation:rise var(--d3) var(--bubbly) both;filter:drop-shadow(0 4px 14px rgb(0 0 0/.25))}
+.home-in h1{margin:0;font-size:clamp(56px,8vw,104px);font-weight:800;font-stretch:115%;letter-spacing:-.04em;line-height:.9;color:var(--on-surface)}
+.home-in h1::after{content:"";display:inline-block;width:.2em;height:.2em;margin-left:.06em;border-radius:30%;background:var(--tertiary);animation:spin 8s linear infinite}
+#home-menu kbd{font:11px var(--sans);color:var(--on-surface-variant);background:none;padding:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#home-menu span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- home cards ----------
+   One centred column. Collapsed, a card is just its big symbol. On hover or keyboard focus it slides open
+   SIDEWAYS: the hidden part animates grid-template-columns 0fr → 1fr (steady), the card lifts, and the
+   controls inside spring in on the bubbly curve. Height never changes, so nothing below moves. */
+.hcards{display:flex;flex-direction:column;align-items:center;gap:var(--s3);width:100%;margin-top:var(--s2)}  /* stacked in a column; each card still opens sideways */
+.hcard{flex:none;display:flex;align-items:center;padding:12px;border-radius:var(--sh-xl);background:var(--surface-high);box-shadow:var(--el-1);text-align:left;
+  transition:box-shadow var(--reveal),background .3s var(--fx),border-radius var(--reveal),corner-shape var(--morph)}
+.hcard:is(:hover,:focus-within){box-shadow:var(--el-2);background:var(--surface-highest);border-radius:var(--sh-xli)}
+.hc-head{position:relative;flex:none}
+/* the big symbol: a tonal tile; Open and Write are buttons, Look is decorative */
+.hc-main{--c:var(--secondary-container);--on:var(--on-secondary-container);display:grid;place-items:center;width:72px;height:72px;border:0;border-radius:50%;background:var(--c);color:var(--on);
+  transition:border-radius var(--morph),corner-shape var(--morph),background var(--d1) var(--fx),scale var(--d3) var(--bubbly)}
+.hcard:first-child .hc-main{--c:var(--primary-container);--on:var(--on-primary-container)}
+.hc-main svg{width:30px;height:30px}
+button.hc-main:hover{background:color-mix(in srgb,var(--on) 9%,var(--c))}
+button.hc-main:active{scale:.92}
+.hcard:is(:hover,:focus-within) .hc-main{corner-shape:var(--morph-to)}
+/* shortcut key: a small badge on the tile's corner */
+.hc-key{position:absolute;right:-6px;bottom:-6px;font-size:11px;padding:2px 6px;background:var(--surface-highest);box-shadow:var(--el-1);pointer-events:none}
+/* horizontal reveal: grid columns 0fr → 1fr, steady; the inner wrapper clips */
+/* smooth expand reveal: the column opens on the emphasized-decelerate curve and the content is wiped in
+   from the left by clip-path, in step with the width. No overshoot, no scale, nothing below moves. */
+.hc-more{display:grid;grid-template-columns:0fr;transition:grid-template-columns var(--reveal)}
+.hcard:is(:hover,:focus-within) .hc-more{grid-template-columns:1fr}
+.hc-in{min-width:0;overflow:hidden;display:flex;align-items:center;gap:var(--s3);padding:4px 0;white-space:nowrap;
+  visibility:hidden;opacity:0;clip-path:inset(-8px 100% -8px 0);
+  transition:opacity .25s var(--fx),clip-path var(--reveal),padding var(--reveal),visibility 0s linear var(--d-reveal)}
+.hcard:is(:hover,:focus-within) .hc-in{visibility:visible;opacity:1;clip-path:inset(-8px -8px -8px 0);padding:4px 6px 4px 16px;transition-delay:.03s,0s,0s,0s}
+/* controls inside the cards */
+.hc-acts{display:flex;gap:var(--s2);flex:none}
+.hc-act{--c:var(--surface-lowest);--on:var(--on-surface);position:relative;display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:var(--c);color:var(--on);transition:var(--t-surface)}
+.hc-act:hover{--c:var(--secondary-container);--on:var(--on-secondary-container)}
+.hc-act:active{corner-shape:var(--morph-to)}
+.hc-act:disabled{opacity:.38;pointer-events:none}
+.hc-act svg,.hc-note svg,.hc-seg svg{width:22px;height:22px;flex:none}
+.hc-badge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--tertiary);color:var(--surface);font-size:11px}
+.hc-note{margin:0;color:var(--on-surface-variant);display:flex;flex:none}
+.hc-seg{display:inline-flex;gap:2px;margin:0;padding:0;border:0;flex:none}
+.hc-seg label{--c:var(--surface-lowest);--on:var(--on-surface-variant);position:relative;display:grid;place-items:center;width:48px;height:44px;background:var(--c);color:var(--on);border-radius:var(--sh-xs);cursor:pointer;
+  transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
+.hc-seg label:first-child{border-radius:var(--sh-full) var(--sh-xs) var(--sh-xs) var(--sh-full)}
+.hc-seg label:last-child{border-radius:var(--sh-xs) var(--sh-full) var(--sh-full) var(--sh-xs)}
+.hc-seg label:hover{background:color-mix(in srgb,var(--on) 9%,var(--c))}
+.hc-seg label:has(input:checked){--c:var(--primary);--on:var(--on-primary);border-radius:var(--sh-full)}
+.hc-seg label:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
+.hc-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+/* accent swatches in the Appearance card: two tidy rows of five so the card stays one row tall */
+#home-accent{display:grid;grid-template-columns:repeat(5,26px);gap:6px;flex:none}
+.swatches.sm .swatch{width:26px;height:26px}
+.swatches.sm .swatch::after{font-size:11px}
+/* a little spring pop whenever a live value changes */
+.pop{animation:popval .4s var(--bubbly)}
+@keyframes popval{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+/* symbol strip under the cards */
+.home-hint{display:flex;align-items:center;gap:var(--s3);margin:0;color:var(--on-surface-variant)}
+.home-hint>span{display:inline-flex;align-items:center;gap:6px}
+.home-hint svg{width:20px;height:20px}
+.home-hint .dot{width:4px;height:4px;border-radius:50%;background:var(--outline-variant)}
+/* credit chip: the handle slides out on hover / focus */
+.credit{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 var(--s4);border-radius:var(--sh-full);font-size:13px;color:var(--on-surface-variant);text-decoration:none;transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
+.credit:hover,.credit:focus-visible{background:var(--surface-highest);color:var(--on-surface)}
+.credit .fsep{height:16px}
+.credit-ver{font:700 11px/1 var(--mono);letter-spacing:.08em;color:var(--primary)}
+.credit-gh{width:16px;height:16px;fill:currentColor;transition:transform var(--d3) var(--bubbly)}
+.credit-by b{color:var(--on-surface);font-weight:700}
+.credit-handle{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;clip-path:inset(0 100% 0 0);font:12px var(--mono);color:var(--primary);transition:max-width var(--reveal),clip-path var(--reveal),opacity var(--d2) var(--fx)}
+.credit:hover .credit-handle,.credit:focus-visible .credit-handle{max-width:160px;opacity:1;clip-path:inset(0 0 0 0)}
+.home-note{margin:0;padding:var(--s3) var(--s4);border-radius:var(--sh-m);background:var(--error-container);color:var(--on-error-container);font-size:13px;width:min(660px,100%)}
+

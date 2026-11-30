@@ -1,0 +1,97 @@
+/* =====================================================================================
+   PRESENTER
+   ===================================================================================== */
+#app{position:fixed;inset:0}
+#stage{position:absolute;inset:0;background:var(--stage)}
+.slide-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--slide-bg);visibility:hidden;opacity:0}
+.slide-frame.active{visibility:visible;opacity:1;z-index:1}
+body.fade .slide-frame{transition:opacity .28s ease,visibility 0s linear .28s}
+body.fade .slide-frame.active{transition:opacity .28s ease,visibility 0s}
+.state{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:var(--s5);text-align:center;pointer-events:none}
+.state>*{pointer-events:auto}
+.state.loading{background:var(--stage);animation:fadein .2s .25s both}
+.state-card{max-width:480px;display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:var(--s6);border-radius:var(--sh-xl);background:var(--surface-high);color:var(--on-surface);box-shadow:var(--el-3);animation:pop var(--d3) var(--bubbly);transition:var(--t-surface)}
+.state-card h2{margin:0;font-size:24px;font-weight:700}
+.state-card p{margin:0;color:var(--on-surface-variant);line-height:1.6}
+.state-card .acts{display:flex;gap:var(--s2);flex-wrap:wrap;justify-content:center;margin-top:var(--s2)}
+.state-card.error h2{color:var(--error)}
+#blank{position:absolute;inset:0;z-index:40;background:var(--blank-dark)}
+#blank.white{background:var(--blank-light)}
+#laser{position:absolute;inset:0;z-index:30;width:100%;height:100%;cursor:none;touch-action:none}
+.hud{background:color-mix(in srgb,var(--surface-high) 86%,transparent);color:var(--on-surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.fsep{flex:none;width:1px;height:22px;background:var(--outline-variant)}
+#cite{position:absolute;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(var(--bar-h) + var(--nav-lift) + 12px);max-width:min(70vw,900px);padding:6px 14px;border-radius:var(--sh-s);font-size:12px;text-align:center;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#digits{position:absolute;z-index:45;top:20px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:var(--sh-l);background:var(--primary-container);color:var(--on-primary-container);box-shadow:var(--el-3);font:700 26px var(--mono);animation:pop var(--d3) var(--bubbly)}
+
+/* toolbar: a floating frosted-glass pill; footer │ tools · navigate · view │ timer.
+   Compact (mini) while the pointer is away: the pill folds away and only the slide-number chip (#nv-chip) shows, bottom right (syncMini). */
+#nav{position:absolute;z-index:50;left:50%;bottom:var(--nav-lift);transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:14px;
+  height:var(--bar-h);padding:0 10px;max-width:calc(100vw - 24px);transform-origin:right bottom;
+  --ez:cubic-bezier(.22,.8,.24,1);--dur:.3s;
+  transition:opacity .22s var(--ez),scale var(--dur) var(--ez),translate var(--dur) var(--ez),visibility 0s}
+#nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:var(--sh-full);
+  background:color-mix(in srgb,var(--surface-high) 62%,transparent);border:1px solid color-mix(in srgb,var(--on-surface) 12%,transparent);
+  box-shadow:inset 0 1px 0 var(--glass-edge),var(--el-2);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6)}
+/* compact: the pill shrinks toward the chip and hides; only opacity, scale and translate animate */
+#nav.mini{opacity:0;scale:.92;translate:24px 0;pointer-events:none;visibility:hidden;transition:opacity .18s var(--ez),scale var(--dur) var(--ez),translate var(--dur) var(--ez),visibility 0s linear var(--dur)}
+/* page-number chip: shown only while the toolbar is compact; click (or bring the pointer near the bottom) to open the toolbar */
+/* the chip and the info pills share the toolbar's glass */
+:is(#nv-chip,.info-pill){height:44px;padding:0 14px;border:1px solid color-mix(in srgb,var(--on-surface) 12%,transparent);border-radius:var(--sh-full);
+  background:color-mix(in srgb,var(--surface-high) 62%,transparent);color:var(--on-surface);box-shadow:inset 0 1px 0 var(--glass-edge),var(--el-2);
+  backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+#nv-chip{position:absolute;z-index:50;right:var(--nav-lift);bottom:calc(var(--nav-lift) + (var(--bar-h) - 44px) / 2);min-width:44px;font-size:16px;cursor:pointer;
+  opacity:0;scale:.8;visibility:hidden;pointer-events:none;transition:opacity .18s ease,scale .3s cubic-bezier(.22,.8,.24,1),visibility 0s linear .3s}
+#nav.mini~#nv-chip{opacity:1;scale:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease .08s,scale .3s cubic-bezier(.22,.8,.24,1) .08s,visibility 0s}
+#nv-chip:hover{background:color-mix(in srgb,var(--surface-high) 86%,transparent)}
+#nv-chip:focus-visible{outline-offset:2px}
+body.zen #nv-chip{display:none}
+/* footer text and timer: separate pills at the bottom left, each shown only while switched on (F, T); they stay put when the toolbar folds.
+   The row stops short of the centred toolbar; long footer text is cut with an ellipsis. */
+#info-pills{position:absolute;z-index:50;left:var(--nav-lift);bottom:calc(var(--nav-lift) + (var(--bar-h) - 44px) / 2);display:flex;align-items:center;gap:8px;max-width:calc(50vw - var(--nav-lift) - 300px);pointer-events:none}
+.info-pill{display:none;align-items:center;min-width:0;font-size:14px}
+.info-pill.on{display:inline-flex;animation:fadein .25s ease}
+#f-text{display:none;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#f-text.on{display:block;line-height:42px;flex:0 1 auto}
+#b-timer{flex:none;color:var(--primary);transition:color var(--d2)}
+#b-timer.paused{color:color-mix(in srgb,var(--primary) 55%,transparent)}
+#b-timer.behind{color:var(--warn)}
+#b-timer.over{color:var(--error)}
+body.zen #info-pills{display:none}
+/* side columns are equal width, so the centre group (and the slide number in it) sits exactly mid-screen */
+.nside{display:flex;align-items:center;gap:14px;min-width:0}
+.nl{justify-content:flex-end}.nr{justify-content:flex-start}
+#nav :is(.ng-l,.ng-r){min-width:max-content}
+#nav .ib{flex-shrink:0}
+body.zen #nav{display:none}
+.ng{display:flex;align-items:center;gap:2px}
+/* side groups are smaller and quieter; the centre is a larger accent pill */
+.ng:is(.ng-l,.ng-r) .ib{width:36px;height:36px;opacity:.8}
+.ng:is(.ng-l,.ng-r) .ib:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1}
+.ng-c{height:46px;padding:0 3px;border-radius:var(--sh-full);background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.ng-c .ib svg{width:22px;height:22px}
+/* deck progress: a hairline across the full width of the screen, visible even while the toolbar hides */
+#prog{position:absolute;z-index:49;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(var(--prog-c,var(--prog-default)),var(--prog-c,var(--prog-default))) 0 0/var(--prog,0%) 100% no-repeat,color-mix(in srgb,var(--prog-c,var(--prog-default)) 22%,transparent);transition:background-size .5s var(--ease-reveal)}
+body.zen #prog{display:none}
+#nav .ib{--on:var(--on-surface-variant)}
+/* icon-only buttons of fixed size; their names show in the shared tooltip (Tips) */
+#nav :is(#nv-prev,#nv-next){--c:var(--primary);--on:var(--on-primary)} /* back and next share one colour */
+#nav :is(#nv-prev,#nv-next){width:52px;min-width:52px}
+#nav .ib:focus-visible,.count:focus-visible{outline-offset:-3px}
+.count{height:40px;padding:0 12px;border:0;background:transparent;color:var(--on-surface);border-radius:var(--sh-full);font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;transition:var(--t-button)}
+.count:hover{background:var(--tint2)}
+.count:active{corner-shape:var(--morph-to)}
+.count .cn{display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}
+.count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+#nav-menu{bottom:calc(var(--bar-h) + var(--nav-lift) + 10px);transform-origin:bottom center}
+
+
+/* speaker notes: a side sheet */
+#notes{position:absolute;z-index:45;top:12px;right:12px;bottom:calc(var(--bar-h) + var(--nav-lift) + 12px);width:min(390px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:var(--sh-xl);background:var(--surface-low);box-shadow:var(--el-3);overflow:auto;transform-origin:right center;animation:pop var(--d3) var(--bubbly)}
+#notes h2{margin:0;font-size:22px;font-weight:700;padding-right:44px}
+#notes h3{margin:10px 0 0;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--primary)}
+#notes .x{position:absolute;top:14px;right:14px}
+#nt-embedded{white-space:pre-wrap;line-height:1.6}
+#nt-embedded.empty{color:var(--on-surface-variant);font-style:italic}
+#nt-user{flex:1;min-height:120px;resize:none;line-height:1.55}
+#nt-next{color:var(--on-surface-variant);font-size:13px}
+
