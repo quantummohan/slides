@@ -57,7 +57,7 @@ slide.html  ◄── build.mjs ◄── src/slide.template.html   (@@include l
     │   06-design-edits 07-slide-footer 08-inspector 09-format-boxes 10-modes-layout 11-save-api
     21-settings-dialog  22-export (combined.html)  23-keyboard (KEYMAP → onKey + help)
     24-wiring (toolbar buttons)  25-menus (⋯ and home Open menu)  26-tour  27-tips (tooltips)
-    28-home-boot (HomeDots, HomeCards, BOOT: opens embedded deck or shows home)
+    28-home-boot (HomeDots, HomeCards, HomeScroll, BOOT: opens embedded deck or shows home)
 ```
 
 ## Where do I change…
@@ -77,7 +77,7 @@ slide.html  ◄── build.mjs ◄── src/slide.template.html   (@@include l
 | .slides.json or deck format | `core/03-meta.js` / `04-deck-data.js`: bump `FORMAT_VERSION`, add a `MIGRATIONS` step |
 | a setting | `core/12-hidden.js` `SETTINGS_SCHEMA` + UI in `markup/06-dialogs.html` + `21-settings-dialog.js` |
 | welcome tour / credit | `app/26-tour.js` |
-| home screen cards | `markup/02-home.html`, `css/05-home.css`, `app/28-home-boot.js` (HomeCards) |
+| home page (scrolling sections, beginner guide) | `markup/02-home.html`, `css/05-home.css`, `app/28-home-boot.js` (HomeCards, HomeScroll) |
 
 ## Rules that keep it safe (tests enforce the starred ones)
 

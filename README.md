@@ -18,7 +18,7 @@ Slides is a single file, `slide.html`. There's nothing to install: download it a
 - **Export:** one `combined.html` with every slide, image and note inside.
 - Material 3 Expressive interface, light and dark themes, and accent colours.
 
-Press `?` in the app for every keyboard shortcut.
+New to Slides? The home page has a four-step guide: scroll down past the start buttons. Press `?` in the app for every keyboard shortcut.
 
 ## Develop
 

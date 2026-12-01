@@ -17,7 +17,6 @@
 .swatch:hover,.sw button:hover{scale:1.12}
 .card.dragging{scale:none}
 .card:not(.dragging,.ghost):active,.as:active,.ds-ins button:active{scale:.97}
-.hc-act:active{scale:.9;transform:none}
 /* buttons: state layer + elevation on hover; the expressive press squeezes and morphs */
 .btn:active:not(:disabled),.count:active{scale:.95}
 .ib:active:not(:disabled){scale:.9}

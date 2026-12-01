@@ -1,5 +1,5 @@
-/* ================================================================ home cards: quick actions and live settings.
-   Cards open sideways on hover / focus-within (CSS); this only wires the controls inside them. */
+/* ================================================================ home: one scrolling page (sticky bar, start actions, guide,
+   features, shortcuts, appearance). This file wires its buttons and scroll effects; the layout is in css/05-home.css. */
 /* ================================================================ home background: an interactive dot matrix */
 const HomeDots = (() => {
   const cv = $('#home-dots'), g = cv.getContext('2d'), home = $('#home'), G = 22, R = 150, PUSH = 26;
@@ -13,7 +13,7 @@ const HomeDots = (() => {
     cols = Math.ceil(w / G) + 2; rows = Math.ceil(hgt / G) + 2; disp = new Float32Array(cols * rows * 2);
   }
   function frame(now) {
-    if (home.hidden) { raf = 0; return; }
+    if (home.hidden || home.classList.contains('far')) { raf = 0; return; }   /* hidden, or scrolled past the first screen */
     raf = requestAnimationFrame(frame);
     if (frames++ % 30 === 0) { fg = resolve('--on-surface'); acc = resolve('--primary'); }  /* follow theme and accent changes */
     const t = reducedMotion() ? 0 : (now - t0) / 1000, travel = t * G / 4, n = Math.floor(travel / G), off = travel % G;
@@ -40,30 +40,62 @@ const HomeDots = (() => {
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
   document.addEventListener('pointerleave', () => { mx = my = -1e4; });
   addEventListener('resize', size);
-  new MutationObserver(start).observe(home, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(start).observe(home, { attributes: true, attributeFilter: ['hidden', 'class'] });
   size(); start();
 })();
 
 const HomeCards = (() => {
   const pop = el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };   /* restart the spring pop */
-  const go = { folder: pickFolder, files: pickFiles, recent: () => Recent.show(),
+  const go = { folder: pickFolder, help: () => toggleHelp(),
+    recent: () => { if (Recent.list.length) Recent.show(); else toast('No recent presentations yet'); },
     blank: () => Editor.open({ isNew: true, text: '' }), starter: () => Editor.open({ isNew: true, text: STARTER }) };
-  $$('.hc-act').forEach(b => b.addEventListener('click', () => go[b.dataset.go]()));
+  $$('#home [data-go]').forEach(b => b.addEventListener('click', () => go[b.dataset.go]()));
   /* editor start mode */
   $('#home-edmode').addEventListener('change', e => { settings.edMode = e.target.value; saveSettings(); pop(e.target.closest('label')); });
   /* theme: Theme.apply keeps these radios in step with Settings */
   $('#home-theme').addEventListener('change', e => { Theme.set(e.target.value); pop(e.target.closest('label')); });
   $('#home-accent').addEventListener('change', e => pop(e.target.closest('label')));
-  /* pull the current values in whenever a card is about to open (Settings may have changed them) */
+  /* pull the current values in (Settings, or a deck that was open, may have changed them) */
+  const home = $('#home');
   function sync() {
     $$('#home-edmode input').forEach(r => { r.checked = r.value === settings.edMode; });
     const n = Recent.list.length, badge = $('#home-recent-n');
-    badge.textContent = n; badge.hidden = !n; badge.closest('button').disabled = !n;
+    badge.textContent = n; badge.hidden = !n;
     Theme.apply(); Accent.apply();
   }
-  $$('.hcard').forEach(c => { c.addEventListener('pointerenter', sync); c.addEventListener('focusin', sync); });
+  new MutationObserver(() => { if (!home.hidden) sync(); }).observe(home, { attributes: true, attributeFilter: ['hidden'] });
+  ['pointerover', 'focusin'].forEach(t => home.addEventListener(t, debounce(sync, 300), { passive: true }));
   sync();
   return { sync };
+})();
+
+/* home scrolling: section links scroll smoothly, the bar frosts over, the dots stop once out of sight,
+   the link of the section in view is marked, and each section rises in the first time it is seen */
+const HomeScroll = (() => {
+  const home = $('#home'), secs = $$('#home .hsec'), links = $$('.home-nav a');
+  $$('#home [data-jump]').forEach(a => a.addEventListener('click', e => {
+    const to = document.querySelector(a.getAttribute('href')); if (!to) return;
+    e.preventDefault(); to.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }));
+  function onScroll() {
+    if (home.hidden) return;   /* nothing has a position yet; runs again when home is shown */
+    const y = home.scrollTop;
+    home.classList.toggle('scrolled', y > 8);
+    home.classList.toggle('far', y > innerHeight * .8);
+    let cur = null;
+    for (const s of secs) if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id;
+    if (y + home.clientHeight >= home.scrollHeight - 4 && secs.length) cur = secs[secs.length - 1].id;   /* at the bottom: the last section */
+    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+  }
+  home.addEventListener('scroll', onScroll, { passive: true });
+  new MutationObserver(onScroll).observe(home, { attributes: true, attributeFilter: ['hidden'] });
+  if (window.IntersectionObserver) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+      { root: home, threshold: .12 });
+    secs.forEach(s => { s.classList.add('reveal'); io.observe(s); });
+  }
+  onScroll();
+  return { onScroll };
 })();
 
 addEventListener('resize', debounce(() => { if (laser.on) sizeLaser(); }, 100));
