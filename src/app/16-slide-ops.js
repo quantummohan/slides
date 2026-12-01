@@ -19,13 +19,13 @@ function resetOrder() {
   commitOrder(null, 'reset order'); toast('Order reset to file names', { action: 'Undo', onAction: undo });
 }
 async function undo() {
-  try { const e = await hist.undo(); toast(e ? 'Undid ' + e.label : 'Nothing to undo'); }
-  catch (e) { toast('Undo failed: ' + errMsg(e), { type: 'error' }); }
+  try { const e = await hist.undo(); toast(e ? 'Undid ' + e.label : 'Nothing to undo', e ? { action: 'Redo', onAction: redo } : {}); }
+  catch (e) { toast('Couldn’t undo: ' + errMsg(e), { type: 'error' }); }
   Overview.histUI();
 }
 async function redo() {
-  try { const e = await hist.redo(); toast(e ? 'Redid ' + e.label : 'Nothing to redo'); }
-  catch (e) { toast('Redo failed: ' + errMsg(e), { type: 'error' }); }
+  try { const e = await hist.redo(); toast(e ? 'Redid ' + e.label : 'Nothing to redo', e ? { action: 'Undo', onAction: undo } : {}); }
+  catch (e) { toast('Couldn’t redo: ' + errMsg(e), { type: 'error' }); }
   Overview.histUI();
 }
 function needWrite() { if (writable()) return true; toast('This presentation is read-only.'); return false; }
@@ -82,7 +82,7 @@ async function toggleHidden(path) {
     Overview.histUI();
     const keep = S.source === 'memory' ? ' Ctrl+S keeps it.' : '';
     toast(hide ? 'Hidden “' + name + '”: skipped while presenting.' + keep : 'Showing “' + name + '” again.' + keep, { action: 'Undo', onAction: undo });
-  } catch (err) { toast('Could not ' + (hide ? 'hide' : 'show') + ' “' + name + '”: ' + errMsg(err), { type: 'error' }); }
+  } catch (err) { toast('Couldn’t ' + (hide ? 'hide' : 'show') + ' “' + name + '”: ' + errMsg(err), { type: 'error' }); }
 }
 async function duplicateSlide(path) {
   if (!needWrite()) return;
@@ -95,7 +95,7 @@ async function duplicateSlide(path) {
     let tok = null;
     hist.push({ label: 'duplicate ' + stem(path), undo: async () => { tok = await vTrash(name); setOrder(before); }, redo: async () => { await vRestore(name, tok); place(); } });
     Overview.histUI(); toast('Duplicated as ' + baseName(name), { action: 'Undo', onAction: undo });
-  } catch (err) { toast('Could not duplicate ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
+  } catch (err) { toast('Couldn’t duplicate ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
 }
 async function deleteSlide(path) {
   if (!needWrite() || !S.entries.has(path)) return;
@@ -104,7 +104,7 @@ async function deleteSlide(path) {
     hist.push({ label: 'delete ' + stem(path), undo: () => vRestore(path, tok), redo: async () => { const t = await vTrash(path); tok.name = t.name; tok.e = t.e; } });
     Overview.histUI();
     toast((S.source === 'memory' ? 'Deleted ' : 'Moved to .trash: ') + baseName(path), { action: 'Undo', onAction: undo });
-  } catch (err) { toast('Could not delete ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
+  } catch (err) { toast('Couldn’t delete ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
 }
 /* ---- bulk versions for an overview multi-selection: every slide is one step, so one Undo puts them all back ---- */
 const bulkName = (paths, what) => (paths.length === 1 ? stem(paths[0]) : paths.length + ' ' + what);
@@ -121,7 +121,7 @@ async function deleteSlides(paths) {
     Overview.histUI();
     toast((S.source === 'memory' ? 'Deleted ' : 'Moved to .trash: ') + plural(done.length, 'slide'), { action: 'Undo', onAction: undo });
   }
-  if (r.err) toast('Could not delete ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
+  if (r.err) toast('Couldn’t delete ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
 }
 /* hides them all, or shows them all when every one is already hidden; returns the new names */
 async function toggleHiddenMany(paths) {
@@ -137,7 +137,7 @@ async function toggleHiddenMany(paths) {
     const keep = S.source === 'memory' ? ' Ctrl+S keeps them.' : '';
     toast((hide ? 'Hidden ' : 'Showing ') + plural(done.length, 'slide') + (hide ? ': skipped while presenting.' : ' again.') + keep, { action: 'Undo', onAction: undo });
   }
-  if (r.err) toast('Could not ' + (hide ? 'hide' : 'show') + ' “' + stem(r.at) + '”: ' + errMsg(r.err), { type: 'error' });
+  if (r.err) toast('Couldn’t ' + (hide ? 'hide' : 'show') + ' “' + stem(r.at) + '”: ' + errMsg(r.err), { type: 'error' });
   const ren = new Map(done);
   return paths.map(p => ren.get(p) || p);
 }
@@ -159,7 +159,7 @@ async function duplicateSlides(paths) {
       redo: async () => { for (let i = 0; i < done.length; i++) await vRestore(done[i][1], toks[i]); place(); } });
     Overview.histUI(); toast('Duplicated ' + plural(done.length, 'slide'), { action: 'Undo', onAction: undo });
   }
-  if (r.err) toast('Could not duplicate ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
+  if (r.err) toast('Couldn’t duplicate ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
   return done.map(d => d[1]);
 }
 /* o.after: put the new slide right after that one once it is saved (the overview's + Add slide / A) */

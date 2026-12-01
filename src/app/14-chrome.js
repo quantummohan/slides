@@ -5,7 +5,7 @@ function updateChrome() {
   $('#nv-chip').title = n ? 'Slide ' + (S.index + 1) + ' of ' + n + ' · show toolbar' : 'Show toolbar';
   $('#app').style.setProperty('--prog', n ? ((S.index + 1) / n * 100) + '%' : '0%');
   cnt.classList.toggle('is-hidden', hid);
-  cnt.setAttribute('aria-label', n ? 'Slide ' + (S.index + 1) + ' of ' + n + (hid ? ', hidden' : '') + '. Slide Sorter' : 'Slide Sorter');
+  cnt.setAttribute('aria-label', n ? 'Slide ' + (S.index + 1) + ' of ' + n + (hid ? ', hidden' : '') + '. All slides' : 'All slides');
   $('#nv-edit').disabled = !n && !writable();
   renderToolbarInfo(); renderCite();
   if (!$('#notes').hidden) renderNotes();
@@ -17,6 +17,7 @@ function renderToolbarInfo() {
   $('#f-text').classList.toggle('on', txt); $('#b-timer').classList.toggle('on', tm);
   $('#f-text').textContent = S.meta.footer || S.name || '';
   document.body.classList.toggle('fade', settings.fade);
+  document.body.classList.toggle('icons-only', !settings.navLabels);   /* Settings › Show names on toolbar buttons */
   renderTimer();
 }
 /* Notes, citations and title read from the source with DOMParser, which never runs scripts. */

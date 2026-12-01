@@ -45,11 +45,11 @@ makeMenu({ name: 'navmenu', btn: $('#nv-more'), box: $('#nav-menu'),
       { id: 'theme', icon: 'i-theme', label: 'Theme: ' + Theme.label(), run: () => Theme.cycle(), stay: true },
       '-',
       { id: 'hide', icon: hid ? 'i-eye' : 'i-eye-off', label: hid ? 'Show this slide' : 'Hide this slide', disabled: !S.slides.length || !writable(), run: () => toggleHidden(cur) },
-      { id: 'help', icon: 'i-help', label: 'Keyboard shortcuts', key: '?', run: toggleHelp },
+      { id: 'help', icon: 'i-help', label: 'Help', key: '?', run: toggleHelp },
       '-',
       Recent.ok && { id: 'recent', icon: 'i-recent', label: 'Open recent…', disabled: !Recent.list.length, run: () => Recent.show() },
-      { id: 'export', icon: 'i-export', label: 'Export combined.html', disabled: !S.slides.length, run: () => exportDeck() },
-      { id: 'exit', icon: 'i-exit', label: 'End Show', run: () => closeDeck() }
+      { id: 'export', icon: 'i-export', label: 'Download as one file', key: 'combined.html', disabled: !S.slides.length, run: () => exportDeck() },
+      { id: 'exit', icon: 'i-exit', label: 'End show', run: () => closeDeck() }
     ].filter(Boolean);
   } });
 /* home "Open" menu: folder, files, then the last few decks opened from disk */

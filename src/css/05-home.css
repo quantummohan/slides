@@ -9,7 +9,7 @@
 #home-dots{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity var(--reveal);
   -webkit-mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%)}
 #home.far #home-dots{opacity:0}
-#home-menu kbd{font:11px var(--sans);color:var(--on-surface-variant);background:none;padding:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#home-menu kbd{font:12px var(--sans);color:var(--on-surface-variant);background:none;padding:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 #home-menu span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- sticky bar: brand, section links, settings. It frosts over once the page scrolls ---------- */
@@ -39,7 +39,7 @@
 .home-cta .btn svg{width:20px;height:20px}
 .home-cta kbd{margin-left:var(--s1);background:color-mix(in srgb,var(--on) 14%,transparent);color:inherit}
 .home-cta .btn:disabled{opacity:.38}
-.home-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--tertiary);color:var(--surface);font-size:11px}
+.home-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--tertiary);color:var(--surface);font-size:12px}
 .home-drop{display:flex;align-items:center;gap:var(--s2);margin:0;color:var(--on-surface-variant);font-size:14px}
 .home-drop svg,.home-more svg{width:20px;height:20px}
 .home-more{display:inline-flex;align-items:center;gap:var(--s2);padding:8px 16px;border-radius:var(--sh-full);color:var(--primary);font-weight:500;text-decoration:none;transition:var(--t-button)}
@@ -60,7 +60,7 @@
 .hsec .btn.sm svg{width:16px;height:16px}
 .hsec .btn.sm kbd{margin-left:var(--s1)}
 /* every tile in a section: a raised surface that lifts on hover */
-.step,.feat,.look,.keys>div{border-radius:var(--sh-l);background:var(--surface-high);transition:var(--t-surface)}
+.step,.feat,.look,.hkeys>div{border-radius:var(--sh-l);background:var(--surface-high);transition:var(--t-surface)}
 .step:hover,.feat:hover{background:var(--surface-highest);box-shadow:var(--el-1)}
 
 /* 2 · guide: four numbered steps, each with a button that does it */
@@ -76,10 +76,10 @@
 .feat>svg{grid-row:span 2;width:44px;height:44px;padding:11px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container)}
 
 /* 4 · shortcuts */
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--s2) var(--s3);margin:0 0 var(--s4)}
-.keys>div{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
-.keys dt{display:flex;gap:4px;min-width:84px}
-.keys dd{margin:0;font-size:14px;color:var(--on-surface-variant)}
+.hkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--s2) var(--s3);margin:0 0 var(--s4)}
+.hkeys>div{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
+.hkeys dt{display:flex;gap:4px;min-width:84px}
+.hkeys dd{margin:0;font-size:14px;color:var(--on-surface-variant)}
 
 /* 5 · appearance: the same live controls as Settings */
 .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s4)}
@@ -96,7 +96,7 @@
 .hc-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #home-accent{display:grid;grid-template-columns:repeat(5,26px);gap:6px;margin:0;padding:0;border:0}
 .swatches.sm .swatch{width:26px;height:26px}
-.swatches.sm .swatch::after{font-size:11px}
+.swatches.sm .swatch::after{font-size:12px}
 /* a little spring pop whenever a live value changes */
 .pop{animation:popval .4s var(--bubbly)}
 @keyframes popval{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
@@ -107,7 +107,7 @@
 .credit{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 var(--s4);border-radius:var(--sh-full);font-size:13px;color:var(--on-surface-variant);text-decoration:none;transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
 .credit:hover,.credit:focus-visible{background:var(--surface-highest);color:var(--on-surface)}
 .credit .fsep{height:16px}
-.credit-ver{font:700 11px/1 var(--mono);letter-spacing:.08em;color:var(--primary)}
+.credit-ver{font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--primary)}
 .credit-gh{width:16px;height:16px;fill:currentColor;transition:transform var(--d3) var(--bubbly)}
 .credit-by b{color:var(--on-surface);font-weight:700}
 .credit-handle{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;clip-path:inset(0 100% 0 0);font:12px var(--mono);color:var(--primary);transition:max-width var(--reveal),clip-path var(--reveal),opacity var(--d2) var(--fx)}

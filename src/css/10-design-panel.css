@@ -23,11 +23,11 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .ds-unit{color:var(--on-surface-variant);font-size:12px}
 .ds-keys>summary{margin-top:6px;cursor:pointer;font-size:12px;color:var(--on-surface-variant)}
 .ds-ins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.ds-ins button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border:0;border-radius:var(--sh-m);background:var(--surface-high);font-size:11px;transition:var(--t-surface)}
+.ds-ins button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border:0;border-radius:var(--sh-m);background:var(--surface-high);font-size:12px;transition:var(--t-surface)}
 .ds-ins button:hover{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--sh-xl)}
 .ds-ins button:active{border-radius:var(--sh-xs)}
 .ds-ins svg,#ds-panel .ib svg{width:18px;height:18px}
-.ds-trail{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px;font:11px var(--mono)}
+.ds-trail{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px;font:12px var(--mono)}
 .ds-trail button{border:0;background:none;color:var(--on-surface-variant);padding:2px 6px;border-radius:6px;font:inherit}
 .ds-trail button:hover{color:var(--on-surface);background:var(--tint2)}
 .ds-trail span{color:var(--outline)}
@@ -57,7 +57,7 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .q4 label{display:flex;align-items:center;gap:6px;color:var(--on-surface-variant)}
 .q4 label i{font-style:normal;width:12px;font-weight:700}
 .ds-hint{margin:6px 0 0;color:var(--on-surface-variant);font-size:12px;line-height:1.6}
-.ds-hint kbd{font-size:10.5px;padding:2px 5px}
+.ds-hint kbd{font-size:12px;padding:2px 5px}
 .ds-check{display:flex;align-items:center;gap:var(--s2);color:var(--on-surface-variant)}
 .ds-reveal{padding:8px 10px;border-radius:var(--sh-m);background:var(--surface-high);color:var(--on-surface);cursor:pointer;transition:background var(--d1)}
 .ds-reveal:has(input:checked){background:var(--secondary-container);color:var(--on-secondary-container)}

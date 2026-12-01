@@ -10,6 +10,9 @@
 .btn:active:not(:disabled){background:color-mix(in srgb,var(--on) 14%,var(--c));corner-shape:var(--morph-to);box-shadow:none}
 .btn.pri{--c:var(--primary);--on:var(--on-primary)}
 .btn.danger{--c:var(--error);--on:var(--on-error)}
+/* one style per job: .pri = the one main action (filled), .btn = secondary (tonal), .txt = Cancel / Back / Close (text only).
+   Dialog footers always read: [text] [tonal] [main], with the main action bottom right. */
+.btn.txt{--c:transparent}
 .btn.bad:hover:not(:disabled){--on:var(--error)}
 .btn.sm{min-height:32px;padding:0 14px;font-size:13px}
 .btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);corner-shape:var(--morph-to)}

@@ -99,9 +99,9 @@ const Player = (() => {
     if (!S.slides.length) {
       stateEl.hidden = false;
       const card = h('div', { class: 'state-card' }, h('h2', { text: 'No slides yet' }),
-        h('p', { text: 'A slide is any .html file in the presentation. ' + (writable() ? 'Add one to get started.' : 'This selection has none.') }));
+        h('p', { text: 'A slide is any .html file in the presentation. ' + (writable() ? 'Make your first one to get started.' : 'This selection has none. Open a folder that holds .html files.') }));
       const acts = h('div', { class: 'acts' });
-      if (writable()) acts.append(h('button', { type: 'button', class: 'btn pri', text: 'Add a slide', onclick: () => addSlide() }));
+      if (writable()) acts.append(h('button', { type: 'button', class: 'btn pri', text: '+ New slide', onclick: () => addSlide() }));
       acts.append(h('button', { type: 'button', class: 'btn', text: 'Open another folder', onclick: () => pickFolder() }));
       card.append(acts); stateEl.append(card);
       return;
@@ -109,7 +109,7 @@ const Player = (() => {
     if (!rec) { stateEl.hidden = true; return; }
     if (rec.failed) {
       stateEl.hidden = false;
-      const card = h('div', { class: 'state-card error', role: 'alert' }, h('h2', { text: 'This slide could not load' }), h('p', { text: rec.failed }));
+      const card = h('div', { class: 'state-card error', role: 'alert' }, h('h2', { text: 'This slide couldn’t load' }), h('p', { text: rec.failed }));
       const acts = h('div', { class: 'acts' },
         h('button', { type: 'button', class: 'btn pri', text: 'Try again', onclick: () => { drop(rec.path); show(S.index, { force: true }); } }),
         h('button', { type: 'button', class: 'btn', text: 'Edit slide', onclick: () => editCurrent() }));

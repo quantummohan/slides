@@ -37,15 +37,15 @@ async function buildCombined(onProgress, o = {}) {
 }
 const exportProgress = (i, n) => busyText('Building the presentation… ' + i + ' / ' + n + ' slides');
 async function exportDeck() {
-  if (S.view !== 'deck' || !S.slides.length) { toast('Add a slide before exporting.'); return; }
+  if (S.view !== 'deck' || !S.slides.length) { toast('Add a slide before downloading.'); return; }
   const nHidden = S.slides.filter(C.isHiddenPath).length;
   let skipHidden = false;
   if (nHidden) {
     const r = await confirmDialog({ title: 'Include hidden slides?', ok: 'Leave them out', alt: 'Include them',
-      body: plural(nHidden, 'slide') + (nHidden === 1 ? ' is' : ' are') + ' hidden. Included, they stay hidden but anyone can open them from Slide Sorter. Left out, they are not in the file at all.' });
+      body: plural(nHidden, 'slide') + (nHidden === 1 ? ' is' : ' are') + ' hidden. Included, they stay hidden but anyone can open them from All slides. Left out, they are not in the file at all.' });
     if (!r) return;
     skipHidden = r === true;
-    if (skipHidden && nHidden === S.slides.length) { toast('Every slide is hidden, so there is nothing to export.'); return; }
+    if (skipHidden && nHidden === S.slides.length) { toast('Every slide is hidden, so there’s nothing to download. Show a slide in All slides first.'); return; }
   }
   busy('Building the presentation…');
   try {
@@ -53,7 +53,7 @@ async function exportDeck() {
     download('combined.html', html, 'text/html');
     if (S.source === 'memory' && !skipHidden) { setDirty(false); } /* an export without hidden slides is not the whole deck */
     showSummary(sum, 'Downloaded combined.html.');
-  } catch (e) { toast('Export failed: ' + errMsg(e), { type: 'error' }); }
+  } catch (e) { toast('Couldn’t make the file. Try again. (' + errMsg(e) + ')', { type: 'error' }); }
   finally { busy(false); }
 }
 /* In-memory decks: write back to the opened combined.html when the browser allows it, otherwise download. */
@@ -75,13 +75,13 @@ async function saveCombined(showSum) {
         S.combined = { handle: hd, name: hd.name }; setDirty(false);
         if (showSum) showSummary(built.sum, 'Saved ' + hd.name + '.'); else toast('Saved ' + hd.name);
         return true;
-      } catch (e) { toast('Could not save in place (' + errMsg(e) + '), so it was downloaded instead.', { type: 'error' }); }
+      } catch (e) { toast('Couldn’t save in place (' + errMsg(e) + '), so it was downloaded instead.', { type: 'error' }); }
     }
     download(name, built.html, 'text/html');
     S.combined = { handle: null, name }; setDirty(false);
     if (showSum) showSummary(built.sum, 'Downloaded ' + name + '.'); else toast('Downloaded ' + name);
     return true;
-  } catch (e) { toast('Save failed: ' + errMsg(e), { type: 'error' }); return false; }
+  } catch (e) { toast('Couldn’t save. Try again, or use ⋯ → Download as one file. (' + errMsg(e) + ')', { type: 'error' }); return false; }
   finally { busy(false); }
 }
 

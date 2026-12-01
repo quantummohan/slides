@@ -148,7 +148,7 @@ button:disabled{cursor:default}
 /* every sprite icon (<svg><use href="#i-…"/></svg>) is a 2px rounded stroke: components only set its size */
 svg:has(> use){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
-kbd{font:500 11.5px/1 var(--mono);padding:3px 7px;border-radius:var(--sh-xs);background:var(--surface-highest);color:var(--on-surface);white-space:nowrap}
+kbd{font:500 12px/1 var(--mono);padding:3px 7px;border-radius:var(--sh-xs);background:var(--surface-highest);color:var(--on-surface);white-space:nowrap}
 code{font:13px var(--mono);background:var(--surface-highest);padding:1px 6px;border-radius:6px}
 .muted{color:var(--on-surface-variant)}
 .small{font-size:12px}
@@ -177,6 +177,9 @@ code{font:13px var(--mono);background:var(--surface-highest);padding:1px 6px;bor
 .btn:active:not(:disabled){background:color-mix(in srgb,var(--on) 14%,var(--c));corner-shape:var(--morph-to);box-shadow:none}
 .btn.pri{--c:var(--primary);--on:var(--on-primary)}
 .btn.danger{--c:var(--error);--on:var(--on-error)}
+/* one style per job: .pri = the one main action (filled), .btn = secondary (tonal), .txt = Cancel / Back / Close (text only).
+   Dialog footers always read: [text] [tonal] [main], with the main action bottom right. */
+.btn.txt{--c:transparent}
 .btn.bad:hover:not(:disabled){--on:var(--error)}
 .btn.sm{min-height:32px;padding:0 14px;font-size:13px}
 .btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);corner-shape:var(--morph-to)}
@@ -263,7 +266,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .menu button:active{background:var(--secondary-container);border-radius:var(--sh-full)}
 .menu button .ico{width:20px;height:20px;flex:none;color:var(--on-surface-variant)}
 .menu button span{flex:1}
-.menu button kbd{font-size:11px;color:var(--on-surface-variant);background:none;padding:0}
+.menu button kbd{font-size:12px;color:var(--on-surface-variant);background:none;padding:0}
 .menu button[aria-checked=true]{background:var(--secondary-container);color:var(--on-secondary-container);font-weight:600}
 .menu hr{border:0;border-top:1px solid var(--outline-variant);margin:var(--s2) 4px}
 .menu [role=menuitemradio]::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--outline)}
@@ -285,7 +288,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 #home-dots{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity var(--reveal);
   -webkit-mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%)}
 #home.far #home-dots{opacity:0}
-#home-menu kbd{font:11px var(--sans);color:var(--on-surface-variant);background:none;padding:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#home-menu kbd{font:12px var(--sans);color:var(--on-surface-variant);background:none;padding:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 #home-menu span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- sticky bar: brand, section links, settings. It frosts over once the page scrolls ---------- */
@@ -315,7 +318,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .home-cta .btn svg{width:20px;height:20px}
 .home-cta kbd{margin-left:var(--s1);background:color-mix(in srgb,var(--on) 14%,transparent);color:inherit}
 .home-cta .btn:disabled{opacity:.38}
-.home-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--tertiary);color:var(--surface);font-size:11px}
+.home-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--tertiary);color:var(--surface);font-size:12px}
 .home-drop{display:flex;align-items:center;gap:var(--s2);margin:0;color:var(--on-surface-variant);font-size:14px}
 .home-drop svg,.home-more svg{width:20px;height:20px}
 .home-more{display:inline-flex;align-items:center;gap:var(--s2);padding:8px 16px;border-radius:var(--sh-full);color:var(--primary);font-weight:500;text-decoration:none;transition:var(--t-button)}
@@ -336,7 +339,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .hsec .btn.sm svg{width:16px;height:16px}
 .hsec .btn.sm kbd{margin-left:var(--s1)}
 /* every tile in a section: a raised surface that lifts on hover */
-.step,.feat,.look,.keys>div{border-radius:var(--sh-l);background:var(--surface-high);transition:var(--t-surface)}
+.step,.feat,.look,.hkeys>div{border-radius:var(--sh-l);background:var(--surface-high);transition:var(--t-surface)}
 .step:hover,.feat:hover{background:var(--surface-highest);box-shadow:var(--el-1)}
 
 /* 2 · guide: four numbered steps, each with a button that does it */
@@ -352,10 +355,10 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .feat>svg{grid-row:span 2;width:44px;height:44px;padding:11px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container)}
 
 /* 4 · shortcuts */
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--s2) var(--s3);margin:0 0 var(--s4)}
-.keys>div{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
-.keys dt{display:flex;gap:4px;min-width:84px}
-.keys dd{margin:0;font-size:14px;color:var(--on-surface-variant)}
+.hkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--s2) var(--s3);margin:0 0 var(--s4)}
+.hkeys>div{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
+.hkeys dt{display:flex;gap:4px;min-width:84px}
+.hkeys dd{margin:0;font-size:14px;color:var(--on-surface-variant)}
 
 /* 5 · appearance: the same live controls as Settings */
 .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s4)}
@@ -372,7 +375,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .hc-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #home-accent{display:grid;grid-template-columns:repeat(5,26px);gap:6px;margin:0;padding:0;border:0}
 .swatches.sm .swatch{width:26px;height:26px}
-.swatches.sm .swatch::after{font-size:11px}
+.swatches.sm .swatch::after{font-size:12px}
 /* a little spring pop whenever a live value changes */
 .pop{animation:popval .4s var(--bubbly)}
 @keyframes popval{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
@@ -383,7 +386,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .credit{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 var(--s4);border-radius:var(--sh-full);font-size:13px;color:var(--on-surface-variant);text-decoration:none;transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
 .credit:hover,.credit:focus-visible{background:var(--surface-highest);color:var(--on-surface)}
 .credit .fsep{height:16px}
-.credit-ver{font:700 11px/1 var(--mono);letter-spacing:.08em;color:var(--primary)}
+.credit-ver{font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--primary)}
 .credit-gh{width:16px;height:16px;fill:currentColor;transition:transform var(--d3) var(--bubbly)}
 .credit-by b{color:var(--on-surface);font-weight:700}
 .credit-handle{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;clip-path:inset(0 100% 0 0);font:12px var(--mono);color:var(--primary);transition:max-width var(--reveal),clip-path var(--reveal),opacity var(--d2) var(--fx)}
@@ -498,6 +501,20 @@ body.zen #nav{display:none}
 #prog{position:absolute;z-index:49;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(var(--prog-c,var(--prog-default)),var(--prog-c,var(--prog-default))) 0 0/var(--prog,0%) 100% no-repeat,color-mix(in srgb,var(--prog-c,var(--prog-default)) 22%,transparent);transition:background-size .5s var(--ease-reveal)}
 body.zen #prog{display:none}
 #nav .ib{--on:var(--on-surface-variant)}
+/* button names beside the side-group icons, so nobody has to guess what an icon does.
+   Settings › "Show names on toolbar buttons" off (body.icons-only) goes back to icons only. */
+#nav{width:max-content}   /* centred by left:50%, so without this it could only be half the window wide */
+#nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:auto;gap:6px;padding:0 12px 0 10px;opacity:1}
+#nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:attr(data-label);font-size:13px;font-weight:500;white-space:nowrap}
+body.icons-only #nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:36px;padding:0;opacity:.8}
+body.icons-only #nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:none}
+/* a narrow desktop window has no room for the names: icons only, as above */
+@media (max-width:1100px){
+  #nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:36px;padding:0;opacity:.8}
+  #nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:none}
+  body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 300px)}
+}
+body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 500px)}
 /* icon-only buttons of fixed size; their names show in the shared tooltip (Tips) */
 #nav :is(#nv-prev,#nv-next){--c:var(--primary);--on:var(--on-primary)} /* back and next share one colour */
 #nav :is(#nv-prev,#nv-next){width:52px;min-width:52px}
@@ -506,7 +523,7 @@ body.zen #prog{display:none}
 .count:hover{background:var(--tint2)}
 .count:active{corner-shape:var(--morph-to)}
 .count .cn{display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}
-.count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #nav-menu{bottom:calc(var(--bar-h) + var(--nav-lift) + 10px);transform-origin:bottom center}
 
 
@@ -541,7 +558,7 @@ body.zen #prog{display:none}
 #ov-grid:focus-visible .card.focus,#ov-grid.kb:focus .card.focus{outline:3px solid var(--primary);outline-offset:3px}
 .card.sel{background:var(--secondary-container);color:var(--on-secondary-container);box-shadow:inset 0 0 0 2px var(--primary)}
 .card.sel .num::before{content:"✓ ";color:var(--primary)}
-.tag-now{position:absolute;z-index:2;top:16px;left:16px;display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:var(--sh-full);background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700;box-shadow:var(--el-1);pointer-events:none}
+.tag-now{position:absolute;z-index:2;top:16px;left:16px;display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:var(--sh-full);background:var(--primary);color:var(--on-primary);font-size:12px;font-weight:700;box-shadow:var(--el-1);pointer-events:none}
 .tag-now::before{content:"";border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .card.ghost{border:2px dashed var(--primary);background:var(--p-soft);display:grid;place-items:center;color:var(--primary);font-weight:600;font-size:13px}
 .card.ghost .thumb{background:none;grid-area:1/1;box-shadow:none}
@@ -552,7 +569,7 @@ body.zen #prog{display:none}
 #ov-selbar b{margin-right:8px;font-variant-numeric:tabular-nums}
 #ov-selbar .btn{min-height:36px;padding:0 14px}
 .card.is-hidden .thumb{opacity:.38;filter:grayscale(.6)}
-.tag-hidden{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sh-xs);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:11px;font-weight:600}
+.tag-hidden{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sh-xs);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:600}
 .tag-hidden .ico{width:13px;height:13px}
 .card.dragging{position:fixed;z-index:70;margin:0;pointer-events:none;touch-action:none;will-change:transform;box-shadow:var(--el-3);background:var(--surface-highest);transition:none}
 .thumb{position:relative;aspect-ratio:var(--ar,16/10);border-radius:var(--sh-s);overflow:hidden;background:var(--surface-lowest);transition:border-radius var(--morph),corner-shape var(--morph)}
@@ -624,7 +641,7 @@ body.ed-resizing.row,body.ed-resizing.row *{cursor:row-resize!important}
 #ed-ta:focus-visible{outline:none}
 .t-tag{color:var(--t-tag)}.t-attr{color:var(--t-attr)}.t-str{color:var(--t-str)}.t-com{color:var(--t-com);font-style:italic}.t-pun{color:var(--t-pun)}
 .t-kw,.t-at{color:var(--t-kw)}.t-num{color:var(--t-num)}.t-fn{color:var(--t-fn)}.t-prop{color:var(--t-prop)}.t-sel{color:var(--t-sel)}.t-doc{color:var(--t-doc)}.t-lit{color:var(--t-lit)}
-.ed-hint{position:absolute;right:12px;bottom:10px;z-index:2;font-size:11px;color:var(--on-surface-variant);pointer-events:none;background:var(--surface-high);padding:4px 10px;border-radius:var(--sh-full)}
+.ed-hint{position:absolute;right:12px;bottom:10px;z-index:2;font-size:12px;color:var(--on-surface-variant);pointer-events:none;background:var(--surface-high);padding:4px 10px;border-radius:var(--sh-full)}
 #ed-find{position:absolute;top:10px;right:14px;z-index:3;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:var(--sh-full);background:var(--surface-high);box-shadow:var(--el-2);animation:pop var(--d3) var(--bubbly)}
 #ed-fq{width:210px;min-height:34px;padding:0 14px;border-radius:var(--sh-full)}
 #ed-fn{min-width:48px;text-align:center;color:var(--on-surface-variant);font-size:12px;font-variant-numeric:tabular-nums}
@@ -633,7 +650,7 @@ body.ed-resizing.row,body.ed-resizing.row *{cursor:row-resize!important}
 #ed-find button:active{corner-shape:var(--morph-to)}
 .hbox{position:absolute;pointer-events:none;z-index:2;border-radius:3px}
 #ed-box{outline:2px solid var(--primary);background:var(--p-soft);box-shadow:0 0 0 4000px rgba(0,0,0,.18)}
-#ed-box::after{content:attr(data-label);position:absolute;left:-2px;bottom:100%;margin-bottom:4px;padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font:600 11px/1.5 var(--mono);white-space:nowrap}
+#ed-box::after{content:attr(data-label);position:absolute;left:-2px;bottom:100%;margin-bottom:4px;padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font:600 12px/1.5 var(--mono);white-space:nowrap}
 #ed-hover{outline:1px dashed var(--primary);background:var(--p-soft)}
 #ed-refs{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;max-height:45%;overflow:auto;padding:14px 16px;border-radius:var(--sh-l);background:var(--surface-high);box-shadow:var(--el-3);font-size:13px}
 .refs-head{display:flex;align-items:center;gap:var(--s2);margin-bottom:6px}
@@ -670,11 +687,11 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .ds-unit{color:var(--on-surface-variant);font-size:12px}
 .ds-keys>summary{margin-top:6px;cursor:pointer;font-size:12px;color:var(--on-surface-variant)}
 .ds-ins{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.ds-ins button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border:0;border-radius:var(--sh-m);background:var(--surface-high);font-size:11px;transition:var(--t-surface)}
+.ds-ins button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border:0;border-radius:var(--sh-m);background:var(--surface-high);font-size:12px;transition:var(--t-surface)}
 .ds-ins button:hover{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--sh-xl)}
 .ds-ins button:active{border-radius:var(--sh-xs)}
 .ds-ins svg,#ds-panel .ib svg{width:18px;height:18px}
-.ds-trail{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px;font:11px var(--mono)}
+.ds-trail{display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px;font:12px var(--mono)}
 .ds-trail button{border:0;background:none;color:var(--on-surface-variant);padding:2px 6px;border-radius:6px;font:inherit}
 .ds-trail button:hover{color:var(--on-surface);background:var(--tint2)}
 .ds-trail span{color:var(--outline)}
@@ -704,7 +721,7 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .q4 label{display:flex;align-items:center;gap:6px;color:var(--on-surface-variant)}
 .q4 label i{font-style:normal;width:12px;font-weight:700}
 .ds-hint{margin:6px 0 0;color:var(--on-surface-variant);font-size:12px;line-height:1.6}
-.ds-hint kbd{font-size:10.5px;padding:2px 5px}
+.ds-hint kbd{font-size:12px;padding:2px 5px}
 .ds-check{display:flex;align-items:center;gap:var(--s2);color:var(--on-surface-variant)}
 .ds-reveal{padding:8px 10px;border-radius:var(--sh-m);background:var(--surface-high);color:var(--on-surface);cursor:pointer;transition:background var(--d1)}
 .ds-reveal:has(input:checked){background:var(--secondary-container);color:var(--on-secondary-container)}
@@ -717,7 +734,7 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .as:hover,.as:focus-visible{background:var(--secondary-container);border-radius:var(--sh-xl)}
 .as .pic{aspect-ratio:4/3;border-radius:var(--sh-s);background:var(--surface-lowest);display:grid;place-items:center;font:700 14px var(--mono);color:var(--on-surface-variant);text-transform:uppercase;overflow:hidden}
 .as .pic img{max-width:100%;max-height:100%;object-fit:contain}
-.as span{font:11px/1.3 var(--mono);color:var(--on-surface-variant);word-break:break-all}
+.as span{font:12px/1.3 var(--mono);color:var(--on-surface-variant);word-break:break-all}
 .as-tools{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
 .as-tools+.as-tools{margin-top:var(--s2)}
 .as-tools .field{flex:1;min-width:160px}
@@ -763,6 +780,9 @@ table.keys h3{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--prima
 table.keys tr:first-child h3{margin-top:0}
 #sum-body ul{padding-left:18px}
 
+/* Help: a short how-to for the current view sits above the shortcuts */
+.hp-intro{margin:0 0 var(--s5);padding:var(--s4) var(--s5);border-radius:var(--sh-m);background:var(--secondary-container);color:var(--on-secondary-container);line-height:1.6}
+.hp-keys-t{margin:0 0 var(--s3);font-size:16px;font-weight:700}
 /* ---------- tooltips: names every icon on hover / keyboard focus (replaces the slow native title tooltip) ---------- */
 #tip{position:fixed;z-index:250;left:0;top:0;max-width:calc(100vw - 12px);padding:6px 10px;border-radius:var(--sh-xs);background:var(--on-surface);color:var(--surface);
   font-size:12.5px;font-weight:500;line-height:1.35;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; /* every tooltip on one line */box-shadow:var(--el-2);
@@ -951,13 +971,13 @@ table.keys tr:first-child h3{margin-top:0}
         <li class="step">
           <span class="step-n" aria-hidden="true">3</span>
           <h3>Present and edit</h3>
-          <p><kbd>→</kbd> or <kbd>Space</kbd> moves on and <kbd>←</kbd> goes back. <kbd>Tab</kbd> opens the Slide Sorter, and <kbd>E</kbd> edits the slide you're on.</p>
+          <p><kbd>→</kbd> or <kbd>Space</kbd> moves on and <kbd>←</kbd> goes back. <kbd>Tab</kbd> shows all your slides, and <kbd>E</kbd> edits the slide you're on.</p>
           <button class="btn sm" type="button" data-go="blank"><svg aria-hidden="true"><use href="#i-plus"/></svg>Try a blank slide</button>
         </li>
         <li class="step">
           <span class="step-n" aria-hidden="true">4</span>
           <h3>Share one file</h3>
-          <p>Choose <b>⋯ → Export combined.html</b>. You get one file with every slide, image and note inside, and it opens offline in any browser.</p>
+          <p>Choose <b>⋯ → Download as one file</b>. You get one file with every slide, image and note inside, and it opens offline in any browser.</p>
           <button class="btn sm" type="button" id="home-tour"><svg aria-hidden="true"><use href="#i-tour"/></svg>Take the tour</button>
         </li>
       </ol>
@@ -968,23 +988,23 @@ table.keys tr:first-child h3{margin-top:0}
       <h2 id="hs-features-t">What you can do</h2>
       <ul class="feats">
         <li class="feat"><svg aria-hidden="true"><use href="#i-next"/></svg><h3>Present</h3><p>Step-by-step builds, laser pointer, timer, speaker notes and black or white screens.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-ov"/></svg><h3>Slide Sorter</h3><p>Drag to reorder. Duplicate, hide or delete slides, with undo.</p></li>
+        <li class="feat"><svg aria-hidden="true"><use href="#i-ov"/></svg><h3>All slides</h3><p>Drag to reorder. Duplicate, hide or delete slides, with undo.</p></li>
         <li class="feat"><svg aria-hidden="true"><use href="#i-cursor"/></svg><h3>Design mode</h3><p>Select, drag, resize and type on the slide. Every change is written back to the HTML.</p></li>
         <li class="feat"><svg aria-hidden="true"><use href="#i-target"/></svg><h3>Inspect</h3><p>Click any element to jump to its source, its CSS rules and its scripts.</p></li>
         <li class="feat"><svg aria-hidden="true"><use href="#i-recent"/></svg><h3>Live folders</h3><p>Keep your own editor. Save a file and the slide updates in place.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-export"/></svg><h3>Export</h3><p>Pack the whole presentation into one <code>combined.html</code>.</p></li>
+        <li class="feat"><svg aria-hidden="true"><use href="#i-export"/></svg><h3>Download as one file</h3><p>Pack the whole presentation into one file that opens anywhere, even offline.</p></li>
       </ul>
     </section>
 
     <!-- 4 · shortcuts -->
     <section class="hsec" id="hs-keys" aria-labelledby="hs-keys-t">
       <h2 id="hs-keys-t">Handy shortcuts</h2>
-      <dl class="keys">
+      <dl class="hkeys">
         <div><dt><kbd>O</kbd></dt><dd>Open a folder or files</dd></div>
         <div><dt><kbd>C</kbd></dt><dd>New slide</dd></div>
         <div><dt><kbd>→</kbd> <kbd>Space</kbd></dt><dd>Next step or slide</dd></div>
         <div><dt><kbd>←</kbd></dt><dd>Back</dd></div>
-        <div><dt><kbd>Tab</kbd></dt><dd>Slide Sorter</dd></div>
+        <div><dt><kbd>Tab</kbd></dt><dd>All slides</dd></div>
         <div><dt><kbd>E</kbd></dt><dd>Edit this slide</dd></div>
         <div><dt><kbd>N</kbd></dt><dd>Speaker notes</dd></div>
         <div><dt><kbd>L</kbd></dt><dd>Laser pointer</dd></div>
@@ -1044,23 +1064,24 @@ table.keys tr:first-child h3{margin-top:0}
   <nav id="nav" aria-label="Slide controls">
     <div class="nside nl">
       <div class="ng ng-l" role="group" aria-label="Tools">
-        <button class="ib" type="button" id="nv-edit" aria-label="Edit slide" title="Edit slide (E)" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#i-edit"/></svg></button>
-        <button class="ib" type="button" id="nv-notes" aria-label="Notes" aria-pressed="false" title="Notes (N)" aria-keyshortcuts="N"><svg aria-hidden="true"><use href="#i-notes"/></svg></button>
-        <button class="ib" type="button" id="nv-laser" aria-label="Laser pointer" aria-pressed="false" title="Laser pointer (L)" aria-keyshortcuts="L"><svg aria-hidden="true"><use href="#i-laser"/></svg></button>
+        <button class="ib" type="button" id="nv-edit" data-label="Edit" aria-label="Edit slide" title="Edit slide (E)" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="ib" type="button" id="nv-notes" data-label="Notes" aria-label="Notes" aria-pressed="false" title="Notes (N)" aria-keyshortcuts="N"><svg aria-hidden="true"><use href="#i-notes"/></svg></button>
+        <button class="ib" type="button" id="nv-laser" data-label="Laser" aria-label="Laser pointer" aria-pressed="false" title="Laser pointer (L)" aria-keyshortcuts="L"><svg aria-hidden="true"><use href="#i-laser"/></svg></button>
       </div>
     </div>
     <div class="ng ng-c" role="group" aria-label="Navigate">
       <button class="ib" type="button" id="nv-skip-prev" aria-label="Previous slide, skip builds" title="Previous slide, skip builds ([)" aria-keyshortcuts="["><svg aria-hidden="true"><use href="#i-skip-prev"/></svg></button>
       <button class="ib" type="button" id="nv-prev" aria-label="Previous" title="Previous (←)" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <button class="count" type="button" id="nv-count" aria-haspopup="dialog" aria-keyshortcuts="Tab" title="Slide Sorter (Tab) · Compact Toolbar on/off (M)"><span class="cn"><span id="nv-num">0 / 0</span></span></button>
+      <button class="count" type="button" id="nv-count" aria-haspopup="dialog" aria-keyshortcuts="Tab" title="All slides (Tab) · compact toolbar on or off (M)"><span class="cn"><span id="nv-num">0 / 0</span></span></button>
       <button class="ib" type="button" id="nv-next" aria-label="Next" title="Next (→)" aria-keyshortcuts="ArrowRight"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="ib" type="button" id="nv-skip-next" aria-label="Next slide, skip builds" title="Next slide, skip builds (])" aria-keyshortcuts="]"><svg aria-hidden="true"><use href="#i-skip-next"/></svg></button>
     </div>
     <div class="nside nr">
       <div class="ng ng-r" role="group" aria-label="View">
-        <button class="ib" type="button" id="nv-full" aria-label="Fullscreen" aria-pressed="false" title="Fullscreen (F11)" aria-keyshortcuts="F11"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
-        <button class="ib" type="button" id="nv-gear" aria-label="Settings" title="Settings (S)" aria-keyshortcuts="S"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
-        <button class="ib" type="button" id="nv-more" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-menu" title="More: theme, hide slide, help, export, End Show"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+        <button class="ib" type="button" id="nv-full" data-label="Full screen" aria-label="Full screen" aria-pressed="false" title="Full screen (F11)" aria-keyshortcuts="F11"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+        <button class="ib" type="button" id="nv-gear" data-label="Settings" aria-label="Settings" title="Settings (S)" aria-keyshortcuts="S"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="ib" type="button" id="nv-help" data-label="Help" aria-label="Help" aria-haspopup="dialog" title="Help and keyboard shortcuts (?)" aria-keyshortcuts="?"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+        <button class="ib" type="button" id="nv-more" data-label="More" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-menu" title="More: hide slide, download as one file, end show"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
       </div>
     </div>
   </nav>
@@ -1083,14 +1104,15 @@ table.keys tr:first-child h3{margin-top:0}
 
 <section id="overview" class="layer" hidden role="dialog" aria-modal="true" aria-labelledby="ov-title">
   <div class="bar">
-    <h2 id="ov-title">Slide Sorter</h2><span class="muted" id="ov-count"></span>
+    <h2 id="ov-title">All slides</h2><span class="muted" id="ov-count"></span>
     <span class="grow"></span>
     <label class="ov-size" title="Thumbnail size (Ctrl + / Ctrl − / Ctrl 0)"><svg aria-hidden="true"><use href="#i-ov"/></svg><input type="range" id="ov-size" min="180" max="520" step="20" aria-label="Thumbnail size" aria-keyshortcuts="Control+= Control+- Control+0"></label>
     <button class="btn" type="button" id="ov-add" title="New slide after the focused one (A)">+ New slide</button>
     <button class="btn" type="button" id="ov-undo" title="Undo (Ctrl+Z)">Undo</button>
     <button class="btn" type="button" id="ov-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
     <button class="btn" type="button" id="ov-reset" hidden>Reset order</button>
-    <button class="ib" type="button" id="ov-close" aria-label="Close Slide Sorter" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button class="btn" type="button" id="ov-helpbtn" aria-haspopup="dialog" title="Help for this view (?)">Help</button>
+    <button class="ib" type="button" id="ov-close" aria-label="Close All slides" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <p class="sr-only" id="ov-help">Arrow keys move between slides, Home and End go to the first and last. Enter opens. Alt plus arrows moves the slide. A adds a slide after this one, D duplicates, H hides or shows, Delete removes, E edits. Shift plus arrows extends the selection, Control plus Space toggles a slide, Control plus A selects all, Escape clears the selection. D, H and Delete act on every selected slide. Control plus or minus changes the thumbnail size, Control 0 resets it.</p>
   <div id="ov-grid" role="listbox" aria-multiselectable="true" aria-labelledby="ov-title" aria-describedby="ov-help" tabindex="0"></div>
@@ -1117,13 +1139,14 @@ table.keys tr:first-child h3{margin-top:0}
       <button class="btn" type="button" id="ed-design" aria-pressed="false" title="Design: select, move, resize and type directly on the slide (D)">Design</button>
       <button class="btn" type="button" id="ed-pick" aria-pressed="false" title="Inspect: click an element to jump to its source, CSS rules and JS references">Inspect</button>
     </div>
-    <button class="btn" type="button" id="ed-codebtn" aria-pressed="true" title="Show or hide the code">Code</button>
+    <button class="btn" type="button" id="ed-codebtn" aria-pressed="false" title="Show or hide the HTML code beside the slide">Show code</button>
     <button class="btn" type="button" id="ed-assets" title="Insert a picture or file from the presentation">Media</button>
     <button class="btn" type="button" id="ed-findbtn" title="Find (Ctrl+F)">Find</button>
     <div class="split" role="group" aria-label="New slide">
       <button class="btn" type="button" id="ed-next" aria-keyshortcuts="Alt+N">+ New slide</button><button class="btn" type="button" id="ed-next-more" aria-label="Layout for the new slide" aria-haspopup="menu" aria-expanded="false" aria-controls="ed-next-menu" title="Layout for the new slide"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
     </div>
     <div id="ed-next-menu" class="menu" role="menu" aria-label="New slide layout" hidden></div>
+    <button class="btn" type="button" id="ed-helpbtn" aria-haspopup="dialog" title="Help for the editor (F1)">Help</button>
     <button class="btn pri" type="button" id="ed-save" title="Save (Ctrl+S)">Save</button>
     <button class="ib" type="button" id="ed-close" aria-label="Close editor" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
@@ -1305,7 +1328,7 @@ table.keys tr:first-child h3{margin-top:0}
   <form class="dialog sm" role="dialog" aria-modal="true" aria-labelledby="pr-title" id="pr-form">
     <header><h2 id="pr-title"></h2></header>
     <div class="body"><label class="sr-only" for="pr-in" id="pr-label"></label><input id="pr-in" class="field" type="text" spellcheck="false" autocomplete="off" aria-describedby="pr-err"><p class="err" id="pr-err" role="alert"></p></div>
-    <footer><button class="btn" type="button" id="pr-cancel">Cancel</button><button class="btn pri" type="submit" id="pr-ok">OK</button></footer>
+    <footer><button class="btn txt" type="button" id="pr-cancel">Cancel</button><button class="btn pri" type="submit" id="pr-ok">OK</button></footer>
   </form>
 </div>
 
@@ -1322,6 +1345,7 @@ table.keys tr:first-child h3{margin-top:0}
         <div class="row"><span class="lbl" id="st-theme-l">Theme</span><fieldset class="radios" id="st-theme" aria-labelledby="st-theme-l"><label><input type="radio" name="theme" value="auto">Auto</label><label><input type="radio" name="theme" value="light">Light</label><label><input type="radio" name="theme" value="dark">Dark</label></fieldset><span class="muted small">Auto follows your system</span></div>
         <div class="row"><span class="lbl" id="st-accent-l">Accent color</span><fieldset class="swatches" id="st-accent" aria-labelledby="st-accent-l" aria-describedby="st-accent-name"></fieldset><span class="muted small" id="st-accent-name"></span></div>
         <div class="row"><span class="lbl" id="st-prog-l">Progress bar color</span><fieldset class="swatches" id="st-prog" aria-labelledby="st-prog-l" aria-describedby="st-prog-name"></fieldset><span class="muted small" id="st-prog-name"></span></div>
+        <div class="row"><label for="st-labels">Show names on toolbar buttons</label><input id="st-labels" type="checkbox"></div>
         <div class="row"><label for="st-fade">Fade between slides</label><input id="st-fade" type="checkbox"></div>
         <div class="row"><label for="st-count">Countdown (minutes)</label><input id="st-count" class="field num" type="number" min="0" max="600" step="1" inputmode="numeric" aria-describedby="st-count-err st-count-hint"><span class="muted" id="st-count-hint">0 counts up</span></div>
         <p class="err" id="st-count-err" role="alert"></p>
@@ -1333,8 +1357,10 @@ table.keys tr:first-child h3{margin-top:0}
 
 <div id="dlg-help" class="scrim" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="hp-title">
-    <header><h2 id="hp-title">Keyboard shortcuts</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <header><h2 id="hp-title">Help</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <div class="body">
+      <div class="hp-intro" id="hp-intro" aria-live="polite"></div>
+      <h3 class="hp-keys-t">Keyboard shortcuts</h3>
       <table class="keys" id="help-keys"><!-- built from KEYMAP in src/app/23-keyboard.js --></table>
     </div>
   </div>
@@ -1342,14 +1368,15 @@ table.keys tr:first-child h3{margin-top:0}
 
 <div id="dlg-summary" class="scrim" hidden>
   <div class="dialog sm" role="dialog" aria-modal="true" aria-labelledby="sum-title">
-    <header><h2 id="sum-title">Export complete</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <header><h2 id="sum-title">Your file is ready</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <div class="body" id="sum-body"></div>
+    <footer><button class="btn pri" type="button" data-close>Done</button></footer>
   </div>
 </div>
 
 <div id="dlg-recent" class="scrim" hidden>
   <div class="dialog sm" role="dialog" aria-modal="true" aria-labelledby="rc-title" aria-describedby="rc-hint">
-    <header><h2 id="rc-title">Recent Presentations</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <header><h2 id="rc-title">Recent presentations</h2><button class="ib" type="button" data-close aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></header>
     <div class="body"><ul id="rc-list" aria-labelledby="rc-title"></ul><p class="muted small" id="rc-hint"><kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>Enter</kbd> opens · <kbd>Delete</kbd> removes · <kbd>Esc</kbd> closes</p></div>
   </div>
 </div>
@@ -1359,7 +1386,7 @@ table.keys tr:first-child h3{margin-top:0}
     <div class="tour-bar" aria-hidden="true"><i id="tr-prog"></i></div>
     <button class="ib tour-x" type="button" data-close aria-label="Close tour"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     <div class="body" id="tr-body" aria-live="polite"></div>
-    <footer><span class="tour-dots" id="tr-dots" aria-hidden="true"></span><button class="btn" type="button" id="tr-back">Back</button><button class="btn pri" type="button" id="tr-next">Next</button></footer>
+    <footer><span class="tour-dots" id="tr-dots" aria-hidden="true"></span><button class="btn txt" type="button" id="tr-back">Back</button><button class="btn pri" type="button" id="tr-next">Next</button></footer>
   </div>
 </div>
 
@@ -1367,7 +1394,7 @@ table.keys tr:first-child h3{margin-top:0}
   <div class="dialog sm" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-body">
     <header><h2 id="cf-title"></h2></header>
     <div class="body" id="cf-body"></div>
-    <footer><button class="btn" type="button" id="cf-cancel">Cancel</button><button class="btn" type="button" id="cf-alt" hidden></button><button class="btn pri" type="button" id="cf-ok">OK</button></footer>
+    <footer><button class="btn txt" type="button" id="cf-cancel">Cancel</button><button class="btn" type="button" id="cf-alt" hidden></button><button class="btn pri" type="button" id="cf-ok">OK</button></footer>
   </div>
 </div>
 
@@ -2541,13 +2568,14 @@ const SETTINGS_SCHEMA = Object.freeze({
   countdown: [0, inRange(0, LIMITS.countdownMax, true)],
   autoReload: [true, isBool],
   edMode: ['design', v => v === 'design' || v === 'pick' || v === 'off'],
-  edCode: [true, isBool],
+  edCode: [false, isBool], /* code pane; off by default so a new user starts on the slide itself (Design mode) */
   edLeft: [300, inRange(240, 560)],
   edTop: [null, v => v === null || inRange(15, 88)(v)],
   dsOrder: [[], v => isKeyList(v)], /* Format pane: box order, top to bottom (data-sec keys); boxes not listed keep their place at the end */
   dsClosed: [['fill', 'align', 'pos', 'adv'], v => isKeyList(v)], /* Format pane: boxes shown collapsed */
   nextKind: ['blank', v => v === 'blank' || v === 'style' || v === 'starter' || v === 'copy'],
   ovSize: [320, inRange(180, 520, true)], /* overview thumbnail width, px */
+  navLabels: [true, isBool], /* toolbar buttons show their names beside the icons; off = icons only */
   miniBar: [true, isBool], /* toolbar folds to a page-number chip (bottom right) when the pointer is away (M) */
   progColor: ['blue', v => ['blue', 'cyan', 'teal', 'green', 'amber', 'orange', 'red', 'pink', 'violet', 'accent'].includes(v)] /* deck progress line */
 });
@@ -2888,8 +2916,8 @@ function enterDeck() {
 }
 function deckToast(skipped) {
   let s = 0, a = 0; for (const e of S.entries.values()) e.isSlide ? s++ : a++;
-  toast('Opened “' + S.name + '”: ' + plural(s, 'slide') + ' · ' + plural(a, 'asset') + (S.source === 'memory' && S.root === null && !S.combined ? ' · edits stay in memory until you export' : ''));
-  if (skipped && skipped.length) toast(plural(skipped.length, 'file') + ' could not be read and were skipped: ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : ''), { type: 'error' });
+  toast('Opened “' + S.name + '”: ' + plural(s, 'slide') + ' · ' + plural(a, 'asset') + (S.source === 'memory' && S.root === null && !S.combined ? ' · edits stay in this tab until you download them' : ''));
+  if (skipped && skipped.length) toast(plural(skipped.length, 'file') + ' couldn’t be read and were skipped: ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : ''), { type: 'error' });
 }
 async function confirmDiscard() {
   if (Editor.isOpen && !(await Editor.close())) return false;
@@ -2909,9 +2937,9 @@ async function openDirectory(handle) {
     Object.assign(S, { root: canWrite ? handle : null, name: handle.name, source: canWrite ? 'dir' : 'memory', entries: map });
     await loadMeta(canWrite ? handle : null);
     computeSlides(); enterDeck(); deckToast(skipped);
-    if (!canWrite) toast('No write permission: edits stay in memory until you export.');
+    if (!canWrite) toast('This folder is read-only, so edits stay in this tab. Use ⋯ → Download as one file to keep them.');
     Watch.start(); Recent.add('folder', [handle]);
-  } catch (e) { toast('Could not open the folder: ' + errMsg(e), { type: 'error' }); }
+  } catch (e) { toast('Couldn’t open the folder. Try Open → Files instead. (' + errMsg(e) + ')', { type: 'error' }); }
   finally { busy(false); }
 }
 async function openFileList(list, isDir) {
@@ -2933,7 +2961,7 @@ async function openFiles(files) {
   for (const f of files) {
     if (!isSlidePath(f.name) || f.size > LIMITS.deckFileMax) continue;
     let text;
-    try { text = await f.text(); } catch (e) { toast('Could not read ' + f.name + ': ' + errMsg(e), { type: 'error' }); return; }
+    try { text = await f.text(); } catch (e) { toast('Couldn’t read ' + f.name + ': ' + errMsg(e), { type: 'error' }); return; }
     const json = C.extractDeckJSON(text); if (json == null) continue;
     const r = C.parseDeckData(json);
     if (r.none) continue;
@@ -3092,7 +3120,7 @@ const Recent = (() => {
       const n = err && err.name;
       toast(n === 'NotAllowedError' || n === 'SecurityError' ? 'No permission to open “' + e.label + '”.'
         : n === 'NotFoundError' ? '“' + e.label + '” is no longer there: it was moved, renamed or deleted.'
-        : 'Could not open “' + e.label + '”: ' + errMsg(err), { type: 'error', action: 'Take off the list', onAction: () => forget(e) });
+        : 'Couldn’t open “' + e.label + '”: ' + errMsg(err), { type: 'error', action: 'Take off the list', onAction: () => forget(e) });
     }
   }
   function onKey(e) {
@@ -3133,7 +3161,7 @@ const writeMetaSoon = debounce(async () => {
   const data = { version: C.FORMAT_VERSION.meta, order: S.meta.order, notes: S.meta.notes, footer: S.meta.footer };
   if (S.source === 'dir' && S.root) {
     try { await writePath('.slides.json', JSON.stringify(data, null, 2) + '\n'); return; }
-    catch (e) { toast('Could not write .slides.json (' + errMsg(e) + '). Order and notes are kept in this browser instead.', { type: 'error' }); }
+    catch (e) { toast('Couldn’t write .slides.json (' + errMsg(e) + '). Order and notes are kept in this browser instead.', { type: 'error' }); }
   }
   if (S.metaKey) store.set(S.metaKey, data);
 }, 300);
@@ -3290,14 +3318,14 @@ function makeFrame({ path, mode, step = 0, text = null, cls = '', active = false
 async function prepareFrame(rec, text, cfg) {
   let html;
   try { html = text != null ? text : await readText(S.entries.get(rec.path)); }
-  catch (e) { return failFrame(rec, 'Could not read ' + rec.path + ' (' + errMsg(e) + ').'); }
+  catch (e) { return failFrame(rec, 'Couldn’t read ' + rec.path + ' (' + errMsg(e) + ').'); }
   try {
     const b = await buildSlide(html.trim() ? html : '<!doctype html><html><head></head><body></body></html>', rec.path);
     if (rec.dead) return;
     b.deps.forEach(d => rec.deps.add(d)); rec.missing = b.missing;
     cfg.urls = Blobs.urls();
     rec.el.srcdoc = C.injectShim(b.html, cfg);
-  } catch (e) { failFrame(rec, 'Could not prepare ' + rec.path + ' (' + errMsg(e) + ').'); }
+  } catch (e) { failFrame(rec, 'Couldn’t prepare ' + rec.path + ' (' + errMsg(e) + ').'); }
 }
 function failFrame(rec, msg) {
   if (rec.dead || rec.failed) return;
@@ -3447,9 +3475,9 @@ const Player = (() => {
     if (!S.slides.length) {
       stateEl.hidden = false;
       const card = h('div', { class: 'state-card' }, h('h2', { text: 'No slides yet' }),
-        h('p', { text: 'A slide is any .html file in the presentation. ' + (writable() ? 'Add one to get started.' : 'This selection has none.') }));
+        h('p', { text: 'A slide is any .html file in the presentation. ' + (writable() ? 'Make your first one to get started.' : 'This selection has none. Open a folder that holds .html files.') }));
       const acts = h('div', { class: 'acts' });
-      if (writable()) acts.append(h('button', { type: 'button', class: 'btn pri', text: 'Add a slide', onclick: () => addSlide() }));
+      if (writable()) acts.append(h('button', { type: 'button', class: 'btn pri', text: '+ New slide', onclick: () => addSlide() }));
       acts.append(h('button', { type: 'button', class: 'btn', text: 'Open another folder', onclick: () => pickFolder() }));
       card.append(acts); stateEl.append(card);
       return;
@@ -3457,7 +3485,7 @@ const Player = (() => {
     if (!rec) { stateEl.hidden = true; return; }
     if (rec.failed) {
       stateEl.hidden = false;
-      const card = h('div', { class: 'state-card error', role: 'alert' }, h('h2', { text: 'This slide could not load' }), h('p', { text: rec.failed }));
+      const card = h('div', { class: 'state-card error', role: 'alert' }, h('h2', { text: 'This slide couldn’t load' }), h('p', { text: rec.failed }));
       const acts = h('div', { class: 'acts' },
         h('button', { type: 'button', class: 'btn pri', text: 'Try again', onclick: () => { drop(rec.path); show(S.index, { force: true }); } }),
         h('button', { type: 'button', class: 'btn', text: 'Edit slide', onclick: () => editCurrent() }));
@@ -3495,7 +3523,7 @@ function updateChrome() {
   $('#nv-chip').title = n ? 'Slide ' + (S.index + 1) + ' of ' + n + ' · show toolbar' : 'Show toolbar';
   $('#app').style.setProperty('--prog', n ? ((S.index + 1) / n * 100) + '%' : '0%');
   cnt.classList.toggle('is-hidden', hid);
-  cnt.setAttribute('aria-label', n ? 'Slide ' + (S.index + 1) + ' of ' + n + (hid ? ', hidden' : '') + '. Slide Sorter' : 'Slide Sorter');
+  cnt.setAttribute('aria-label', n ? 'Slide ' + (S.index + 1) + ' of ' + n + (hid ? ', hidden' : '') + '. All slides' : 'All slides');
   $('#nv-edit').disabled = !n && !writable();
   renderToolbarInfo(); renderCite();
   if (!$('#notes').hidden) renderNotes();
@@ -3507,6 +3535,7 @@ function renderToolbarInfo() {
   $('#f-text').classList.toggle('on', txt); $('#b-timer').classList.toggle('on', tm);
   $('#f-text').textContent = S.meta.footer || S.name || '';
   document.body.classList.toggle('fade', settings.fade);
+  document.body.classList.toggle('icons-only', !settings.navLabels);   /* Settings › Show names on toolbar buttons */
   renderTimer();
 }
 /* Notes, citations and title read from the source with DOMParser, which never runs scripts. */
@@ -3624,7 +3653,7 @@ function toggleZen() { S.zen = !S.zen; document.body.classList.toggle('zen', S.z
 function toggleFullscreen() {
   const d = document, el = d.documentElement;
   if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-  else { const req = el.requestFullscreen || el.webkitRequestFullscreen; if (req) Promise.resolve(req.call(el)).catch(e => toast('Fullscreen is not available here (' + errMsg(e) + ').', { type: 'error' })); }
+  else { const req = el.requestFullscreen || el.webkitRequestFullscreen; if (req) Promise.resolve(req.call(el)).catch(e => toast('Full screen isn’t available here (' + errMsg(e) + ').', { type: 'error' })); }
 }
 const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const syncFull = () => $('#nv-full').setAttribute('aria-pressed', String(!!(document.fullscreenElement || document.webkitFullscreenElement)));
@@ -3680,13 +3709,13 @@ function resetOrder() {
   commitOrder(null, 'reset order'); toast('Order reset to file names', { action: 'Undo', onAction: undo });
 }
 async function undo() {
-  try { const e = await hist.undo(); toast(e ? 'Undid ' + e.label : 'Nothing to undo'); }
-  catch (e) { toast('Undo failed: ' + errMsg(e), { type: 'error' }); }
+  try { const e = await hist.undo(); toast(e ? 'Undid ' + e.label : 'Nothing to undo', e ? { action: 'Redo', onAction: redo } : {}); }
+  catch (e) { toast('Couldn’t undo: ' + errMsg(e), { type: 'error' }); }
   Overview.histUI();
 }
 async function redo() {
-  try { const e = await hist.redo(); toast(e ? 'Redid ' + e.label : 'Nothing to redo'); }
-  catch (e) { toast('Redo failed: ' + errMsg(e), { type: 'error' }); }
+  try { const e = await hist.redo(); toast(e ? 'Redid ' + e.label : 'Nothing to redo', e ? { action: 'Undo', onAction: undo } : {}); }
+  catch (e) { toast('Couldn’t redo: ' + errMsg(e), { type: 'error' }); }
   Overview.histUI();
 }
 function needWrite() { if (writable()) return true; toast('This presentation is read-only.'); return false; }
@@ -3743,7 +3772,7 @@ async function toggleHidden(path) {
     Overview.histUI();
     const keep = S.source === 'memory' ? ' Ctrl+S keeps it.' : '';
     toast(hide ? 'Hidden “' + name + '”: skipped while presenting.' + keep : 'Showing “' + name + '” again.' + keep, { action: 'Undo', onAction: undo });
-  } catch (err) { toast('Could not ' + (hide ? 'hide' : 'show') + ' “' + name + '”: ' + errMsg(err), { type: 'error' }); }
+  } catch (err) { toast('Couldn’t ' + (hide ? 'hide' : 'show') + ' “' + name + '”: ' + errMsg(err), { type: 'error' }); }
 }
 async function duplicateSlide(path) {
   if (!needWrite()) return;
@@ -3756,7 +3785,7 @@ async function duplicateSlide(path) {
     let tok = null;
     hist.push({ label: 'duplicate ' + stem(path), undo: async () => { tok = await vTrash(name); setOrder(before); }, redo: async () => { await vRestore(name, tok); place(); } });
     Overview.histUI(); toast('Duplicated as ' + baseName(name), { action: 'Undo', onAction: undo });
-  } catch (err) { toast('Could not duplicate ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
+  } catch (err) { toast('Couldn’t duplicate ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
 }
 async function deleteSlide(path) {
   if (!needWrite() || !S.entries.has(path)) return;
@@ -3765,7 +3794,7 @@ async function deleteSlide(path) {
     hist.push({ label: 'delete ' + stem(path), undo: () => vRestore(path, tok), redo: async () => { const t = await vTrash(path); tok.name = t.name; tok.e = t.e; } });
     Overview.histUI();
     toast((S.source === 'memory' ? 'Deleted ' : 'Moved to .trash: ') + baseName(path), { action: 'Undo', onAction: undo });
-  } catch (err) { toast('Could not delete ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
+  } catch (err) { toast('Couldn’t delete ' + baseName(path) + ': ' + errMsg(err), { type: 'error' }); }
 }
 /* ---- bulk versions for an overview multi-selection: every slide is one step, so one Undo puts them all back ---- */
 const bulkName = (paths, what) => (paths.length === 1 ? stem(paths[0]) : paths.length + ' ' + what);
@@ -3782,7 +3811,7 @@ async function deleteSlides(paths) {
     Overview.histUI();
     toast((S.source === 'memory' ? 'Deleted ' : 'Moved to .trash: ') + plural(done.length, 'slide'), { action: 'Undo', onAction: undo });
   }
-  if (r.err) toast('Could not delete ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
+  if (r.err) toast('Couldn’t delete ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
 }
 /* hides them all, or shows them all when every one is already hidden; returns the new names */
 async function toggleHiddenMany(paths) {
@@ -3798,7 +3827,7 @@ async function toggleHiddenMany(paths) {
     const keep = S.source === 'memory' ? ' Ctrl+S keeps them.' : '';
     toast((hide ? 'Hidden ' : 'Showing ') + plural(done.length, 'slide') + (hide ? ': skipped while presenting.' : ' again.') + keep, { action: 'Undo', onAction: undo });
   }
-  if (r.err) toast('Could not ' + (hide ? 'hide' : 'show') + ' “' + stem(r.at) + '”: ' + errMsg(r.err), { type: 'error' });
+  if (r.err) toast('Couldn’t ' + (hide ? 'hide' : 'show') + ' “' + stem(r.at) + '”: ' + errMsg(r.err), { type: 'error' });
   const ren = new Map(done);
   return paths.map(p => ren.get(p) || p);
 }
@@ -3820,7 +3849,7 @@ async function duplicateSlides(paths) {
       redo: async () => { for (let i = 0; i < done.length; i++) await vRestore(done[i][1], toks[i]); place(); } });
     Overview.histUI(); toast('Duplicated ' + plural(done.length, 'slide'), { action: 'Undo', onAction: undo });
   }
-  if (r.err) toast('Could not duplicate ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
+  if (r.err) toast('Couldn’t duplicate ' + baseName(r.at) + ': ' + errMsg(r.err), { type: 'error' });
   return done.map(d => d[1]);
 }
 /* o.after: put the new slide right after that one once it is saved (the overview's + Add slide / A) */
@@ -3868,7 +3897,7 @@ const Overview = (() => {
     for (const p of Array.from(sel)) if (!S.slides.includes(p)) sel.delete(p);
     if (!S.slides.length) {
       grid.removeAttribute('aria-activedescendant'); paintSel();
-      const es = h('div', { class: 'empty-state' }, h('b', { text: 'No slides yet' }), h('span', { text: writable() ? 'Add a slide, or drop .html files into the folder.' : 'This presentation has no .html files.' }));
+      const es = h('div', { class: 'empty-state' }, h('b', { text: 'No slides yet' }), h('span', { text: writable() ? 'Make your first slide, or put .html files into the folder.' : 'This presentation has no .html files.' }));
       if (writable()) es.append(h('button', { type: 'button', class: 'btn pri', text: '+ New slide', onclick: () => addSlide() }));
       grid.append(es); histUI(); return;
     }
@@ -3900,7 +3929,7 @@ const Overview = (() => {
     c.thumb.classList.add('skel'); c.thumb.querySelector('.terr')?.remove();
     c.rec = makeFrame({ path: c.path, mode: 'thumb', step: 'end',
       onReady: () => c.thumb.classList.remove('skel'),
-      onFail: (r, msg) => { c.thumb.classList.remove('skel'); c.thumb.append(h('div', { class: 'terr', text: 'Could not load', title: msg })); } });
+      onFail: (r, msg) => { c.thumb.classList.remove('skel'); c.thumb.append(h('div', { class: 'terr', text: 'Couldn’t load', title: msg })); } });
     c.rec.el.style.width = w + 'px'; c.rec.el.style.height = hh + 'px';
     c.thumb.append(c.rec.el); scaleOne(c);
   }
@@ -3986,6 +4015,7 @@ const Overview = (() => {
     }
     if (k === 'Escape' && sel.size) { e.preventDefault(); setSel([]); return true; } /* first Esc clears the selection, the next one closes */
     if (isTyping(e.target)) return false;
+    if ((k === '?' || k === 'F1') && !mod) { e.preventDefault(); toggleHelp(); return true; }
     if (mod && l === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return true; }
     if (mod && l === 'y') { e.preventDefault(); redo(); return true; }
     if (k === 'Tab' && !e.shiftKey && e.target === grid) { e.preventDefault(); close(); return true; }
@@ -4202,7 +4232,7 @@ const Assets = (() => {
       try {
         if (S.source === 'memory') memPutFile(p, file); else { await writePath(p, file); await Watch.rescan(); }
         toast('Added ' + p); return C.relPath(fromDir, p);
-      } catch (err) { toast('Could not store ' + p + ' (' + errMsg(err) + '). It was embedded in the slide instead.', { type: 'error' }); }
+      } catch (err) { toast('Couldn’t store ' + p + ' (' + errMsg(err) + '). It was embedded in the slide instead.', { type: 'error' }); }
     }
     if (file.size > 3e6) toast('Large image embedded in the slide. Open a presentation to store it as a file instead.');
     return blobToDataURL(file);
@@ -4385,7 +4415,7 @@ const Editor = (() => {
     const existing = !isNew && !!path && S.entries.has(path);
     let t = text;
     if (t == null) {
-      if (existing) { try { t = await readText(S.entries.get(path)); } catch (e) { toast('Could not read ' + path + ': ' + errMsg(e), { type: 'error' }); return; } }
+      if (existing) { try { t = await readText(S.entries.get(path)); } catch (e) { toast('Couldn’t read ' + path + ': ' + errMsg(e), { type: 'error' }); return; } }
       else t = '';
     }
     const p = path || C.nextSlideName(null, [], q => S.entries.has(q));
@@ -4444,6 +4474,7 @@ const Editor = (() => {
     if (mod && l === 's') { e.preventDefault(); save(); return true; }
     if (e.altKey && !mod && e.code === 'KeyN') { e.preventDefault(); nextSlide(); return true; }
     if (mod && l === 'f') { e.preventDefault(); findOpen(); return true; }
+    if (e.key === 'F1') { e.preventDefault(); toggleHelp(); return true; }
     if (mod && l === 'm') { e.preventDefault(); announce(CodeView.toggleTabMoves() ? 'Tab now moves focus' : 'Tab now indents'); return true; }
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -5032,6 +5063,7 @@ const Editor = (() => {
   function setCode(on) {
     settings.edCode = !!on; saveSettings();
     $('#ed-codebtn').setAttribute('aria-pressed', String(!!on));
+    $('#ed-codebtn').textContent = on ? 'Hide code' : 'Show code';
     codeEl.classList.toggle('collapsed', !on); /* collapsed, not display:none, so the textarea keeps the undo history */
     right.classList.toggle('no-code', !on);
     if (!on && E.mode !== 'design') setMode('design');
@@ -5112,7 +5144,7 @@ const Editor = (() => {
       return true;
     } catch (err) {
       status.textContent = '';
-      toast('Could not save ' + baseName(path) + ': ' + errMsg(err), { type: 'error', action: 'Download instead', onAction: () => download(baseName(path), text, 'text/html') });
+      toast('Couldn’t save ' + baseName(path) + ': ' + errMsg(err), { type: 'error', action: 'Download instead', onAction: () => download(baseName(path), text, 'text/html') });
       return false;
     } finally { E.saving = false; saveBtn.removeAttribute('aria-busy'); }
   }
@@ -5136,7 +5168,9 @@ const Editor = (() => {
 
 /* ================================================================ settings, help, summary */
 const help = scrimDialog('dlg-help');
-const toggleHelp = () => (help.isOpen ? help.close() : help.open());
+/* Help opens on the view you are in: a short how-to for it, then its shortcuts first */
+const helpView = () => (!$('#editor').hidden ? 'editor' : !$('#overview').hidden ? 'overview' : S.view === 'deck' ? 'deck' : 'home');
+const toggleHelp = () => { if (help.isOpen) { help.close(); return; } renderHelp(helpView()); help.open(); };
 const settingsDlg = scrimDialog('dlg-settings');
 function setCountErr(m) { $('#st-count-err').textContent = m; $('#st-count').setAttribute('aria-invalid', m ? 'true' : 'false'); }
 function openSettings() {
@@ -5146,13 +5180,14 @@ function openSettings() {
   $('#st-store').textContent = S.source === 'dir' ? '.slides.json in “' + S.name + '”' : S.combined ? 'Inside ' + S.combined.name + ' when you press Ctrl+S' : 'This tab only: export to keep slides and order';
   $('#st-order').textContent = S.meta.order ? 'Custom' : 'By file name';
   $('#st-reset').disabled = !S.meta.order;
-  Theme.apply(); Accent.apply(); $('#st-fade').checked = settings.fade;
+  Theme.apply(); Accent.apply(); $('#st-fade').checked = settings.fade; $('#st-labels').checked = settings.navLabels;
   $('#st-count').value = settings.countdown; setCountErr('');
   $('#st-auto').checked = settings.autoReload; $('#st-auto').closest('.row').hidden = S.source !== 'dir';
   settingsDlg.open();
 }
 $('#st-footer').addEventListener('input', e => { S.meta.footer = e.target.value.slice(0, LIMITS.footer); renderToolbarInfo(); saveMeta(); });
 $('#st-theme').addEventListener('change', e => Theme.set(e.target.value));
+$('#st-labels').addEventListener('change', e => { settings.navLabels = e.target.checked; saveSettings(); renderToolbarInfo(); });
 $('#st-fade').addEventListener('change', e => { settings.fade = e.target.checked; saveSettings(); renderToolbarInfo(); });
 $('#st-count').addEventListener('input', e => {
   const r = C.validateCountdown(e.target.value);
@@ -5172,7 +5207,7 @@ function showSummary(sum, where) {
       h('ul', {}, ...sum.external.map(([p, s]) => h('li', {}, h('code', { text: p }), document.createTextNode(' · ' + mb(s))))));
   } else body.append(h('p', { class: 'muted', text: 'Everything is inside one file.' }));
   if (sum.leftOut) body.append(h('p', { class: 'muted', text: plural(sum.leftOut, 'hidden slide') + ' left out.' }));
-  if (sum.missing.size) body.append(h('p', { class: 'bad-text', text: plural(sum.missing.size, 'file') + ' could not be read and were left out: ' + Array.from(sum.missing).slice(0, 5).join(', ') }));
+  if (sum.missing.size) body.append(h('p', { class: 'bad-text', text: plural(sum.missing.size, 'file') + ' couldn’t be read and were left out: ' + Array.from(sum.missing).slice(0, 5).join(', ') }));
   body.append(h('p', { class: 'muted', text: 'Open the file in a browser to present. Press H for the toolbar, ? for every key.' }));
   summaryDlg.open();
 }
@@ -5216,15 +5251,15 @@ async function buildCombined(onProgress, o = {}) {
 }
 const exportProgress = (i, n) => busyText('Building the presentation… ' + i + ' / ' + n + ' slides');
 async function exportDeck() {
-  if (S.view !== 'deck' || !S.slides.length) { toast('Add a slide before exporting.'); return; }
+  if (S.view !== 'deck' || !S.slides.length) { toast('Add a slide before downloading.'); return; }
   const nHidden = S.slides.filter(C.isHiddenPath).length;
   let skipHidden = false;
   if (nHidden) {
     const r = await confirmDialog({ title: 'Include hidden slides?', ok: 'Leave them out', alt: 'Include them',
-      body: plural(nHidden, 'slide') + (nHidden === 1 ? ' is' : ' are') + ' hidden. Included, they stay hidden but anyone can open them from Slide Sorter. Left out, they are not in the file at all.' });
+      body: plural(nHidden, 'slide') + (nHidden === 1 ? ' is' : ' are') + ' hidden. Included, they stay hidden but anyone can open them from All slides. Left out, they are not in the file at all.' });
     if (!r) return;
     skipHidden = r === true;
-    if (skipHidden && nHidden === S.slides.length) { toast('Every slide is hidden, so there is nothing to export.'); return; }
+    if (skipHidden && nHidden === S.slides.length) { toast('Every slide is hidden, so there’s nothing to download. Show a slide in All slides first.'); return; }
   }
   busy('Building the presentation…');
   try {
@@ -5232,7 +5267,7 @@ async function exportDeck() {
     download('combined.html', html, 'text/html');
     if (S.source === 'memory' && !skipHidden) { setDirty(false); } /* an export without hidden slides is not the whole deck */
     showSummary(sum, 'Downloaded combined.html.');
-  } catch (e) { toast('Export failed: ' + errMsg(e), { type: 'error' }); }
+  } catch (e) { toast('Couldn’t make the file. Try again. (' + errMsg(e) + ')', { type: 'error' }); }
   finally { busy(false); }
 }
 /* In-memory decks: write back to the opened combined.html when the browser allows it, otherwise download. */
@@ -5254,13 +5289,13 @@ async function saveCombined(showSum) {
         S.combined = { handle: hd, name: hd.name }; setDirty(false);
         if (showSum) showSummary(built.sum, 'Saved ' + hd.name + '.'); else toast('Saved ' + hd.name);
         return true;
-      } catch (e) { toast('Could not save in place (' + errMsg(e) + '), so it was downloaded instead.', { type: 'error' }); }
+      } catch (e) { toast('Couldn’t save in place (' + errMsg(e) + '), so it was downloaded instead.', { type: 'error' }); }
     }
     download(name, built.html, 'text/html');
     S.combined = { handle: null, name }; setDirty(false);
     if (showSum) showSummary(built.sum, 'Downloaded ' + name + '.'); else toast('Downloaded ' + name);
     return true;
-  } catch (e) { toast('Save failed: ' + errMsg(e), { type: 'error' }); return false; }
+  } catch (e) { toast('Couldn’t save. Try again, or use ⋯ → Download as one file. (' + errMsg(e) + ')', { type: 'error' }); return false; }
   finally { busy(false); }
 }
 
@@ -5277,9 +5312,9 @@ async function saveCombined(showSum) {
      run    (e, key) => …
      help   [group, keys, text]: one row of the shortcuts dialog. In keys, ‹X› renders as a key cap;
             text may hold <code>. Several rows can share one help line: put it on the first.
-   Keys handled inside the Slide Sorter and the editor live in those modules (their own onKey); their help
+   Keys handled inside the All slides view and the editor live in those modules (their own onKey); their help
    rows are listed here as help-only rows so the dialog stays complete. */
-const HELP_GROUPS = ['Navigate', 'Present', 'Presentation', 'Slide Sorter', 'Editor', 'Design mode'];
+const HELP_GROUPS = ['Navigate', 'Present', 'Presentation', 'All slides', 'Editor', 'Design mode'];
 const KEYMAP = [
   /* ---- Navigate ---- */
   { keys: ['ArrowRight', 'ArrowDown', 'PageDown'], run: () => Player.go(1), help: ['Navigate', '‹→› ‹↓› ‹Space› ‹PgDn›', 'Next step, then next slide'] },
@@ -5291,32 +5326,33 @@ const KEYMAP = [
   { keys: ['Home'], run: () => Player.goTo(C.firstVisible(S.slides) ?? 0), help: ['Navigate', '‹Home› ‹End›', 'First / last slide'] },
   { keys: ['End'], run: () => Player.goTo(C.lastVisible(S.slides) ?? S.slides.length - 1) },
   { help: ['Navigate', 'digits, then ‹Enter›', 'Jump to slide number'] }, /* digits are handled in onKey */
-  { keys: ['g'], poke: true, run: () => Overview.toggle(), help: ['Navigate', '‹G›', 'Slide Sorter'] },
+  { keys: ['g'], poke: true, run: () => Overview.toggle(), help: ['Navigate', '‹G›', 'All slides'] },
   /* ---- Present ---- */
   { keys: ['b', 'w'], poke: true, run: (e, k) => toggleBlank(k === 'b' ? 'black' : 'white'), help: ['Present', '‹B› / ‹W›', 'Black / white screen'] },
-  { keys: ['F11'], run: () => toggleFullscreen(), help: ['Present', '‹F11›', 'Fullscreen'] },
+  { keys: ['F11'], run: () => toggleFullscreen(), help: ['Present', '‹F11›', 'Full screen'] },
   { keys: ['h'], poke: true, run: () => toggleZen(), help: ['Present', '‹H›', 'Hide Toolbar'] },
-  { keys: ['m'], poke: true, run: () => { settings.miniBar = !settings.miniBar; saveSettings(); syncMini(); toast(settings.miniBar ? 'Compact Toolbar on' : 'Compact Toolbar off: the full toolbar stays open'); },
-    help: ['Present', '‹M›', 'Compact Toolbar on or off (off keeps the full toolbar open)'] },
+  { keys: ['m'], poke: true, run: () => { settings.miniBar = !settings.miniBar; saveSettings(); syncMini(); toast(settings.miniBar ? 'Compact toolbar on' : 'Compact toolbar off: the full toolbar stays open'); },
+    help: ['Present', '‹M›', 'Compact toolbar on or off (off keeps the full toolbar open)'] },
   { keys: ['l'], poke: true, run: () => toggleLaser(), help: ['Present', '‹L›', 'Laser pointer'] },
   { keys: ['t'], poke: true, run: e => (e.shiftKey ? resetTimer() : toggleTimer()), help: ['Present', '‹T› / ‹⇧ T›', 'Start or pause the timer (shows it) / reset and hide it'] },
   { keys: ['f'], poke: true, run: () => { S.showText = !S.showText; renderToolbarInfo(); }, help: ['Present', '‹F›', 'Footer text in the toolbar (before the timer │)'] },
   { keys: ['c'], poke: true, run: () => { S.cite = !S.cite; renderCite(); toast(S.cite ? 'Citations on' : 'Citations off'); }, help: ['Present', '‹C›', 'Citations from <code>data-ref</code>'] },
   { keys: ['n'], poke: true, run: () => toggleNotes(), help: ['Present', '‹N›', 'Notes'] },
   /* ---- Presentation ---- */
-  { keys: ['Tab'], when: (e, onButton) => !(onButton && $('#nav').contains(e.target)), run: () => Overview.toggle(), help: ['Presentation', '‹Tab›', 'Slide Sorter'] },
+  { keys: ['Tab'], when: (e, onButton) => !(onButton && $('#nav').contains(e.target)), run: () => Overview.toggle(), help: ['Presentation', '‹Tab›', 'All slides'] },
   { keys: ['e'], poke: true, run: () => editCurrent(), help: ['Presentation', '‹E› / ‹A›', 'Edit this slide / new slide'] },
   { keys: ['a'], poke: true, run: () => addSlide() },
   { keys: ['s'], poke: true, run: () => openSettings(), help: ['Presentation', '‹S›', 'Settings'] },
   { keys: ['o'], poke: true, run: () => pickFolder(), help: ['Presentation', '‹O›', 'Open a folder'] },
   { keys: ['r'], view: 'home', run: () => { if (Recent.list.length) Recent.show(); else toast('No recent presentations yet'); }, help: ['Presentation', '‹R›', 'Recent presentations (home screen)'] },
   { help: ['Presentation', 'Open menu (home) · ⋯ menu', 'Recent presentations: reopen one of the last 5 folders or file sets opened from disk (‹Delete› removes one)'] },
-  { keys: ['s'], mod: true, run: () => { if (S.source === 'memory') saveCombined(false); else toast('Folder presentations save as you edit. Export makes one combined.html.'); },
+  { keys: ['s'], mod: true, run: () => { if (S.source === 'memory') saveCombined(false); else toast('Folder presentations save as you edit. For one file, use ⋯ → Download as one file.'); },
     help: ['Presentation', '‹Ctrl› ‹S›', 'Save the in-memory presentation as combined.html'] },
   { keys: ['z'], mod: true, run: e => (e.shiftKey ? redo() : undo()), help: ['Presentation', '‹Ctrl› ‹Z› / ‹Ctrl› ‹⇧ Z›', 'Undo / redo order, duplicate, delete'] },
   { keys: ['y'], mod: true, run: () => redo() },
   { help: ['Presentation', '‹Esc›', 'Close the topmost panel'] }, /* Esc is handled in onKey */
-  { keys: ['?'], view: 'both', run: () => toggleHelp() },
+  { keys: ['?'], view: 'both', run: () => toggleHelp(), help: ['Presentation', '‹?› · ‹F1›', 'Help for the view you are in'] },
+  { keys: ['F1'], view: 'both', run: () => toggleHelp() },
   /* ---- home screen ---- */
   { keys: ['o'], view: 'home', run: () => homeMenu.open() },
   { keys: ['c'], view: 'home', run: () => Editor.open({ isNew: true, text: '' }) },
@@ -5324,14 +5360,14 @@ const KEYMAP = [
   { keys: ['2'], view: 'home', run: () => pickFiles() },
   { keys: ['s'], view: 'home', run: () => openSettings() },
   /* ---- help-only: handled in 17-overview.js ---- */
-  { help: ['Slide Sorter', 'Arrows · ‹Home› ‹End› · ‹Enter›', 'Move focus · first / last · open the slide'] },
-  { help: ['Slide Sorter', '‹Alt› + arrows, or drag', 'Reorder (‹Esc› cancels a drag)'] },
-  { help: ['Slide Sorter', '‹A›', 'New slide after the focused one (Slide Sorter stays open)'] },
-  { help: ['Slide Sorter', '‹D› · ‹Delete› · ‹E› · ‹H›', 'Duplicate · delete · edit · hide or show (D, Delete and H act on the whole selection)'] },
-  { help: ['Slide Sorter', '‹Ctrl›-click · ‹⇧›-click', 'Add or remove a slide · select a range'] },
-  { help: ['Slide Sorter', '‹⇧› + arrows · ‹Ctrl› ‹Space› · ‹Ctrl› ‹A›', 'Extend the selection · toggle the focused slide · select all'] },
-  { help: ['Slide Sorter', '‹Esc›', 'Clear the selection, then close Slide Sorter'] },
-  { help: ['Slide Sorter', '‹Ctrl› ‹+› / ‹Ctrl› ‹−› / ‹Ctrl› ‹0›', 'Larger / smaller thumbnails / default size'] },
+  { help: ['All slides', 'Arrows · ‹Home› ‹End› · ‹Enter›', 'Move focus · first / last · open the slide'] },
+  { help: ['All slides', '‹Alt› + arrows, or drag', 'Reorder (‹Esc› cancels a drag)'] },
+  { help: ['All slides', '‹A›', 'New slide after the focused one (All slides stays open)'] },
+  { help: ['All slides', '‹D› · ‹Delete› · ‹E› · ‹H›', 'Duplicate · delete · edit · hide or show (D, Delete and H act on the whole selection)'] },
+  { help: ['All slides', '‹Ctrl›-click · ‹⇧›-click', 'Add or remove a slide · select a range'] },
+  { help: ['All slides', '‹⇧› + arrows · ‹Ctrl› ‹Space› · ‹Ctrl› ‹A›', 'Extend the selection · toggle the focused slide · select all'] },
+  { help: ['All slides', '‹Esc›', 'Clear the selection, then close All slides'] },
+  { help: ['All slides', '‹Ctrl› ‹+› / ‹Ctrl› ‹−› / ‹Ctrl› ‹0›', 'Larger / smaller thumbnails / default size'] },
   /* ---- help-only: handled in 19-codeview.js and 20-editor.js ---- */
   { help: ['Editor', '‹Ctrl› ‹S› · ‹Ctrl› ‹F›', 'Save · find (‹Enter› / ‹⇧ Enter›)'] },
   { help: ['Editor', '‹Alt› ‹N›', 'Save, then add a new slide at the end, named with the next number (▾ picks its layout). Rename to e.g. <code>slide1.5</code> to place it in between.'] },
@@ -5349,11 +5385,20 @@ const KEYMAP = [
   { help: ['Design mode', '‹Ctrl› ‹Z› / ‹Ctrl› ‹⇧ Z›', 'Undo / redo (shared with the code)'] },
 ];
 
-/* the shortcuts dialog, built from KEYMAP. Help text is static and written here, so only <code> is allowed in it. */
-function renderHelp() {
+/* the Help dialog: a plain how-to for the current view, then the shortcuts built from KEYMAP (that view's groups first).
+   Help text is static and written here, so only <code> and <b> are allowed in it. */
+const HELP_VIEWS = {
+  home: { groups: ['Presentation', 'Navigate', 'Present'], intro: 'Choose <b>Open</b> to pick a folder of .html files, or <b>New slide</b> to make one. Scroll down the home page for a four-step guide.' },
+  deck: { groups: ['Navigate', 'Present', 'Presentation'], intro: 'Press <b>→</b> or <b>Space</b> for the next step and <b>←</b> to go back. Move the pointer to the bottom of the screen to show the toolbar. <b>Tab</b> shows all slides.' },
+  overview: { groups: ['All slides'], intro: 'Click a slide to select it and press <b>Enter</b> to open it. Drag slides to change the order. Every change here can be undone with <b>Undo</b>.' },
+  editor: { groups: ['Design mode', 'Editor'], intro: 'Click anything on the slide to select it, drag to move it, and double-click text to type. <b>Show code</b> opens the HTML beside the slide. <b>Save</b> keeps your changes.' }
+};
+function renderHelp(view = 'home') {
+  const v = HELP_VIEWS[view] || HELP_VIEWS.home, groups = [...v.groups, ...HELP_GROUPS.filter(g => !v.groups.includes(g))];
+  $('#hp-intro').innerHTML = esc(v.intro).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
   const caps = t => esc(t).replace(/‹(.+?)›/g, '<kbd>$1</kbd>');
   const text = t => caps(t).replace(/&lt;(\/?)code&gt;/g, '<$1code>');
-  $('#help-keys').innerHTML = html`${HELP_GROUPS.map(g => html`<tr><td colspan="2"><h3>${g}</h3></td></tr>${
+  $('#help-keys').innerHTML = html`${groups.map(g => html`<tr><td colspan="2"><h3>${g}</h3></td></tr>${
     KEYMAP.filter(x => x.help && x.help[0] === g).map(x => html`<tr><td>${raw(caps(x.help[1]))}</td><td>${raw(text(x.help[2]))}</td></tr>`)}`)}`;
 }
 renderHelp();
@@ -5397,6 +5442,9 @@ $('#nv-skip-next').onclick = () => Player.skip(1);
 $('#nv-laser').onclick = () => toggleLaser();
 $('#nv-full').onclick = toggleFullscreen;
 $('#nv-gear').onclick = openSettings;
+$('#nv-help').onclick = () => toggleHelp();
+$('#ov-helpbtn').onclick = () => toggleHelp();
+$('#ed-helpbtn').onclick = () => toggleHelp();
 $('#nv-count').onclick = () => Overview.toggle();
 $('#nv-edit').onclick = editCurrent;
 $('#nv-notes').onclick = toggleNotes;
@@ -5449,11 +5497,11 @@ makeMenu({ name: 'navmenu', btn: $('#nv-more'), box: $('#nav-menu'),
       { id: 'theme', icon: 'i-theme', label: 'Theme: ' + Theme.label(), run: () => Theme.cycle(), stay: true },
       '-',
       { id: 'hide', icon: hid ? 'i-eye' : 'i-eye-off', label: hid ? 'Show this slide' : 'Hide this slide', disabled: !S.slides.length || !writable(), run: () => toggleHidden(cur) },
-      { id: 'help', icon: 'i-help', label: 'Keyboard shortcuts', key: '?', run: toggleHelp },
+      { id: 'help', icon: 'i-help', label: 'Help', key: '?', run: toggleHelp },
       '-',
       Recent.ok && { id: 'recent', icon: 'i-recent', label: 'Open recent…', disabled: !Recent.list.length, run: () => Recent.show() },
-      { id: 'export', icon: 'i-export', label: 'Export combined.html', disabled: !S.slides.length, run: () => exportDeck() },
-      { id: 'exit', icon: 'i-exit', label: 'End Show', run: () => closeDeck() }
+      { id: 'export', icon: 'i-export', label: 'Download as one file', key: 'combined.html', disabled: !S.slides.length, run: () => exportDeck() },
+      { id: 'exit', icon: 'i-exit', label: 'End show', run: () => closeDeck() }
     ].filter(Boolean);
   } });
 /* home "Open" menu: folder, files, then the last few decks opened from disk */
@@ -5486,12 +5534,12 @@ const Tour = (() => {
   /* creator credit: shown on the opening welcome step, right under the intro */
   const credit = () => '<p class="tour-sign">Slides <b>V3</b> · designed and built by <b>Mohan P</b></p>' +
     '<a class="tour-gh" href="' + GH + '" target="_blank" rel="noopener noreferrer">' + gh() + '@quantummohan ↗</a>';
-  const presentList = '<ul><li><kbd>→</kbd> / <kbd>Space</kbd> next &nbsp;·&nbsp; <kbd>←</kbd> back</li><li><kbd>Tab</kbd> Slide Sorter &nbsp;·&nbsp; <kbd>G</kbd> go to a slide</li><li><kbd>F11</kbd> fullscreen &nbsp;·&nbsp; <kbd>H</kbd> hide toolbar &nbsp;·&nbsp; <kbd>L</kbd> laser</li></ul>';
+  const presentList = '<ul><li><kbd>→</kbd> / <kbd>Space</kbd> next &nbsp;·&nbsp; <kbd>←</kbd> back</li><li><kbd>Tab</kbd> all slides &nbsp;·&nbsp; <kbd>G</kbd> go to a slide</li><li><kbd>F11</kbd> fullscreen &nbsp;·&nbsp; <kbd>H</kbd> hide toolbar &nbsp;·&nbsp; <kbd>L</kbd> laser</li></ul>';
   const APP = [
     { ico: logo, title: 'Welcome to Slides', body: '<p>Every HTML file is a slide. Point the app at a folder of <code>.html</code> files and it becomes a presentation, or create a new slide from scratch. The home page has a step-by-step guide further down.</p>' + credit() },
     { ico: () => icon('i-folder'), title: 'Open a presentation', body: '<ul><li><b>Open → Folder</b> watches it: save a file and the slide updates live.</li><li><b>Open → Files</b> picks single slides or a <code>combined.html</code>.</li><li>Or drop a folder anywhere on the page.</li></ul>' },
     { ico: () => icon('i-next'), title: 'Present', body: presentList },
-    { ico: () => icon('i-edit'), title: 'Edit and share', body: '<ul><li><kbd>E</kbd> edits the current slide · <kbd>N</kbd> opens notes</li><li><b>⋯ → Export combined.html</b> packs the presentation into one file that opens in any browser.</li><li><kbd>?</kbd> lists every shortcut.</li></ul>' }
+    { ico: () => icon('i-edit'), title: 'Edit and share', body: '<ul><li><kbd>E</kbd> edits the current slide · <kbd>N</kbd> opens notes</li><li><b>⋯ → Download as one file</b> packs the presentation into one file that opens in any browser.</li><li><kbd>?</kbd> lists every shortcut.</li></ul>' }
   ];
   const DECK = t => [
     { ico: logo, title: 'Welcome to “' + (t || 'this presentation') + '”', body: '<p>This whole presentation lives in one HTML file. Slides, images and notes are all inside, so it works offline in any browser.</p>' + credit() },
@@ -5521,6 +5569,25 @@ const Tour = (() => {
 })();
 $('#home-tour').addEventListener('click', () => Tour.show());
 
+
+/* first-use tips: the first time each view opens, one short tip says how to use it, with a Help button.
+   Each shows once per browser (store key slides.v3.tip.<view>). */
+const FirstUse = (() => {
+  const TIPS = {
+    app: 'Tip: press → or Space for the next slide. Move the pointer to the bottom of the screen for the toolbar.',
+    overview: 'Tip: drag slides to change their order. Select one and press Enter to open it.',
+    editor: 'Tip: click anything on the slide to select it, drag to move it, or double-click text to type.'
+  };
+  const key = v => 'slides.v3.tip.' + v;
+  for (const v of Object.keys(TIPS)) {
+    const el = $('#' + v);
+    new MutationObserver(() => {
+      if (el.hidden || store.get(key(v))) return;
+      store.set(key(v), true);
+      setTimeout(() => { if (!el.hidden) toast(TIPS[v], { ms: 10000, action: 'Help', onAction: () => toggleHelp() }); }, 600);
+    }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  }
+})();
 /* ================================================================ tooltips: hover (or Tab to) any control with a title and its name
    pops up right away. The title moves to data-tip so the browser's own slow tooltip never doubles it.
    Controls that already slide their name out (card actions, home gear) are left alone. */
@@ -5664,7 +5731,7 @@ const HomeScroll = (() => {
 addEventListener('resize', debounce(() => { if (laser.on) sizeLaser(); }, 100));
 if (!window.showDirectoryPicker) {
   const note = $('#home-note');
-  note.textContent = 'This browser cannot save into folders, so opened presentations stay in this tab. Use Export to keep your changes.';
+  note.textContent = 'This browser cannot save into folders, so opened presentations stay in this tab. Use ⋯ → Download as one file to keep your changes.';
   note.hidden = false;
 }
 renderToolbarInfo();
@@ -5693,7 +5760,7 @@ if (boot.ok) {
   if (boot.warnings.length) console.warn('[slides] ' + boot.warnings.join('; '));
 } else {
   $('#home').hidden = false;
-  if (!boot.none) toast('This file holds a presentation that could not be opened: ' + boot.error, { type: 'error' });
+  if (!boot.none) toast('This file holds a presentation that couldn’t be opened: ' + boot.error, { type: 'error' });
 }
 Recent.init(); /* recent decks show up in the home Open menu */
 /* first visit: a short welcome tour over the plain home screen */

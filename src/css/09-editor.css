@@ -44,7 +44,7 @@ body.ed-resizing.row,body.ed-resizing.row *{cursor:row-resize!important}
 #ed-ta:focus-visible{outline:none}
 .t-tag{color:var(--t-tag)}.t-attr{color:var(--t-attr)}.t-str{color:var(--t-str)}.t-com{color:var(--t-com);font-style:italic}.t-pun{color:var(--t-pun)}
 .t-kw,.t-at{color:var(--t-kw)}.t-num{color:var(--t-num)}.t-fn{color:var(--t-fn)}.t-prop{color:var(--t-prop)}.t-sel{color:var(--t-sel)}.t-doc{color:var(--t-doc)}.t-lit{color:var(--t-lit)}
-.ed-hint{position:absolute;right:12px;bottom:10px;z-index:2;font-size:11px;color:var(--on-surface-variant);pointer-events:none;background:var(--surface-high);padding:4px 10px;border-radius:var(--sh-full)}
+.ed-hint{position:absolute;right:12px;bottom:10px;z-index:2;font-size:12px;color:var(--on-surface-variant);pointer-events:none;background:var(--surface-high);padding:4px 10px;border-radius:var(--sh-full)}
 #ed-find{position:absolute;top:10px;right:14px;z-index:3;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:var(--sh-full);background:var(--surface-high);box-shadow:var(--el-2);animation:pop var(--d3) var(--bubbly)}
 #ed-fq{width:210px;min-height:34px;padding:0 14px;border-radius:var(--sh-full)}
 #ed-fn{min-width:48px;text-align:center;color:var(--on-surface-variant);font-size:12px;font-variant-numeric:tabular-nums}
@@ -53,7 +53,7 @@ body.ed-resizing.row,body.ed-resizing.row *{cursor:row-resize!important}
 #ed-find button:active{corner-shape:var(--morph-to)}
 .hbox{position:absolute;pointer-events:none;z-index:2;border-radius:3px}
 #ed-box{outline:2px solid var(--primary);background:var(--p-soft);box-shadow:0 0 0 4000px rgba(0,0,0,.18)}
-#ed-box::after{content:attr(data-label);position:absolute;left:-2px;bottom:100%;margin-bottom:4px;padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font:600 11px/1.5 var(--mono);white-space:nowrap}
+#ed-box::after{content:attr(data-label);position:absolute;left:-2px;bottom:100%;margin-bottom:4px;padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font:600 12px/1.5 var(--mono);white-space:nowrap}
 #ed-hover{outline:1px dashed var(--primary);background:var(--p-soft)}
 #ed-refs{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;max-height:45%;overflow:auto;padding:14px 16px;border-radius:var(--sh-l);background:var(--surface-high);box-shadow:var(--el-3);font-size:13px}
 .refs-head{display:flex;align-items:center;gap:var(--s2);margin-bottom:6px}

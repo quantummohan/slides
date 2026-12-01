@@ -101,7 +101,7 @@ const HomeScroll = (() => {
 addEventListener('resize', debounce(() => { if (laser.on) sizeLaser(); }, 100));
 if (!window.showDirectoryPicker) {
   const note = $('#home-note');
-  note.textContent = 'This browser cannot save into folders, so opened presentations stay in this tab. Use Export to keep your changes.';
+  note.textContent = 'This browser cannot save into folders, so opened presentations stay in this tab. Use ⋯ → Download as one file to keep your changes.';
   note.hidden = false;
 }
 renderToolbarInfo();
@@ -130,7 +130,7 @@ if (boot.ok) {
   if (boot.warnings.length) console.warn('[slides] ' + boot.warnings.join('; '));
 } else {
   $('#home').hidden = false;
-  if (!boot.none) toast('This file holds a presentation that could not be opened: ' + boot.error, { type: 'error' });
+  if (!boot.none) toast('This file holds a presentation that couldn’t be opened: ' + boot.error, { type: 'error' });
 }
 Recent.init(); /* recent decks show up in the home Open menu */
 /* first visit: a short welcome tour over the plain home screen */

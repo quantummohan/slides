@@ -36,3 +36,6 @@ table.keys h3{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--prima
 table.keys tr:first-child h3{margin-top:0}
 #sum-body ul{padding-left:18px}
 
+/* Help: a short how-to for the current view sits above the shortcuts */
+.hp-intro{margin:0 0 var(--s5);padding:var(--s4) var(--s5);border-radius:var(--sh-m);background:var(--secondary-container);color:var(--on-secondary-container);line-height:1.6}
+.hp-keys-t{margin:0 0 var(--s3);font-size:16px;font-weight:700}

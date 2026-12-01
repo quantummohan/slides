@@ -62,7 +62,7 @@ function toggleZen() { S.zen = !S.zen; document.body.classList.toggle('zen', S.z
 function toggleFullscreen() {
   const d = document, el = d.documentElement;
   if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
-  else { const req = el.requestFullscreen || el.webkitRequestFullscreen; if (req) Promise.resolve(req.call(el)).catch(e => toast('Fullscreen is not available here (' + errMsg(e) + ').', { type: 'error' })); }
+  else { const req = el.requestFullscreen || el.webkitRequestFullscreen; if (req) Promise.resolve(req.call(el)).catch(e => toast('Full screen isn’t available here (' + errMsg(e) + ').', { type: 'error' })); }
 }
 const fsOK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 const syncFull = () => $('#nv-full').setAttribute('aria-pressed', String(!!(document.fullscreenElement || document.webkitFullscreenElement)));

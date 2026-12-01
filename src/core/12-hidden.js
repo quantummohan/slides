@@ -35,13 +35,14 @@ const SETTINGS_SCHEMA = Object.freeze({
   countdown: [0, inRange(0, LIMITS.countdownMax, true)],
   autoReload: [true, isBool],
   edMode: ['design', v => v === 'design' || v === 'pick' || v === 'off'],
-  edCode: [true, isBool],
+  edCode: [false, isBool], /* code pane; off by default so a new user starts on the slide itself (Design mode) */
   edLeft: [300, inRange(240, 560)],
   edTop: [null, v => v === null || inRange(15, 88)(v)],
   dsOrder: [[], v => isKeyList(v)], /* Format pane: box order, top to bottom (data-sec keys); boxes not listed keep their place at the end */
   dsClosed: [['fill', 'align', 'pos', 'adv'], v => isKeyList(v)], /* Format pane: boxes shown collapsed */
   nextKind: ['blank', v => v === 'blank' || v === 'style' || v === 'starter' || v === 'copy'],
   ovSize: [320, inRange(180, 520, true)], /* overview thumbnail width, px */
+  navLabels: [true, isBool], /* toolbar buttons show their names beside the icons; off = icons only */
   miniBar: [true, isBool], /* toolbar folds to a page-number chip (bottom right) when the pointer is away (M) */
   progColor: ['blue', v => ['blue', 'cyan', 'teal', 'green', 'amber', 'orange', 'red', 'pink', 'violet', 'accent'].includes(v)] /* deck progress line */
 });

@@ -1,13 +1,14 @@
 <section id="overview" class="layer" hidden role="dialog" aria-modal="true" aria-labelledby="ov-title">
   <div class="bar">
-    <h2 id="ov-title">Slide Sorter</h2><span class="muted" id="ov-count"></span>
+    <h2 id="ov-title">All slides</h2><span class="muted" id="ov-count"></span>
     <span class="grow"></span>
     <label class="ov-size" title="Thumbnail size (Ctrl + / Ctrl − / Ctrl 0)"><svg aria-hidden="true"><use href="#i-ov"/></svg><input type="range" id="ov-size" min="180" max="520" step="20" aria-label="Thumbnail size" aria-keyshortcuts="Control+= Control+- Control+0"></label>
     <button class="btn" type="button" id="ov-add" title="New slide after the focused one (A)">+ New slide</button>
     <button class="btn" type="button" id="ov-undo" title="Undo (Ctrl+Z)">Undo</button>
     <button class="btn" type="button" id="ov-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
     <button class="btn" type="button" id="ov-reset" hidden>Reset order</button>
-    <button class="ib" type="button" id="ov-close" aria-label="Close Slide Sorter" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button class="btn" type="button" id="ov-helpbtn" aria-haspopup="dialog" title="Help for this view (?)">Help</button>
+    <button class="ib" type="button" id="ov-close" aria-label="Close All slides" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <p class="sr-only" id="ov-help">Arrow keys move between slides, Home and End go to the first and last. Enter opens. Alt plus arrows moves the slide. A adds a slide after this one, D duplicates, H hides or shows, Delete removes, E edits. Shift plus arrows extends the selection, Control plus Space toggles a slide, Control plus A selects all, Escape clears the selection. D, H and Delete act on every selected slide. Control plus or minus changes the thumbnail size, Control 0 resets it.</p>
   <div id="ov-grid" role="listbox" aria-multiselectable="true" aria-labelledby="ov-title" aria-describedby="ov-help" tabindex="0"></div>

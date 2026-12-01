@@ -66,7 +66,7 @@ const Assets = (() => {
       try {
         if (S.source === 'memory') memPutFile(p, file); else { await writePath(p, file); await Watch.rescan(); }
         toast('Added ' + p); return C.relPath(fromDir, p);
-      } catch (err) { toast('Could not store ' + p + ' (' + errMsg(err) + '). It was embedded in the slide instead.', { type: 'error' }); }
+      } catch (err) { toast('Couldn’t store ' + p + ' (' + errMsg(err) + '). It was embedded in the slide instead.', { type: 'error' }); }
     }
     if (file.size > 3e6) toast('Large image embedded in the slide. Open a presentation to store it as a file instead.');
     return blobToDataURL(file);

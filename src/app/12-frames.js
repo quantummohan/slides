@@ -13,14 +13,14 @@ function makeFrame({ path, mode, step = 0, text = null, cls = '', active = false
 async function prepareFrame(rec, text, cfg) {
   let html;
   try { html = text != null ? text : await readText(S.entries.get(rec.path)); }
-  catch (e) { return failFrame(rec, 'Could not read ' + rec.path + ' (' + errMsg(e) + ').'); }
+  catch (e) { return failFrame(rec, 'Couldn’t read ' + rec.path + ' (' + errMsg(e) + ').'); }
   try {
     const b = await buildSlide(html.trim() ? html : '<!doctype html><html><head></head><body></body></html>', rec.path);
     if (rec.dead) return;
     b.deps.forEach(d => rec.deps.add(d)); rec.missing = b.missing;
     cfg.urls = Blobs.urls();
     rec.el.srcdoc = C.injectShim(b.html, cfg);
-  } catch (e) { failFrame(rec, 'Could not prepare ' + rec.path + ' (' + errMsg(e) + ').'); }
+  } catch (e) { failFrame(rec, 'Couldn’t prepare ' + rec.path + ' (' + errMsg(e) + ').'); }
 }
 function failFrame(rec, msg) {
   if (rec.dead || rec.failed) return;

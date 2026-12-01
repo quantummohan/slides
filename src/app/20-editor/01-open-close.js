@@ -5,7 +5,7 @@
     const existing = !isNew && !!path && S.entries.has(path);
     let t = text;
     if (t == null) {
-      if (existing) { try { t = await readText(S.entries.get(path)); } catch (e) { toast('Could not read ' + path + ': ' + errMsg(e), { type: 'error' }); return; } }
+      if (existing) { try { t = await readText(S.entries.get(path)); } catch (e) { toast('Couldn’t read ' + path + ': ' + errMsg(e), { type: 'error' }); return; } }
       else t = '';
     }
     const p = path || C.nextSlideName(null, [], q => S.entries.has(q));

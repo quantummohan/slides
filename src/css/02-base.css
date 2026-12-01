@@ -14,7 +14,7 @@ button:disabled{cursor:default}
 /* every sprite icon (<svg><use href="#i-…"/></svg>) is a 2px rounded stroke: components only set its size */
 svg:has(> use){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
-kbd{font:500 11.5px/1 var(--mono);padding:3px 7px;border-radius:var(--sh-xs);background:var(--surface-highest);color:var(--on-surface);white-space:nowrap}
+kbd{font:500 12px/1 var(--mono);padding:3px 7px;border-radius:var(--sh-xs);background:var(--surface-highest);color:var(--on-surface);white-space:nowrap}
 code{font:13px var(--mono);background:var(--surface-highest);padding:1px 6px;border-radius:6px}
 .muted{color:var(--on-surface-variant)}
 .small{font-size:12px}

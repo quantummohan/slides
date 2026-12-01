@@ -9,12 +9,12 @@ const Tour = (() => {
   /* creator credit: shown on the opening welcome step, right under the intro */
   const credit = () => '<p class="tour-sign">Slides <b>V3</b> · designed and built by <b>Mohan P</b></p>' +
     '<a class="tour-gh" href="' + GH + '" target="_blank" rel="noopener noreferrer">' + gh() + '@quantummohan ↗</a>';
-  const presentList = '<ul><li><kbd>→</kbd> / <kbd>Space</kbd> next &nbsp;·&nbsp; <kbd>←</kbd> back</li><li><kbd>Tab</kbd> Slide Sorter &nbsp;·&nbsp; <kbd>G</kbd> go to a slide</li><li><kbd>F11</kbd> fullscreen &nbsp;·&nbsp; <kbd>H</kbd> hide toolbar &nbsp;·&nbsp; <kbd>L</kbd> laser</li></ul>';
+  const presentList = '<ul><li><kbd>→</kbd> / <kbd>Space</kbd> next &nbsp;·&nbsp; <kbd>←</kbd> back</li><li><kbd>Tab</kbd> all slides &nbsp;·&nbsp; <kbd>G</kbd> go to a slide</li><li><kbd>F11</kbd> fullscreen &nbsp;·&nbsp; <kbd>H</kbd> hide toolbar &nbsp;·&nbsp; <kbd>L</kbd> laser</li></ul>';
   const APP = [
     { ico: logo, title: 'Welcome to Slides', body: '<p>Every HTML file is a slide. Point the app at a folder of <code>.html</code> files and it becomes a presentation, or create a new slide from scratch. The home page has a step-by-step guide further down.</p>' + credit() },
     { ico: () => icon('i-folder'), title: 'Open a presentation', body: '<ul><li><b>Open → Folder</b> watches it: save a file and the slide updates live.</li><li><b>Open → Files</b> picks single slides or a <code>combined.html</code>.</li><li>Or drop a folder anywhere on the page.</li></ul>' },
     { ico: () => icon('i-next'), title: 'Present', body: presentList },
-    { ico: () => icon('i-edit'), title: 'Edit and share', body: '<ul><li><kbd>E</kbd> edits the current slide · <kbd>N</kbd> opens notes</li><li><b>⋯ → Export combined.html</b> packs the presentation into one file that opens in any browser.</li><li><kbd>?</kbd> lists every shortcut.</li></ul>' }
+    { ico: () => icon('i-edit'), title: 'Edit and share', body: '<ul><li><kbd>E</kbd> edits the current slide · <kbd>N</kbd> opens notes</li><li><b>⋯ → Download as one file</b> packs the presentation into one file that opens in any browser.</li><li><kbd>?</kbd> lists every shortcut.</li></ul>' }
   ];
   const DECK = t => [
     { ico: logo, title: 'Welcome to “' + (t || 'this presentation') + '”', body: '<p>This whole presentation lives in one HTML file. Slides, images and notes are all inside, so it works offline in any browser.</p>' + credit() },
@@ -44,3 +44,22 @@ const Tour = (() => {
 })();
 $('#home-tour').addEventListener('click', () => Tour.show());
 
+
+/* first-use tips: the first time each view opens, one short tip says how to use it, with a Help button.
+   Each shows once per browser (store key slides.v3.tip.<view>). */
+const FirstUse = (() => {
+  const TIPS = {
+    app: 'Tip: press → or Space for the next slide. Move the pointer to the bottom of the screen for the toolbar.',
+    overview: 'Tip: drag slides to change their order. Select one and press Enter to open it.',
+    editor: 'Tip: click anything on the slide to select it, drag to move it, or double-click text to type.'
+  };
+  const key = v => 'slides.v3.tip.' + v;
+  for (const v of Object.keys(TIPS)) {
+    const el = $('#' + v);
+    new MutationObserver(() => {
+      if (el.hidden || store.get(key(v))) return;
+      store.set(key(v), true);
+      setTimeout(() => { if (!el.hidden) toast(TIPS[v], { ms: 10000, action: 'Help', onAction: () => toggleHelp() }); }, 600);
+    }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  }
+})();

@@ -36,7 +36,7 @@ const Overview = (() => {
     for (const p of Array.from(sel)) if (!S.slides.includes(p)) sel.delete(p);
     if (!S.slides.length) {
       grid.removeAttribute('aria-activedescendant'); paintSel();
-      const es = h('div', { class: 'empty-state' }, h('b', { text: 'No slides yet' }), h('span', { text: writable() ? 'Add a slide, or drop .html files into the folder.' : 'This presentation has no .html files.' }));
+      const es = h('div', { class: 'empty-state' }, h('b', { text: 'No slides yet' }), h('span', { text: writable() ? 'Make your first slide, or put .html files into the folder.' : 'This presentation has no .html files.' }));
       if (writable()) es.append(h('button', { type: 'button', class: 'btn pri', text: '+ New slide', onclick: () => addSlide() }));
       grid.append(es); histUI(); return;
     }
@@ -68,7 +68,7 @@ const Overview = (() => {
     c.thumb.classList.add('skel'); c.thumb.querySelector('.terr')?.remove();
     c.rec = makeFrame({ path: c.path, mode: 'thumb', step: 'end',
       onReady: () => c.thumb.classList.remove('skel'),
-      onFail: (r, msg) => { c.thumb.classList.remove('skel'); c.thumb.append(h('div', { class: 'terr', text: 'Could not load', title: msg })); } });
+      onFail: (r, msg) => { c.thumb.classList.remove('skel'); c.thumb.append(h('div', { class: 'terr', text: 'Couldn’t load', title: msg })); } });
     c.rec.el.style.width = w + 'px'; c.rec.el.style.height = hh + 'px';
     c.thumb.append(c.rec.el); scaleOne(c);
   }
@@ -154,6 +154,7 @@ const Overview = (() => {
     }
     if (k === 'Escape' && sel.size) { e.preventDefault(); setSel([]); return true; } /* first Esc clears the selection, the next one closes */
     if (isTyping(e.target)) return false;
+    if ((k === '?' || k === 'F1') && !mod) { e.preventDefault(); toggleHelp(); return true; }
     if (mod && l === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return true; }
     if (mod && l === 'y') { e.preventDefault(); redo(); return true; }
     if (k === 'Tab' && !e.shiftKey && e.target === grid) { e.preventDefault(); close(); return true; }

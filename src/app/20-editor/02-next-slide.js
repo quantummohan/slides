@@ -29,6 +29,7 @@
     if (mod && l === 's') { e.preventDefault(); save(); return true; }
     if (e.altKey && !mod && e.code === 'KeyN') { e.preventDefault(); nextSlide(); return true; }
     if (mod && l === 'f') { e.preventDefault(); findOpen(); return true; }
+    if (e.key === 'F1') { e.preventDefault(); toggleHelp(); return true; }
     if (mod && l === 'm') { e.preventDefault(); announce(CodeView.toggleTabMoves() ? 'Tab now moves focus' : 'Tab now indents'); return true; }
     if (e.key === 'Escape') {
       e.preventDefault();

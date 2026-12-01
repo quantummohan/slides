@@ -20,7 +20,7 @@ const writeMetaSoon = debounce(async () => {
   const data = { version: C.FORMAT_VERSION.meta, order: S.meta.order, notes: S.meta.notes, footer: S.meta.footer };
   if (S.source === 'dir' && S.root) {
     try { await writePath('.slides.json', JSON.stringify(data, null, 2) + '\n'); return; }
-    catch (e) { toast('Could not write .slides.json (' + errMsg(e) + '). Order and notes are kept in this browser instead.', { type: 'error' }); }
+    catch (e) { toast('Couldn’t write .slides.json (' + errMsg(e) + '). Order and notes are kept in this browser instead.', { type: 'error' }); }
   }
   if (S.metaKey) store.set(S.metaKey, data);
 }, 300);

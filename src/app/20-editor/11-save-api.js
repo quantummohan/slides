@@ -28,7 +28,7 @@
       return true;
     } catch (err) {
       status.textContent = '';
-      toast('Could not save ' + baseName(path) + ': ' + errMsg(err), { type: 'error', action: 'Download instead', onAction: () => download(baseName(path), text, 'text/html') });
+      toast('Couldn’t save ' + baseName(path) + ': ' + errMsg(err), { type: 'error', action: 'Download instead', onAction: () => download(baseName(path), text, 'text/html') });
       return false;
     } finally { E.saving = false; saveBtn.removeAttribute('aria-busy'); }
   }

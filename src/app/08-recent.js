@@ -78,7 +78,7 @@ const Recent = (() => {
       const n = err && err.name;
       toast(n === 'NotAllowedError' || n === 'SecurityError' ? 'No permission to open “' + e.label + '”.'
         : n === 'NotFoundError' ? '“' + e.label + '” is no longer there: it was moved, renamed or deleted.'
-        : 'Could not open “' + e.label + '”: ' + errMsg(err), { type: 'error', action: 'Take off the list', onAction: () => forget(e) });
+        : 'Couldn’t open “' + e.label + '”: ' + errMsg(err), { type: 'error', action: 'Take off the list', onAction: () => forget(e) });
     }
   }
   function onKey(e) {

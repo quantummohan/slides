@@ -15,6 +15,7 @@
   function setCode(on) {
     settings.edCode = !!on; saveSettings();
     $('#ed-codebtn').setAttribute('aria-pressed', String(!!on));
+    $('#ed-codebtn').textContent = on ? 'Hide code' : 'Show code';
     codeEl.classList.toggle('collapsed', !on); /* collapsed, not display:none, so the textarea keeps the undo history */
     right.classList.toggle('no-code', !on);
     if (!on && E.mode !== 'design') setMode('design');

@@ -19,7 +19,7 @@
 #ov-grid:focus-visible .card.focus,#ov-grid.kb:focus .card.focus{outline:3px solid var(--primary);outline-offset:3px}
 .card.sel{background:var(--secondary-container);color:var(--on-secondary-container);box-shadow:inset 0 0 0 2px var(--primary)}
 .card.sel .num::before{content:"✓ ";color:var(--primary)}
-.tag-now{position:absolute;z-index:2;top:16px;left:16px;display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:var(--sh-full);background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:700;box-shadow:var(--el-1);pointer-events:none}
+.tag-now{position:absolute;z-index:2;top:16px;left:16px;display:inline-flex;align-items:center;gap:5px;padding:4px 12px 4px 10px;border-radius:var(--sh-full);background:var(--primary);color:var(--on-primary);font-size:12px;font-weight:700;box-shadow:var(--el-1);pointer-events:none}
 .tag-now::before{content:"";border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 .card.ghost{border:2px dashed var(--primary);background:var(--p-soft);display:grid;place-items:center;color:var(--primary);font-weight:600;font-size:13px}
 .card.ghost .thumb{background:none;grid-area:1/1;box-shadow:none}
@@ -30,7 +30,7 @@
 #ov-selbar b{margin-right:8px;font-variant-numeric:tabular-nums}
 #ov-selbar .btn{min-height:36px;padding:0 14px}
 .card.is-hidden .thumb{opacity:.38;filter:grayscale(.6)}
-.tag-hidden{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sh-xs);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:11px;font-weight:600}
+.tag-hidden{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sh-xs);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:600}
 .tag-hidden .ico{width:13px;height:13px}
 .card.dragging{position:fixed;z-index:70;margin:0;pointer-events:none;touch-action:none;will-change:transform;box-shadow:var(--el-3);background:var(--surface-highest);transition:none}
 .thumb{position:relative;aspect-ratio:var(--ar,16/10);border-radius:var(--sh-s);overflow:hidden;background:var(--surface-lowest);transition:border-radius var(--morph),corner-shape var(--morph)}

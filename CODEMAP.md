@@ -23,7 +23,7 @@ slide.html  ◄── build.mjs ◄── src/slide.template.html   (@@include l
 │   02-base ........... reset, focus ring, the one sprite-icon stroke rule, keyframes
 │   03-controls ....... .btn .ib fields switches segmented groups swatches + hover label reveal
 │   04-menus  05-home  06-tour-busy  07-presenter (toolbar #nav, notes, blank, progress)
-│   08-overview (Slide Sorter cards)  09-editor  10-design-panel  11-assets  12-dialogs
+│   08-overview (All slides cards)  09-editor  10-design-panel  11-assets  12-dialogs
 │   13-tips-toasts  14-motion (STATES only)  15-shape-morph  16-reduced-motion
 │
 ├─ markup/  (static DOM; ids are looked up by the app)
@@ -50,7 +50,7 @@ slide.html  ◄── build.mjs ◄── src/slide.template.html   (@@include l
     08-recent  09-meta (.slides.json load/save, title)  10-watch (live reload)
     11-blobs (asset URLs, buildSlide)  12-frames (iframes, postTo)  13-player (show/go/skip/preload)
     14-chrome (counter, footer, citations, notes)  15-presenter-tools (timer, laser, blank, zen, digits)
-    16-slide-ops (order, undo/redo, rename, hide, duplicate, delete)  17-overview (Slide Sorter)
+    16-slide-ops (order, undo/redo, rename, hide, duplicate, delete)  17-overview (All slides)
     18-prompt-assets  19-codeview (highlighted textarea, find)
     20-editor/ ......... Editor = one closure split in sections:
     │   00-state 01-open-close 02-next-slide 03-code-view 04-preview 05-pick
@@ -68,7 +68,7 @@ slide.html  ◄── build.mjs ◄── src/slide.template.html   (@@include l
 | how a control animates | its `--t-*` token in 01-tokens, or the one `transition:` in the component's file |
 | hover / press / select behaviour | `css/14-motion.css` (states), `15-shape-morph.css` (press/selected corners) |
 | a keyboard shortcut or its help text | `app/23-keyboard.js` → `KEYMAP` (help dialog updates itself) |
-| keys inside Slide Sorter / editor / design mode | `17-overview.js` / `20-editor/` / `02-design-shim.js` **and** its help-only row in KEYMAP |
+| keys inside All slides / editor / design mode | `17-overview.js` / `20-editor/` / `02-design-shim.js` **and** its help-only row in KEYMAP |
 | what happens on next/prev, builds | `app/13-player.js` + `core/11-frame-shims/01-deck-shim.js` |
 | Design mode editing | `app/20-editor/06-design-edits.js` (source rewrite) + `02-design-shim.js` (in-frame UI) |
 | the inspector / Format pane | `app/20-editor/08-inspector.js`, `09-format-boxes.js`, markup `05-editor.html` |
@@ -76,7 +76,9 @@ slide.html  ◄── build.mjs ◄── src/slide.template.html   (@@include l
 | export / combined.html | `app/22-export.js`, format in `core/04-deck-data.js` |
 | .slides.json or deck format | `core/03-meta.js` / `04-deck-data.js`: bump `FORMAT_VERSION`, add a `MIGRATIONS` step |
 | a setting | `core/12-hidden.js` `SETTINGS_SCHEMA` + UI in `markup/06-dialogs.html` + `21-settings-dialog.js` |
-| welcome tour / credit | `app/26-tour.js` |
+| welcome tour / credit / first-use tips | `app/26-tour.js` (Tour, FirstUse) |
+| the Help dialog text for a view | `app/23-keyboard.js` → `HELP_VIEWS` (Help button, ‹?›, ‹F1›) |
+| button styles: main / secondary / Cancel | `.btn.pri` / `.btn` / `.btn.txt` in `css/03-controls.css`; main action bottom right |
 | home page (scrolling sections, beginner guide) | `markup/02-home.html`, `css/05-home.css`, `app/28-home-boot.js` (HomeCards, HomeScroll) |
 
 ## Rules that keep it safe (tests enforce the starred ones)

@@ -11,7 +11,7 @@ Slides is a single file, `slide.html`. There's nothing to install: download it a
 
 - **Present:** keyboard and toolbar navigation, step-by-step builds (`.fragment`), black/white screen, laser
   pointer, timer, speaker notes, and a progress line.
-- **Slide Sorter:** drag to reorder, multi-select, duplicate, hide and delete, with undo.
+- **All slides:** drag to reorder, multi-select, duplicate, hide and delete, with undo.
 - **Editor:** highlighted code with a live preview. **Design mode** lets you select, drag, resize and type directly on
   the slide, and every change is written back to the HTML source. **Inspect** jumps from an element to its source.
 - **Live folders:** open a folder, edit a file in any editor, and that slide reloads by itself.

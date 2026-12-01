@@ -13,8 +13,8 @@ function enterDeck() {
 }
 function deckToast(skipped) {
   let s = 0, a = 0; for (const e of S.entries.values()) e.isSlide ? s++ : a++;
-  toast('Opened “' + S.name + '”: ' + plural(s, 'slide') + ' · ' + plural(a, 'asset') + (S.source === 'memory' && S.root === null && !S.combined ? ' · edits stay in memory until you export' : ''));
-  if (skipped && skipped.length) toast(plural(skipped.length, 'file') + ' could not be read and were skipped: ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : ''), { type: 'error' });
+  toast('Opened “' + S.name + '”: ' + plural(s, 'slide') + ' · ' + plural(a, 'asset') + (S.source === 'memory' && S.root === null && !S.combined ? ' · edits stay in this tab until you download them' : ''));
+  if (skipped && skipped.length) toast(plural(skipped.length, 'file') + ' couldn’t be read and were skipped: ' + skipped.slice(0, 3).join(', ') + (skipped.length > 3 ? '…' : ''), { type: 'error' });
 }
 async function confirmDiscard() {
   if (Editor.isOpen && !(await Editor.close())) return false;
@@ -34,9 +34,9 @@ async function openDirectory(handle) {
     Object.assign(S, { root: canWrite ? handle : null, name: handle.name, source: canWrite ? 'dir' : 'memory', entries: map });
     await loadMeta(canWrite ? handle : null);
     computeSlides(); enterDeck(); deckToast(skipped);
-    if (!canWrite) toast('No write permission: edits stay in memory until you export.');
+    if (!canWrite) toast('This folder is read-only, so edits stay in this tab. Use ⋯ → Download as one file to keep them.');
     Watch.start(); Recent.add('folder', [handle]);
-  } catch (e) { toast('Could not open the folder: ' + errMsg(e), { type: 'error' }); }
+  } catch (e) { toast('Couldn’t open the folder. Try Open → Files instead. (' + errMsg(e) + ')', { type: 'error' }); }
   finally { busy(false); }
 }
 async function openFileList(list, isDir) {
@@ -58,7 +58,7 @@ async function openFiles(files) {
   for (const f of files) {
     if (!isSlidePath(f.name) || f.size > LIMITS.deckFileMax) continue;
     let text;
-    try { text = await f.text(); } catch (e) { toast('Could not read ' + f.name + ': ' + errMsg(e), { type: 'error' }); return; }
+    try { text = await f.text(); } catch (e) { toast('Couldn’t read ' + f.name + ': ' + errMsg(e), { type: 'error' }); return; }
     const json = C.extractDeckJSON(text); if (json == null) continue;
     const r = C.parseDeckData(json);
     if (r.none) continue;

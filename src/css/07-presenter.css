@@ -73,6 +73,20 @@ body.zen #nav{display:none}
 #prog{position:absolute;z-index:49;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(var(--prog-c,var(--prog-default)),var(--prog-c,var(--prog-default))) 0 0/var(--prog,0%) 100% no-repeat,color-mix(in srgb,var(--prog-c,var(--prog-default)) 22%,transparent);transition:background-size .5s var(--ease-reveal)}
 body.zen #prog{display:none}
 #nav .ib{--on:var(--on-surface-variant)}
+/* button names beside the side-group icons, so nobody has to guess what an icon does.
+   Settings › "Show names on toolbar buttons" off (body.icons-only) goes back to icons only. */
+#nav{width:max-content}   /* centred by left:50%, so without this it could only be half the window wide */
+#nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:auto;gap:6px;padding:0 12px 0 10px;opacity:1}
+#nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:attr(data-label);font-size:13px;font-weight:500;white-space:nowrap}
+body.icons-only #nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:36px;padding:0;opacity:.8}
+body.icons-only #nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:none}
+/* a narrow desktop window has no room for the names: icons only, as above */
+@media (max-width:1100px){
+  #nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:36px;padding:0;opacity:.8}
+  #nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:none}
+  body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 300px)}
+}
+body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 500px)}
 /* icon-only buttons of fixed size; their names show in the shared tooltip (Tips) */
 #nav :is(#nv-prev,#nv-next){--c:var(--primary);--on:var(--on-primary)} /* back and next share one colour */
 #nav :is(#nv-prev,#nv-next){width:52px;min-width:52px}
@@ -81,7 +95,7 @@ body.zen #prog{display:none}
 .count:hover{background:var(--tint2)}
 .count:active{corner-shape:var(--morph-to)}
 .count .cn{display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}
-.count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #nav-menu{bottom:calc(var(--bar-h) + var(--nav-lift) + 10px);transform-origin:bottom center}
 
 
