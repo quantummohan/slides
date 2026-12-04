@@ -35,8 +35,8 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .ds-head b{flex:1;font:600 12px var(--mono);color:var(--primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ds-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:var(--s2)}
 .ds-tools.top{margin-top:0}
-#ds-panel .ib{width:auto;min-width:32px;height:32px;padding:0 8px;--c:var(--surface-high);--on:var(--on-surface);font-size:13px;border-radius:var(--sh-full)}
-#ds-panel .ib:active:not(:disabled){corner-shape:var(--morph-to)}
+#ds-panel .ib{width:auto;min-width:32px;height:32px;padding:0 8px;--c:var(--surface-high);--on:var(--on-surface);font-size:13px;border-radius:var(--sh-m)}
+#ds-panel .ib:active:not(:disabled){border-radius:var(--sh-xs)}
 #ds-panel .ib[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container)}
 #ds-panel .ib.bad:hover:not(:disabled){--c:var(--error-container);--on:var(--on-error-container)}
 #ds-panel .ib:disabled{opacity:.35}
@@ -50,8 +50,8 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 #ds-panel input[type=color]{width:32px;height:28px;padding:1px;border:1px solid var(--outline-variant);border-radius:8px;background:none;flex:none;cursor:pointer}
 #ds-panel input[type=range]{flex:1;min-width:0}
 .sw{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px 84px}
-.sw button{width:20px;height:20px;border-radius:50%;border:1px solid var(--outline-variant);padding:0;background:var(--sw);transition:var(--t-swatch)}
-.sw button:active{corner-shape:var(--morph-to)}
+.sw button{width:20px;height:20px;border-radius:10px;border:1px solid var(--outline-variant);padding:0;background:var(--sw);transition:var(--t-swatch)}
+.sw button:active{border-radius:6px}
 #ds-op{min-width:38px;text-align:right;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
 .q4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .q4 label{display:flex;align-items:center;gap:6px;color:var(--on-surface-variant)}

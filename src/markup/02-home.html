@@ -1,8 +1,7 @@
 <main id="home" hidden aria-labelledby="home-title">
-  <canvas id="home-dots" aria-hidden="true"></canvas>
-  <!-- One page that scrolls: a sticky bar, the start actions, a beginner's guide, features, shortcuts, appearance. -->
+  <!-- A bar, the start actions with "Jump back in", then two rows of cards. -->
   <header class="home-bar">
-    <a class="home-brand" href="#hs-start" data-jump aria-label="Slides: back to the top">
+    <div class="home-brand">
       <svg class="logo home-logo" viewBox="-52 -52 104 104" aria-hidden="true" focusable="false">
         <circle r="50" fill="#fff"/>
         <path d="M0,-50 A50,50 0 0,1 0,50 A25,25 0 0,1 0,0 A25,25 0 0,0 0,-50Z" fill="#000"/>
@@ -11,127 +10,102 @@
         <circle r="50" fill="none" stroke="currentColor" stroke-width="1.6"/>
       </svg>
       <span aria-hidden="true">Slides</span>
-    </a>
-    <nav class="home-nav" aria-label="Home page sections">
-      <a href="#hs-guide" data-jump>Guide</a>
-      <a href="#hs-features" data-jump>Features</a>
-      <a href="#hs-keys" data-jump>Shortcuts</a>
-      <a href="#hs-look" data-jump>Appearance</a>
-    </nav>
+    </div>
     <button class="ib" type="button" id="home-gear" aria-label="Settings and theme" title="Settings and theme"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
   </header>
 
   <div class="home-in">
-    <!-- 1 · start -->
+    <!-- 1 · start: what it is and how to begin (left), the presentations you opened before (right) -->
     <section class="home-hero" id="hs-start" aria-labelledby="home-title">
-      <h1 id="home-title">Slides</h1>
-      <p class="home-lede">Every HTML file is a slide. Open a folder of them to present, edit and export, all in this one page.</p>
-      <div class="choices home-cta" role="group" aria-label="Start">
-        <button class="choice btn pri" type="button" id="home-open" aria-haspopup="menu" aria-expanded="false" aria-controls="home-menu" aria-keyshortcuts="O"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open<kbd aria-hidden="true">O</kbd></button>
-        <button class="choice btn" type="button" data-act="code" aria-keyshortcuts="C"><svg aria-hidden="true"><use href="#i-code"/></svg>New slide<kbd aria-hidden="true">C</kbd></button>
-        <button class="choice btn" type="button" data-go="recent" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#i-recent"/></svg>Recent<b class="home-badge" id="home-recent-n" aria-hidden="true">0</b><kbd aria-hidden="true">R</kbd></button>
+      <div class="hero-main">
+        <h1 id="home-title">Slides</h1>
+        <p class="home-lede">Every HTML file is a slide. Open a folder, or drop one anywhere.</p>
+        <div class="choices home-cta" role="group" aria-label="Start">
+          <button class="choice btn pri" type="button" id="home-open" aria-haspopup="menu" aria-expanded="false" aria-controls="home-menu" aria-keyshortcuts="O"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open<kbd aria-hidden="true">O</kbd></button>
+          <button class="choice btn" type="button" data-act="code" aria-keyshortcuts="C"><svg aria-hidden="true"><use href="#i-code"/></svg>New slide<kbd aria-hidden="true">C</kbd></button>
+        </div>
+        <div id="home-menu" class="menu" role="menu" aria-labelledby="home-open" hidden></div>
       </div>
-      <div id="home-menu" class="menu" role="menu" aria-labelledby="home-open" hidden></div>
-      <p class="home-drop"><svg aria-hidden="true"><use href="#i-drop"/></svg>Or drop a folder anywhere on this page</p>
-      <a class="home-more" href="#hs-guide" data-jump>New here? See how it works<svg aria-hidden="true"><use href="#i-chev"/></svg></a>
+
+      <aside class="hero-recent" aria-labelledby="hr-title">
+        <h2 id="hr-title"><svg aria-hidden="true"><use href="#i-recent"/></svg>Jump back in<kbd aria-hidden="true">R</kbd></h2>
+        <ul class="hr-list" id="home-recent" hidden></ul>
+        <div class="hr-empty" id="home-recent-empty">
+          <p id="home-recent-msg">Folders you open show up here, so you can pick up where you left off.</p>
+        </div>
+        <p class="home-note" id="home-note" role="note" hidden></p>
+      </aside>
     </section>
 
-    <!-- 2 · beginner's guide -->
+    <!-- 2 · getting started: four cards -->
     <section class="hsec" id="hs-guide" aria-labelledby="hs-guide-t">
-      <h2 id="hs-guide-t">Get started in four steps</h2>
-      <p class="hsec-sub">No install and no account. Everything runs in this page.</p>
+      <h2 id="hs-guide-t">Getting started</h2>
       <ol class="steps">
         <li class="step">
           <span class="step-n" aria-hidden="true">1</span>
           <h3>Make your slides</h3>
-          <p>Each slide is its own <code>.html</code> file. Put them in one folder. They play in name order, so <code>slide2</code> comes before <code>slide10</code>.</p>
-          <pre class="step-code">my-talk/
-  slide1.html
-  slide2.html
-  images/logo.png</pre>
-          <button class="btn sm" type="button" data-go="starter"><svg aria-hidden="true"><use href="#i-template"/></svg>Start from a template</button>
+            <p>One <code>.html</code> file per slide, all in one folder. They play in name order.</p>
+            <p>Give an element <code>class="fragment"</code> to reveal it step by step.</p>
+            <button class="btn sm" type="button" data-go="starter"><svg aria-hidden="true"><use href="#i-template"/></svg>Use a template</button>
         </li>
         <li class="step">
           <span class="step-n" aria-hidden="true">2</span>
           <h3>Open the folder</h3>
-          <p>Choose <b>Open → Folder</b>. In Chrome or Edge the folder stays live: edit a file in any editor, save it, and that slide reloads by itself.</p>
-          <button class="btn sm" type="button" data-go="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open a folder</button>
+            <p>In Chrome or Edge it stays live: save a file and that slide reloads.</p>
+            <p>You can also drop files anywhere on this page, or press <kbd>2</kbd> to pick them.</p>
+            <button class="btn sm" type="button" data-go="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open a folder</button>
         </li>
         <li class="step">
           <span class="step-n" aria-hidden="true">3</span>
           <h3>Present and edit</h3>
-          <p><kbd>→</kbd> or <kbd>Space</kbd> moves on and <kbd>←</kbd> goes back. <kbd>Tab</kbd> shows all your slides, and <kbd>E</kbd> edits the slide you're on.</p>
-          <button class="btn sm" type="button" data-go="blank"><svg aria-hidden="true"><use href="#i-plus"/></svg>Try a blank slide</button>
+            <p><kbd>→</kbd> next, <kbd>←</kbd> back, <kbd>E</kbd> edit, <kbd>?</kbd> all shortcuts.</p>
+            <p><kbd>G</kbd> shows all slides, <kbd>F11</kbd> goes full screen.</p>
+            <button class="btn sm" type="button" data-go="blank"><svg aria-hidden="true"><use href="#i-plus"/></svg>Try a blank slide</button>
         </li>
         <li class="step">
           <span class="step-n" aria-hidden="true">4</span>
           <h3>Share one file</h3>
-          <p>Choose <b>⋯ → Download as one file</b>. You get one file with every slide, image and note inside, and it opens offline in any browser.</p>
-          <button class="btn sm" type="button" id="home-tour"><svg aria-hidden="true"><use href="#i-tour"/></svg>Take the tour</button>
+            <p><b>⋯ → Download as one file</b> packs everything and opens offline.</p>
+            <p>Slides, images and notes all travel inside it.</p>
+            <button class="btn sm" type="button" id="home-tour"><svg aria-hidden="true"><use href="#i-tour"/></svg>Take the tour</button>
         </li>
       </ol>
     </section>
 
-    <!-- 3 · features -->
-    <section class="hsec" id="hs-features" aria-labelledby="hs-features-t">
-      <h2 id="hs-features-t">What you can do</h2>
-      <ul class="feats">
-        <li class="feat"><svg aria-hidden="true"><use href="#i-next"/></svg><h3>Present</h3><p>Step-by-step builds, laser pointer, timer, speaker notes and black or white screens.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-ov"/></svg><h3>All slides</h3><p>Drag to reorder. Duplicate, hide or delete slides, with undo.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-cursor"/></svg><h3>Design mode</h3><p>Select, drag, resize and type on the slide. Every change is written back to the HTML.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-target"/></svg><h3>Inspect</h3><p>Click any element to jump to its source, its CSS rules and its scripts.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-recent"/></svg><h3>Live folders</h3><p>Keep your own editor. Save a file and the slide updates in place.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-export"/></svg><h3>Download as one file</h3><p>Pack the whole presentation into one file that opens anywhere, even offline.</p></li>
+    <!-- 3 · what you can do: same cards -->
+    <section class="hsec" id="hs-can" aria-labelledby="hs-can-t">
+      <h2 id="hs-can-t">What you can do</h2>
+      <ul class="steps">
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-full"/></svg></span>
+          <h3>Present</h3>
+            <p><kbd>B</kbd> black screen, <kbd>W</kbd> white, <kbd>L</kbd> laser pointer.</p>
+            <p><kbd>T</kbd> timer, <kbd>N</kbd> speaker notes, <kbd>C</kbd> citations.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-edit"/></svg></span>
+          <h3>Edit</h3>
+            <p>Design mode: select, drag, resize and type right on the slide.</p>
+            <p>Or edit the HTML beside a live preview. Changes go back into your source.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-ov"/></svg></span>
+          <h3>Arrange</h3>
+            <p>In All slides (<kbd>G</kbd>), drag to reorder, or duplicate, hide and delete.</p>
+            <p><kbd>Ctrl</kbd> <kbd>Z</kbd> undoes order, duplicate and delete.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-file"/></svg></span>
+          <h3>Keep it simple</h3>
+            <p>Slides is a single HTML file with nothing to install.</p>
+            <p>Use a desktop browser. Chrome or Edge adds live folders.</p>
+        </li>
       </ul>
     </section>
 
-    <!-- 4 · shortcuts -->
-    <section class="hsec" id="hs-keys" aria-labelledby="hs-keys-t">
-      <h2 id="hs-keys-t">Handy shortcuts</h2>
-      <dl class="hkeys">
-        <div><dt><kbd>O</kbd></dt><dd>Open a folder or files</dd></div>
-        <div><dt><kbd>C</kbd></dt><dd>New slide</dd></div>
-        <div><dt><kbd>→</kbd> <kbd>Space</kbd></dt><dd>Next step or slide</dd></div>
-        <div><dt><kbd>←</kbd></dt><dd>Back</dd></div>
-        <div><dt><kbd>Tab</kbd></dt><dd>All slides</dd></div>
-        <div><dt><kbd>E</kbd></dt><dd>Edit this slide</dd></div>
-        <div><dt><kbd>N</kbd></dt><dd>Speaker notes</dd></div>
-        <div><dt><kbd>L</kbd></dt><dd>Laser pointer</dd></div>
-      </dl>
-      <button class="btn sm" type="button" data-go="help"><svg aria-hidden="true"><use href="#i-keys"/></svg>All shortcuts<kbd aria-hidden="true">?</kbd></button>
-    </section>
-
-    <!-- 5 · appearance -->
-    <section class="hsec" id="hs-look" aria-labelledby="hs-look-t">
-      <h2 id="hs-look-t">Make it yours</h2>
-      <div class="looks">
-        <div class="look">
-          <h3 id="hl-theme">Theme</h3>
-          <fieldset class="hc-seg" id="home-theme" aria-labelledby="hl-theme">
-            <label title="Auto: follows your system"><input type="radio" name="theme-home" value="auto" aria-label="Auto theme"><svg aria-hidden="true"><use href="#i-auto"/></svg></label>
-            <label title="Light"><input type="radio" name="theme-home" value="light" aria-label="Light theme"><svg aria-hidden="true"><use href="#i-sun"/></svg></label>
-            <label title="Dark"><input type="radio" name="theme-home" value="dark" aria-label="Dark theme"><svg aria-hidden="true"><use href="#i-theme"/></svg></label>
-          </fieldset>
-        </div>
-        <div class="look">
-          <h3 id="hl-accent">Accent color</h3>
-          <fieldset class="swatches sm" id="home-accent" aria-labelledby="hl-accent"></fieldset>
-        </div>
-        <div class="look">
-          <h3 id="hl-edmode">New slides open in</h3>
-          <fieldset class="hc-seg" id="home-edmode" aria-labelledby="hl-edmode">
-            <label title="Design: drag and type on the slide"><input type="radio" name="edmode-home" value="design" aria-label="Design mode"><svg aria-hidden="true"><use href="#i-cursor"/></svg></label>
-            <label title="Inspect: click to find the source"><input type="radio" name="edmode-home" value="pick" aria-label="Inspect mode"><svg aria-hidden="true"><use href="#i-target"/></svg></label>
-            <label title="Code view"><input type="radio" name="edmode-home" value="off" aria-label="Code view"><svg aria-hidden="true"><use href="#i-code"/></svg></label>
-          </fieldset>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 · footer -->
+    <!-- 4 · footer -->
     <footer class="home-foot">
-      <p class="home-note" id="home-note" hidden></p>
-      <a class="credit hud" href="https://github.com/quantummohan" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mohan P. Opens github.com/quantummohan in a new tab">
+      <a class="credit" href="https://github.com/quantummohan" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mohan P. Opens github.com/quantummohan in a new tab">
         <span class="credit-ver" aria-hidden="true">V3</span><span class="fsep" aria-hidden="true"></span>
         <svg class="credit-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
         <span class="credit-by">Developed by <b>Mohan P</b></span>

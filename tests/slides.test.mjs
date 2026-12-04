@@ -1,5 +1,5 @@
-// Tests for slide.html. Run from the repo root:  node --test tests/
-// They read the BUILT slide.html (run `node build.mjs` first) plus the sources in src/.
+// Tests for slides.html. Run from the repo root:  node --test tests/
+// They read the BUILT slides.html (run `node build.mjs` first) plus the sources in src/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = new URL('../', import.meta.url);
 const read = p => readFileSync(new URL(p, ROOT), 'utf8');
-const html = read('slide.html');
+const html = read('slides.html');
 const block = id => { const m = new RegExp('<script id="' + id + '">([\\s\\S]*?)</script>').exec(html); assert.ok(m, 'script block ' + id); return m[1]; };
 const srcFiles = dir => readdirSync(new URL('src/' + dir + '/', ROOT), { recursive: true }).sort()
   .filter(f => /\.(js|css|html)$/.test(f)).map(f => ({ f: dir + '/' + f, t: read('src/' + dir + '/' + f) }));
@@ -17,7 +17,7 @@ const sandbox = {};
 new Function('window', block('slides-core'))(sandbox);
 const C = sandbox.SlidesCore;
 
-test('build: slide.html is up to date with src/', () => {
+test('build: slides.html is up to date with src/', () => {
   execFileSync(process.execPath, [new URL('build.mjs', ROOT).pathname, '--check'], { stdio: 'pipe' });
 });
 
@@ -130,8 +130,8 @@ test('CSS: every var(--token) used is defined, and every token defined is used',
   const unused = [...new Set([...tokens.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]))].filter(t => !allCss.includes('var(' + t) && !js.includes("'" + t + "'"));
   assert.deepEqual(unused, [], 'defined in :root but never used');
 });
-test('CSS: transitions live in component files, never in the motion or shape-morph files', () => {
-  for (const f of ['14-motion.css', '15-shape-morph.css']) assert.ok(!/transition\s*:/.test(read('src/css/' + f)), f);
+test('CSS: transitions live in component files, never in the states file', () => {
+  assert.ok(!/transition\s*:/.test(read('src/css/14-motion.css')), '14-motion.css');
 });
 test('CSS: literal colours only in 01-tokens.css', () => {
   for (const { f, t } of css) {

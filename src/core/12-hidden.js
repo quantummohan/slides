@@ -30,7 +30,7 @@ const isKeyList = v => Array.isArray(v) && v.length <= 40 && v.every(k => typeof
 const inRange = (lo, hi, int) => v => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v));
 const SETTINGS_SCHEMA = Object.freeze({
   theme: ['auto', v => v === 'auto' || v === 'light' || v === 'dark'],
-  accent: ['graphite', v => typeof v === 'string' && (typeof SlidesAccent === 'undefined' || SlidesAccent.valid(v))], /* preset id or #rrggbb */
+  accent: ['violet', v => typeof v === 'string' && (typeof SlidesAccent === 'undefined' || SlidesAccent.valid(v))], /* preset id or #rrggbb */
   fade: [true, isBool],
   countdown: [0, inRange(0, LIMITS.countdownMax, true)],
   autoReload: [true, isBool],
@@ -42,7 +42,6 @@ const SETTINGS_SCHEMA = Object.freeze({
   dsClosed: [['fill', 'align', 'pos', 'adv'], v => isKeyList(v)], /* Format pane: boxes shown collapsed */
   nextKind: ['blank', v => v === 'blank' || v === 'style' || v === 'starter' || v === 'copy'],
   ovSize: [320, inRange(180, 520, true)], /* overview thumbnail width, px */
-  navLabels: [true, isBool], /* toolbar buttons show their names beside the icons; off = icons only */
   miniBar: [true, isBool], /* toolbar folds to a page-number chip (bottom right) when the pointer is away (M) */
   progColor: ['blue', v => ['blue', 'cyan', 'teal', 'green', 'amber', 'orange', 'red', 'pink', 'violet', 'accent'].includes(v)] /* deck progress line */
 });

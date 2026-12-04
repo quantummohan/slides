@@ -19,5 +19,5 @@
   var t = o.theme || 'auto';
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   document.documentElement.dataset.theme = t;
-  apply(o.accent || 'graphite');
+  apply(o.accent || 'violet');
 })();

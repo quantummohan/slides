@@ -17,7 +17,6 @@ function renderToolbarInfo() {
   $('#f-text').classList.toggle('on', txt); $('#b-timer').classList.toggle('on', tm);
   $('#f-text').textContent = S.meta.footer || S.name || '';
   document.body.classList.toggle('fade', settings.fade);
-  document.body.classList.toggle('icons-only', !settings.navLabels);   /* Settings › Show names on toolbar buttons */
   renderTimer();
 }
 /* Notes, citations and title read from the source with DOMParser, which never runs scripts. */

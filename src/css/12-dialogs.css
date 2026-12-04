@@ -7,9 +7,7 @@
 .dialog footer{display:flex;justify-content:flex-end;gap:var(--s2);padding:8px 24px 24px}
 .dialog.sm{width:min(460px,100%)}
 #rc-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
-#rc-list li{display:flex;align-items:center;border-radius:var(--sh-xs);background:var(--surface-highest);transition:var(--t-surface)}
-#rc-list li:first-child{border-top-left-radius:var(--sh-l);border-top-right-radius:var(--sh-l)}
-#rc-list li:last-child{border-bottom-left-radius:var(--sh-l);border-bottom-right-radius:var(--sh-l)}
+#rc-list li{display:flex;align-items:center;background:var(--surface-highest);transition:var(--t-surface)}
 #rc-list li:hover,#rc-list li:focus-within{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--sh-l)}
 .rc-open{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s3);padding:12px 14px;background:none;border:0;border-radius:inherit;color:inherit;text-align:left}
 .rc-open:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
@@ -19,7 +17,7 @@
 #rc-list li:hover .rc-x,#rc-list li:focus-within .rc-x,.rc-x:focus-visible{opacity:1}
 #rc-hint{margin:14px 2px 0}
 /* settings: each section is a tonal card */
-.sec{padding:16px 18px;border-radius:var(--sh-l);background:var(--surface-mid);transition:var(--t-surface)}
+.sec{padding:16px 18px;border-radius:var(--sh-l);background:var(--surface-mid)}
 .sec+.sec{margin-top:var(--s2)}
 .sec h3{margin:0 0 var(--s2);font-size:13px;font-weight:700;color:var(--primary)}
 .sec>p{margin:0 0 var(--s3);line-height:1.6}

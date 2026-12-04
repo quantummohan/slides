@@ -35,14 +35,14 @@ Keep this notice in every copy. Commercial use needs a separate licence from the
   var t = o.theme || 'auto';
   if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   document.documentElement.dataset.theme = t;
-  apply(o.accent || 'graphite');
+  apply(o.accent || 'violet');
 })();
 </script>
 <style>
 /* =====================================================================================
    MATERIAL 3 EXPRESSIVE: colour roles, shapes, type and spring motion.
    Every colour role is derived in OKLCH from one accent: --h (hue, degrees) and --c (chroma).
-   --c:0 gives a pure grey scheme (the default, "Graphite"). Settings › Accent color sets both.
+   --c:0 gives a pure grey scheme ("Graphite"); the default is Violet. Settings › Accent color sets both.
    ===================================================================================== */
 :root{
   /* ---- accent: hue + chroma (set by Settings; 0 chroma = shades of grey) ---- */
@@ -65,7 +65,6 @@ Keep this notice in every copy. Commercial use needs a separate licence from the
   --slide-bg:#fff;                        /* a slide page before its own CSS paints */
   --blank-dark:#000;--blank-light:#fff;   /* B and W blank screens */
   --on-swatch:#fff;                       /* check mark on an accent swatch */
-  --glass-edge:color-mix(in srgb,#fff 14%,transparent);   /* top highlight of the frosted toolbar */
   --prog-default:#3b82f6;                 /* progress line before a colour is chosen */
   --rainbow:conic-gradient(from 0deg,#f44,#fb3,#4c4,#3bd,#46f,#c4f,#f44);   /* the custom-colour swatch */
   /* ---- code editor ---- */
@@ -77,7 +76,7 @@ Keep this notice in every copy. Commercial use needs a separate licence from the
   --tint2:color-mix(in srgb,var(--on-surface) 11%,transparent);
   --p-soft:color-mix(in srgb,var(--primary) 16%,transparent);
 
-  /* ---- shape scale: expressive = round and generous ---- */
+  /* ---- shape scale: controls rest round, then morph toward a rounded square when pressed or switched on ---- */
   --sh-xs:8px;--sh-s:12px;--sh-m:16px;--sh-l:20px;--sh-xl:28px;--sh-xli:32px;--sh-full:999px;
   /* ---- elevation ---- */
   --el-1:0 1px 2px var(--shadow),0 1px 3px 1px color-mix(in srgb,var(--shadow) 50%,transparent);
@@ -101,16 +100,11 @@ Keep this notice in every copy. Commercial use needs a separate licence from the
   /* ---- transitions by kind of control: each component uses ONE of these, in its own file ----
      surface = cards, tiles, list rows, sections · button = text buttons and the slide counter
      icon = icon buttons · segment = connected button groups · swatch = colour swatches */
-  --t-surface:background var(--d2) var(--fx),color var(--d2) var(--fx),box-shadow var(--reveal),border-radius var(--reveal),corner-shape var(--morph),scale var(--d-spring-fast) var(--spring-fast);
-  --t-button:background var(--d1) var(--fx),color var(--d1) var(--fx),box-shadow var(--reveal),border-radius var(--morph),corner-shape var(--morph),padding var(--reveal),scale var(--d-spring-fast) var(--spring-fast),opacity var(--d1);
-  --t-icon:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph),scale var(--d-spring-fast) var(--spring-fast);
-  --t-segment:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph),padding var(--d3) var(--bubbly),scale var(--d-spring-fast) var(--spring-fast);
-  --t-swatch:box-shadow var(--reveal),border-radius var(--reveal),corner-shape var(--morph),scale var(--reveal);
-  /* ---- shape morph: circles and pills keep their radius; only the corner curve changes,
-     round -> squircle, on a smooth curve with no overshoot (so they never flash through a square) ---- */
-  --morph-ease:cubic-bezier(.2,.8,.2,1);--morph:var(--d3) var(--morph-ease);--morph-to:squircle;
-
-  --blur:saturate(150%) blur(20px);
+  --t-surface:background var(--d2) var(--fx),color var(--d2) var(--fx),box-shadow var(--reveal),border-radius var(--reveal),scale var(--d-spring-fast) var(--spring-fast);
+  --t-button:background var(--d1) var(--fx),color var(--d1) var(--fx),box-shadow var(--reveal),border-radius var(--d-spring-fast) var(--spring-fast),padding var(--reveal),scale var(--d-spring-fast) var(--spring-fast),opacity var(--d1);
+  --t-icon:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--d-spring-fast) var(--spring-fast),scale var(--d-spring-fast) var(--spring-fast);
+  --t-segment:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--d-spring-fast) var(--spring-fast),padding var(--d3) var(--bubbly),scale var(--d-spring-fast) var(--spring-fast);
+  --t-swatch:box-shadow var(--reveal),border-radius var(--reveal),scale var(--reveal);
   --bar-h:56px; /* toolbar height; the footer matches it */
   --nav-lift:14px; /* gap between the floating toolbar pill (and the page-number chip) and the screen edge */
   color-scheme:dark;
@@ -166,49 +160,32 @@ code{font:13px var(--mono);background:var(--surface-highest);padding:1px 6px;bor
 @keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/41% 44% 56% 59%}50%{border-radius:61% 39% 38% 62%/58% 63% 37% 42%}}
 
 /* =====================================================================================
-   BUTTONS. A button paints its container (--c) and content (--on); hover/press add a
-   state layer of the content colour. Pressing morphs the pill toward a rounded square.
+   BUTTONS. Every button-like control paints its container (--c) and content (--on).
+   One rule adds the M3 state layer; pressing morphs the pill toward a rounded square.
    ===================================================================================== */
 .btn{--c:var(--surface-high);--on:var(--primary);
   display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:40px;padding:0 20px;
-  border:0;border-radius:var(--sh-full);background:var(--c);color:var(--on);font-weight:500;font-size:14px;white-space:nowrap;
-  transition:var(--t-button)}
-.btn:hover:not(:disabled){background:color-mix(in srgb,var(--on) 8%,var(--c));box-shadow:var(--el-1)}
-.btn:active:not(:disabled){background:color-mix(in srgb,var(--on) 14%,var(--c));corner-shape:var(--morph-to);box-shadow:none}
+  border:0;border-radius:var(--sh-l);font-weight:500;font-size:14px;white-space:nowrap;transition:var(--t-button)}
+/* one style per job: .pri = the one main action (filled), .btn = secondary (tonal), .txt = Cancel / Back / tools (text only).
+   Dialog footers always read: [text] [tonal] [main], with the main action bottom right. */
 .btn.pri{--c:var(--primary);--on:var(--on-primary)}
 .btn.danger{--c:var(--error);--on:var(--on-error)}
-/* one style per job: .pri = the one main action (filled), .btn = secondary (tonal), .txt = Cancel / Back / Close (text only).
-   Dialog footers always read: [text] [tonal] [main], with the main action bottom right. */
 .btn.txt{--c:transparent}
 .btn.bad:hover:not(:disabled){--on:var(--error)}
-.btn.sm{min-height:32px;padding:0 14px;font-size:13px}
-.btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);corner-shape:var(--morph-to)}
-.btn:disabled{opacity:.38}
+.btn.sm{min-height:32px;padding:0 14px;font-size:13px;border-radius:var(--sh-m)}
+.btn svg{width:20px;height:20px;flex:none}
 .btn[aria-busy=true]{pointer-events:none;opacity:.7}
 .btn[aria-busy=true]::before{content:"";width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+:is(.btn,.ib):disabled{opacity:.38}
+:is(.btn,.ib,.count,.radios label){background:var(--c);color:var(--on)}
+:is(.btn,.ib,.count,.radios label):hover:not(:disabled){background:color-mix(in srgb,var(--on) 8%,var(--c))}
+:is(.btn,.ib,.count,.radios label):active:not(:disabled){background:color-mix(in srgb,var(--on) 12%,var(--c));border-radius:var(--sh-s)}
+:is(.btn,.ib)[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);border-radius:var(--sh-s)}
 
-/* icon buttons */
+/* icon buttons: their names show in the shared tooltip (Tips) */
 .ib{--c:transparent;--on:var(--on-surface-variant);
-  display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:var(--sh-full);background:var(--c);color:var(--on);
-  transition:var(--t-icon)}
-.ib:hover:not(:disabled){background:color-mix(in srgb,var(--on) 9%,var(--c))}
-.ib:active:not(:disabled){background:color-mix(in srgb,var(--on) 14%,var(--c));corner-shape:var(--morph-to)}
-.ib[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);corner-shape:var(--morph-to)}
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--sh-l);transition:var(--t-icon)}
 .ib svg,.ico{flex:none;width:20px;height:20px}
-
-/* ---- hover reveals the label: icon buttons show only the icon; hover or keyboard focus slides the name out ---- */
-/* :where() keeps these label rules at low specificity, so the short card labels below override them plainly */
-:where(#home-gear,.card-acts .ib,#ov-close,#ed-close,#nt-close)::after{content:attr(aria-label);max-width:0;margin-left:0;overflow:hidden;white-space:nowrap;opacity:0;font-size:14px;font-weight:500;
-  clip-path:inset(0 100% 0 0);
-  transition:max-width var(--reveal),margin var(--reveal),clip-path var(--reveal),opacity var(--d2) var(--fx)}
-:where(#home-gear,.card-acts .ib,#ov-close,#ed-close,#nt-close):is(:hover,:focus-visible)::after{max-width:160px;margin-left:var(--s2);opacity:1;clip-path:inset(0 0 0 0)}
-:is(#home-gear,.card-acts .ib,#ov-close,#ed-close,#nt-close){width:auto;min-width:40px;padding:0 10px;transition:var(--t-icon),padding var(--reveal)}
-:is(#home-gear,#ov-close,#ed-close,#nt-close):is(:hover,:focus-visible){padding:0 16px 0 12px}
-#ov-close,#ed-close{--c:var(--surface-high);--on:var(--on-surface)}
-/* short names for card actions (aria-labels stay descriptive for screen readers) */
-.card-acts [data-a=edit]::after{content:"Edit"}.card-acts [data-a=dup]::after{content:"Duplicate"}
-.card-acts [data-a=del]::after{content:"Delete"}.card-acts [data-a=hide]::after{content:"Hide"}
-.card-acts [data-a=hide]:has(use[href="#i-eye"])::after{content:"Show"}
 
 /* ---- text fields: M3 outlined ---- */
 .field{width:100%;min-height:44px;background:transparent;border:1px solid var(--outline);border-radius:var(--sh-s);padding:10px 14px;color:var(--on-surface);
@@ -229,25 +206,30 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .row input[type=checkbox]:active::before{width:28px;height:28px}
 .spinner{width:32px;height:32px;border:4px solid var(--secondary-container);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
 
-/* ---- connected button groups ---- */
-.seg,.radios{display:inline-flex;gap:2px;padding:0;margin:0;border:0}
-.seg .btn,.radios label{--c:var(--surface-high);--on:var(--on-surface);border-radius:var(--sh-xs);min-height:40px}
-.seg>:first-child,.radios>:first-child{border-radius:var(--sh-full) var(--sh-xs) var(--sh-xs) var(--sh-full)}
-.seg>:last-child,.radios>:last-child{border-radius:var(--sh-xs) var(--sh-full) var(--sh-full) var(--sh-xs)}
-.seg .btn,.radios label{transition:var(--t-segment)}
-.seg .btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);border-radius:var(--sh-full)}
-.radios label{position:relative;display:inline-flex;align-items:center;padding:0 18px;background:var(--c);color:var(--on);font-size:14px;font-weight:500;cursor:pointer}
-.radios label:hover{background:color-mix(in srgb,var(--on) 8%,var(--c))}
+/* ---- connected button groups: round outer ends, small inner corners; the chosen one goes fully round ---- */
+.seg,.radios,.split{display:inline-flex;gap:2px;padding:0;margin:0;border:0}
+:is(.seg,.radios,.split)>*{border-radius:var(--sh-xs)}
+:is(.seg,.radios,.split)>:first-child{border-start-start-radius:var(--sh-l);border-end-start-radius:var(--sh-l)}
+:is(.seg,.radios,.split)>:last-child{border-start-end-radius:var(--sh-l);border-end-end-radius:var(--sh-l)}
+.seg>[aria-pressed=true],.radios>label:has(input:checked){border-radius:var(--sh-l)}
+.radios label{--c:var(--surface-high);--on:var(--on-surface);min-height:40px;transition:var(--t-segment)}
+.seg .btn{--c:var(--surface-high);--on:var(--on-surface);transition:var(--t-segment)}
+.seg .btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container)}
+.radios label{position:relative;display:inline-flex;align-items:center;padding:0 18px;font-size:14px;font-weight:500;cursor:pointer}
 .radios input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.radios label:has(input:checked){--c:var(--secondary-container);--on:var(--on-secondary-container);border-radius:var(--sh-full)}
+.radios label:has(input:checked){--c:var(--secondary-container);--on:var(--on-secondary-container)}
 .radios label:has(input:checked)::before{content:"✓";margin-right:6px;font-weight:700}
 .radios label:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
+/* ---- connected lists: the same shape rule, top to bottom ---- */
+:is(#rc-list,.tour-step ul)>li{border-radius:var(--sh-xs)}
+:is(#rc-list,.tour-step ul)>li:first-child{border-start-start-radius:var(--sh-l);border-start-end-radius:var(--sh-l)}
+:is(#rc-list,.tour-step ul)>li:last-child{border-end-start-radius:var(--sh-l);border-end-end-radius:var(--sh-l)}
 /* accent picker: round swatches; the chosen one morphs into a rounded square with a check */
 .swatches{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0;padding:0;border:0}
-.swatch{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sw-c);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface) 18%,transparent);
+.swatch{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:18px;background:var(--sw-c);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface) 18%,transparent);
   transition:var(--t-swatch)}
 .swatch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.swatch:has(input:checked),.swatch.on{corner-shape:var(--morph-to);box-shadow:0 0 0 3px var(--surface-mid),0 0 0 5px var(--on-surface)}
+.swatch:has(input:checked),.swatch.on{border-radius:var(--sh-s);box-shadow:0 0 0 3px var(--surface-mid),0 0 0 5px var(--on-surface)}
 .swatch:has(input:checked)::after,.swatch.on::after{content:"✓";color:var(--on-swatch);font-weight:800;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
 .swatch:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:4px}
 .swatch.custom:not(.on){background:var(--rainbow)}
@@ -261,7 +243,7 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
    ===================================================================================== */
 .menu{position:absolute;z-index:56;min-width:248px;padding:var(--s2);border-radius:var(--sh-m);background:var(--surface-mid);box-shadow:var(--el-2);transform-origin:top center;animation:pop var(--d3) var(--bubbly)}
 /* menu items: the hover state layer expands across the row from the left */
-.menu button{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--sh-s);background:linear-gradient(var(--tint2),var(--tint2)) 0 0/0% 100% no-repeat;text-align:left;font-size:14px;transition:background-size var(--reveal),background-color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph)}
+.menu button{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--sh-s);background:linear-gradient(var(--tint2),var(--tint2)) 0 0/0% 100% no-repeat;text-align:left;font-size:14px;transition:background-size var(--reveal),background-color var(--d1) var(--fx),border-radius var(--d2) var(--fx)}
 .menu button:hover,.menu button:focus-visible{background-size:100% 100%;outline:none}
 .menu button:active{background:var(--secondary-container);border-radius:var(--sh-full)}
 .menu button .ico{width:20px;height:20px;flex:none;color:var(--on-surface-variant)}
@@ -271,119 +253,86 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .menu hr{border:0;border-top:1px solid var(--outline-variant);margin:var(--s2) 4px}
 .menu [role=menuitemradio]::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;border:2px solid var(--outline)}
 .menu [role=menuitemradio][aria-checked=true]::before{background:var(--primary);border-color:var(--primary)}
-.split{display:inline-flex;gap:2px}
-.split .btn:first-child{border-radius:var(--sh-full) var(--sh-xs) var(--sh-xs) var(--sh-full)}
-.split .btn:last-child{border-radius:var(--sh-xs) var(--sh-full) var(--sh-full) var(--sh-xs);padding:0 12px}
+.split .btn:last-child{padding:0 12px}
 .split .btn svg{width:18px;height:18px;transition:transform var(--d3) var(--bubbly)}
 .split .btn[aria-expanded=true] svg{transform:rotate(180deg)}
 
 /* =====================================================================================
-   HOME: one page that scrolls. A sticky bar, the start actions (first screen), then a beginner's
-   guide, features, shortcuts and appearance as sections. Sections rise in as they scroll into view.
+   HOME: one calm screen. A bar, the start actions with "Jump back in", then two rows of cards.
    ===================================================================================== */
-#home{position:fixed;inset:0;overflow:auto;isolation:isolate;background:var(--surface);scroll-padding-top:88px}
-/* scrolling dot matrix (drawn by HomeDots): the grid drifts diagonally, a lit band sweeps across,
-   and dots slide away from the cursor and glow in the accent colour; the grid fades out toward the edges.
-   It fades away once the first screen has scrolled past (HomeDots stops drawing then). */
-#home-dots{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity var(--reveal);
-  -webkit-mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%)}
-#home.far #home-dots{opacity:0}
+#home{position:fixed;inset:0;overflow:auto;background:var(--surface)}
 #home-menu kbd{font:12px var(--sans);color:var(--on-surface-variant);background:none;padding:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 #home-menu span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ---------- sticky bar: brand, section links, settings. It frosts over once the page scrolls ---------- */
+/* ---------- sticky bar: brand and settings. It takes a tonal fill once the page scrolls ---------- */
 .home-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--s4);padding:var(--s3) var(--s5);
-  transition:background var(--d2) var(--fx),box-shadow var(--reveal)}
-#home.scrolled .home-bar{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--el-1)}
-.home-brand{display:inline-flex;align-items:center;gap:var(--s3);color:var(--on-surface);text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.02em;animation:rise var(--d3) var(--bubbly) both}
+  transition:background var(--d2) var(--fx)}
+#home.scrolled .home-bar{background:var(--surface-mid)}
+.home-brand{display:inline-flex;align-items:center;gap:var(--s3);color:var(--on-surface);font-size:20px;font-weight:800;letter-spacing:-.02em;animation:rise var(--d3) var(--bubbly) both}
 .logo{width:min(13vmin,104px);height:auto;color:var(--on-surface)}
 .home-logo{width:40px;filter:drop-shadow(0 4px 14px var(--shadow))}
-.home-nav{display:flex;gap:var(--s1);margin-left:auto}
-.home-nav a{padding:8px 14px;border-radius:var(--sh-full);color:var(--on-surface-variant);text-decoration:none;font-size:14px;font-weight:500;transition:var(--t-button)}
-.home-nav a:hover{background:var(--tint);color:var(--on-surface)}
-.home-nav a.on{background:var(--secondary-container);color:var(--on-secondary-container)}
-#home-gear{--c:var(--surface-high);--on:var(--on-surface)}
+#home-gear{--c:var(--surface-high);--on:var(--on-surface);margin-left:auto}
 
 .home-in{display:flex;flex-direction:column;gap:var(--s6);width:min(1080px,calc(100% - 2 * var(--s6)));margin:0 auto;padding-bottom:var(--s6)}
 
-/* ---------- 1 · first screen: what it is, and the three ways to begin ---------- */
-.home-hero{min-height:calc(100vh - 120px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,28px);text-align:center}
-.home-hero>*{animation:rise var(--d3) var(--bubbly) both}
-.home-hero>:nth-child(2){animation-delay:.05s}.home-hero>:nth-child(3){animation-delay:.1s}.home-hero>:nth-child(n+4){animation-delay:.18s}
-.home-hero h1{margin:0;font-size:clamp(56px,8vw,104px);font-weight:800;font-stretch:115%;letter-spacing:-.04em;line-height:.9;color:var(--on-surface)}
+/* ---------- 1 · first screen: what it is and how to begin (left), "Jump back in" (right) ---------- */
+.home-hero{display:grid;padding:var(--s5) 0;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);align-items:center;gap:clamp(32px,5vw,72px)}
+.hero-main{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(16px,3vh,24px)}
+.hero-main>*,.hero-recent{animation:rise var(--d3) var(--bubbly) both}
+.hero-main>:nth-child(2){animation-delay:.05s}.hero-main>:nth-child(3){animation-delay:.1s}.hero-main>:nth-child(n+4),.hero-recent{animation-delay:.18s}
+.home-hero h1{margin:0;font-size:clamp(64px,9vw,128px);font-weight:800;font-stretch:115%;letter-spacing:-.045em;line-height:.88;color:var(--on-surface)}
 .home-hero h1::after{content:"";display:inline-block;width:.2em;height:.2em;margin-left:.06em;border-radius:30%;background:var(--tertiary);animation:spin 8s linear infinite}
-.home-lede{max-width:560px;margin:0;font-size:18px;color:var(--on-surface-variant)}
-.home-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s3)}
-.home-cta .btn{position:relative;min-height:52px;padding:0 22px;font-size:15px}
-.home-cta .btn svg{width:20px;height:20px}
+.home-lede{max-width:520px;margin:0;font-size:20px;line-height:1.45;color:var(--on-surface-variant)}
+/* M3E button sizes: Open is the large filled button, New slide the medium tonal one beside it */
+.home-cta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
+.home-cta .btn{min-height:56px;padding:0 24px;font-size:16px;border-radius:28px}
+.home-cta .btn.pri{min-height:64px;padding:0 32px;font-size:18px;font-weight:600;border-radius:var(--sh-xli);box-shadow:var(--el-1)}
+.home-cta .btn:not(.pri){--c:var(--secondary-container);--on:var(--on-secondary-container)}
+.home-cta .btn:active:not(:disabled){border-radius:var(--sh-m)}
 .home-cta kbd{margin-left:var(--s1);background:color-mix(in srgb,var(--on) 14%,transparent);color:inherit}
-.home-cta .btn:disabled{opacity:.38}
-.home-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--tertiary);color:var(--surface);font-size:12px}
-.home-drop{display:flex;align-items:center;gap:var(--s2);margin:0;color:var(--on-surface-variant);font-size:14px}
-.home-drop svg,.home-more svg{width:20px;height:20px}
-.home-more{display:inline-flex;align-items:center;gap:var(--s2);padding:8px 16px;border-radius:var(--sh-full);color:var(--primary);font-weight:500;text-decoration:none;transition:var(--t-button)}
-.home-more:hover{background:var(--p-soft)}
-.home-more svg{animation:nudge 1.8s var(--fx) infinite}
-@keyframes nudge{50%{translate:0 4px}}
+/* "Jump back in": a raised panel. The newest deck is a big primary-container row; older ones are list rows */
+.hero-recent{display:flex;flex-direction:column;gap:var(--s4);padding:var(--s5);border-radius:var(--sh-xli);background:var(--surface-low);box-shadow:var(--el-2)}
+.hero-recent h2{display:flex;align-items:center;gap:var(--s2);margin:0;font-size:20px;font-weight:700;color:var(--on-surface)}
+.hero-recent h2 svg{width:22px;height:22px;color:var(--primary)}
+.hero-recent h2 kbd{margin-left:auto}
+.hr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s1)}
+.hr-list li{position:relative;display:flex;align-items:center}
+.hr-open{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:var(--s3);align-items:center;padding:var(--s3) 52px var(--s3) var(--s3);border:0;border-radius:var(--sh-m);background:transparent;color:var(--on-surface);text-align:left;cursor:pointer;transition:var(--t-surface)}
+.hr-open:hover{background:var(--tint)}
+.hr-open:active{background:var(--tint2);border-radius:var(--sh-s)}
+.hr-ico{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--sh-s);background:var(--surface-high);color:var(--on-surface-variant)}
+.hr-ico svg{width:20px;height:20px}
+.hr-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr-open time{font-size:12px;color:var(--on-surface-variant)}
+.hr-top .hr-open{padding-top:var(--s4);padding-bottom:var(--s4);border-radius:var(--sh-xl);background:var(--primary-container);color:var(--on-primary-container)}
+.hr-top .hr-open:hover{background:color-mix(in srgb,var(--on-primary-container) 8%,var(--primary-container));box-shadow:var(--el-1)}
+.hr-top .hr-ico{width:52px;height:52px;border-radius:40% 40% 40% 12px;background:var(--primary);color:var(--on-primary)}
+.hr-top .hr-ico svg{width:24px;height:24px}
+.hr-top .hr-name{font-size:18px}
+.hr-top time{color:inherit;opacity:.8}
+.hr-top + li{margin-top:var(--s2)}
+.hr-x{position:absolute;right:var(--s2);opacity:0;transition:var(--t-icon),opacity var(--d1)}
+.hr-list li:is(:hover,:focus-within) .hr-x{opacity:1}
+.hr-top .hr-x{--on:var(--on-primary-container)}
+.hr-empty p{margin:0;color:var(--on-surface-variant);line-height:1.5}
+/* the browser note: informational, so tertiary (not error) colours, and right where people look */
+.hero-recent .home-note{margin:0;padding:var(--s3) var(--s4);border-radius:var(--sh-m);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:13px;line-height:1.5}
+@media (max-width:900px){ .home-hero{grid-template-columns:1fr;padding:var(--s6) 0} }
 
-/* ---------- sections ---------- */
-.hsec{padding:var(--s6);border-radius:var(--sh-xli);background:var(--surface-low);box-shadow:var(--el-1)}
-.hsec.reveal{opacity:0;translate:0 28px;transition:opacity .6s var(--fx),translate var(--reveal)}
-.hsec.reveal.in{opacity:1;translate:none}
-.hsec h2{margin:0 0 var(--s5);font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--on-surface)}
-.hsec h2:has(+ .hsec-sub){margin-bottom:var(--s1)}
-.hsec-sub{margin:0 0 var(--s5);color:var(--on-surface-variant)}
-.hsec h3{margin:0;font-size:16px;font-weight:700;color:var(--on-surface)}
-.hsec li p{margin:0;font-size:14px;line-height:1.55;color:var(--on-surface-variant)}
-.hsec .btn.sm{--c:var(--secondary-container);--on:var(--on-secondary-container)}
-.hsec .btn.sm svg{width:16px;height:16px}
-.hsec .btn.sm kbd{margin-left:var(--s1)}
-/* every tile in a section: a raised surface that lifts on hover */
-.step,.feat,.look,.hkeys>div{border-radius:var(--sh-l);background:var(--surface-high);transition:var(--t-surface)}
-.step:hover,.feat:hover{background:var(--surface-highest);box-shadow:var(--el-1)}
-
-/* 2 · guide: four numbered steps, each with a button that does it */
+/* ---------- 2 · cards: everything readable at a glance, nothing hidden behind hover ---------- */
+.hsec h2{margin:0 0 var(--s4);font-size:20px;font-weight:700;color:var(--on-surface)}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s5)}
-.step .btn{margin-top:auto}
-.step-n{display:grid;place-items:center;width:44px;height:44px;border-radius:38%;background:var(--primary-container);color:var(--on-primary-container);font-size:18px;font-weight:800}
-.step-code{width:100%;margin:0;padding:var(--s3);border-radius:var(--sh-s);background:var(--surface-lowest);font:12px/1.5 var(--mono);color:var(--on-surface)}
+.step{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s5);border-radius:var(--sh-xl);background:var(--surface-low)}
+.step h3{margin:0;font-size:16px;font-weight:700;color:var(--on-surface)}
+.step-n{display:grid;place-items:center;width:40px;height:40px;border-radius:38%;background:var(--primary-container);color:var(--on-primary-container);font-size:18px;font-weight:800}
+.step-n svg{width:20px;height:20px}
+.step p{margin:0;font-size:14px;line-height:1.55;color:var(--on-surface-variant)}
+.step .btn{--c:var(--secondary-container);--on:var(--on-secondary-container);margin-top:auto}
 
-/* 3 · features */
-.feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s4)}
-.feat{display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:var(--s4);row-gap:var(--s1);padding:var(--s4)}
-.feat>svg{grid-row:span 2;width:44px;height:44px;padding:11px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container)}
-
-/* 4 · shortcuts */
-.hkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--s2) var(--s3);margin:0 0 var(--s4)}
-.hkeys>div{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
-.hkeys dt{display:flex;gap:4px;min-width:84px}
-.hkeys dd{margin:0;font-size:14px;color:var(--on-surface-variant)}
-
-/* 5 · appearance: the same live controls as Settings */
-.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s4)}
-.look{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s4) var(--s5)}
-.hc-seg{display:inline-flex;gap:2px;margin:0;padding:0;border:0}
-.hc-seg svg{width:22px;height:22px}
-.hc-seg label{--c:var(--surface-lowest);--on:var(--on-surface-variant);position:relative;display:grid;place-items:center;width:52px;height:44px;background:var(--c);color:var(--on);border-radius:var(--sh-xs);cursor:pointer;
-  transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
-.hc-seg label:first-child{border-radius:var(--sh-full) var(--sh-xs) var(--sh-xs) var(--sh-full)}
-.hc-seg label:last-child{border-radius:var(--sh-xs) var(--sh-full) var(--sh-full) var(--sh-xs)}
-.hc-seg label:hover{background:color-mix(in srgb,var(--on) 9%,var(--c))}
-.hc-seg label:has(input:checked){--c:var(--primary);--on:var(--on-primary);border-radius:var(--sh-full)}
-.hc-seg label:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
-.hc-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-#home-accent{display:grid;grid-template-columns:repeat(5,26px);gap:6px;margin:0;padding:0;border:0}
-.swatches.sm .swatch{width:26px;height:26px}
-.swatches.sm .swatch::after{font-size:12px}
-/* a little spring pop whenever a live value changes */
-.pop{animation:popval .4s var(--bubbly)}
-@keyframes popval{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
-
-/* ---------- 6 · footer ---------- */
+/* ---------- 3 · footer ---------- */
 .home-foot{display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
 /* credit chip: the handle slides out on hover / focus */
-.credit{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 var(--s4);border-radius:var(--sh-full);font-size:13px;color:var(--on-surface-variant);text-decoration:none;transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
+.credit{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 var(--s4);border-radius:var(--sh-l);font-size:13px;color:var(--on-surface-variant);text-decoration:none;transition:background var(--d1)}
 .credit:hover,.credit:focus-visible{background:var(--surface-highest);color:var(--on-surface)}
 .credit .fsep{height:16px}
 .credit-ver{font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--primary)}
@@ -391,7 +340,6 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .credit-by b{color:var(--on-surface);font-weight:700}
 .credit-handle{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;clip-path:inset(0 100% 0 0);font:12px var(--mono);color:var(--primary);transition:max-width var(--reveal),clip-path var(--reveal),opacity var(--d2) var(--fx)}
 .credit:hover .credit-handle,.credit:focus-visible .credit-handle{max-width:160px;opacity:1;clip-path:inset(0 0 0 0)}
-.home-note{margin:0;padding:var(--s3) var(--s4);border-radius:var(--sh-m);background:var(--error-container);color:var(--on-error-container);font-size:13px;width:min(660px,100%)}
 /* ---------- welcome tour ---------- */
 #dlg-tour .dialog{position:relative;width:min(440px,100%);overflow:hidden;text-align:center}
 .tour-bar{height:4px;margin:12px 56px 0;border-radius:4px;background:var(--secondary-container);overflow:hidden}
@@ -406,14 +354,11 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .tour-step h2{margin:0 0 10px;font-size:26px;font-weight:700;letter-spacing:-.015em}
 .tour-step p{margin:0 0 10px;color:var(--on-surface-variant);line-height:1.6}
 .tour-step ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px;text-align:left;width:100%}
-.tour-step li{color:var(--on-surface-variant);padding:12px 16px;background:var(--surface-highest);border-radius:var(--sh-xs);line-height:1.55;transition:var(--t-surface)}
-.tour-step li:first-child{border-radius:var(--sh-l) var(--sh-l) var(--sh-xs) var(--sh-xs)}
-.tour-step li:last-child{border-radius:var(--sh-xs) var(--sh-xs) var(--sh-l) var(--sh-l)}
-.tour-step li:only-child{border-radius:var(--sh-l)}
+.tour-step li{color:var(--on-surface-variant);padding:12px 16px;background:var(--surface-highest);line-height:1.55}
 .tour-step li b{color:var(--on-surface)}
-.tour-step .tour-gh{display:inline-flex;align-items:center;gap:var(--s2);margin-top:6px;padding:10px 18px;border-radius:var(--sh-full);background:var(--secondary-container);color:var(--on-secondary-container);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;max-width:100%;transition:border-radius var(--morph),corner-shape var(--morph),box-shadow var(--d2)}
+.tour-step .tour-gh{display:inline-flex;align-items:center;gap:var(--s2);margin-top:6px;padding:10px 18px;border-radius:var(--sh-l);background:var(--secondary-container);color:var(--on-secondary-container);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;max-width:100%;transition:border-radius var(--d-spring-fast) var(--spring-fast),box-shadow var(--d2)}
 .tour-step .tour-gh:hover,.tour-step .tour-gh:focus-visible{box-shadow:var(--el-1)}
-.tour-step .tour-gh:active{corner-shape:var(--morph-to)}
+.tour-step .tour-gh:active{border-radius:var(--sh-s)}
 .tour-step .tour-sign{margin:14px 0 8px;font-size:12px;color:var(--on-surface-variant);text-wrap:balance}
 .tour-sign b{color:var(--on-surface)}
 #dlg-tour footer{align-items:center}
@@ -438,7 +383,7 @@ body.fade .slide-frame.active{transition:opacity .28s ease,visibility 0s}
 .state{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:var(--s5);text-align:center;pointer-events:none}
 .state>*{pointer-events:auto}
 .state.loading{background:var(--stage);animation:fadein .2s .25s both}
-.state-card{max-width:480px;display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:var(--s6);border-radius:var(--sh-xl);background:var(--surface-high);color:var(--on-surface);box-shadow:var(--el-3);animation:pop var(--d3) var(--bubbly);transition:var(--t-surface)}
+.state-card{max-width:480px;display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:var(--s6);border-radius:var(--sh-xl);background:var(--surface-high);color:var(--on-surface);box-shadow:var(--el-3);animation:pop var(--d3) var(--bubbly)}
 .state-card h2{margin:0;font-size:24px;font-weight:700}
 .state-card p{margin:0;color:var(--on-surface-variant);line-height:1.6}
 .state-card .acts{display:flex;gap:var(--s2);flex-wrap:wrap;justify-content:center;margin-top:var(--s2)}
@@ -446,31 +391,26 @@ body.fade .slide-frame.active{transition:opacity .28s ease,visibility 0s}
 #blank{position:absolute;inset:0;z-index:40;background:var(--blank-dark)}
 #blank.white{background:var(--blank-light)}
 #laser{position:absolute;inset:0;z-index:30;width:100%;height:100%;cursor:none;touch-action:none}
-.hud{background:color-mix(in srgb,var(--surface-high) 86%,transparent);color:var(--on-surface);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.hud{background:var(--surface-high);color:var(--on-surface);box-shadow:var(--el-1)}
 .fsep{flex:none;width:1px;height:22px;background:var(--outline-variant)}
 #cite{position:absolute;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(var(--bar-h) + var(--nav-lift) + 12px);max-width:min(70vw,900px);padding:6px 14px;border-radius:var(--sh-s);font-size:12px;text-align:center;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #digits{position:absolute;z-index:45;top:20px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:var(--sh-l);background:var(--primary-container);color:var(--on-primary-container);box-shadow:var(--el-3);font:700 26px var(--mono);animation:pop var(--d3) var(--bubbly)}
 
-/* toolbar: a floating frosted-glass pill; footer │ tools · navigate · view │ timer.
+/* toolbar: an M3 floating toolbar; footer │ tools · navigate · view │ timer.
    Compact (mini) while the pointer is away: the pill folds away and only the slide-number chip (#nv-chip) shows, bottom right (syncMini). */
-#nav{position:absolute;z-index:50;left:50%;bottom:var(--nav-lift);transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:14px;
-  height:var(--bar-h);padding:0 10px;max-width:calc(100vw - 24px);transform-origin:right bottom;
+#nav{position:absolute;z-index:50;left:50%;width:max-content;bottom:var(--nav-lift);transform:translateX(-50%);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:14px;
+  height:var(--bar-h);padding:0 10px;border-radius:var(--sh-xl);background:var(--surface-high);box-shadow:var(--el-3);max-width:calc(100vw - 24px);transform-origin:right bottom;
   --ez:cubic-bezier(.22,.8,.24,1);--dur:.3s;
   transition:opacity .22s var(--ez),scale var(--dur) var(--ez),translate var(--dur) var(--ez),visibility 0s}
-#nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:var(--sh-full);
-  background:color-mix(in srgb,var(--surface-high) 62%,transparent);border:1px solid color-mix(in srgb,var(--on-surface) 12%,transparent);
-  box-shadow:inset 0 1px 0 var(--glass-edge),var(--el-2);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6)}
 /* compact: the pill shrinks toward the chip and hides; only opacity, scale and translate animate */
 #nav.mini{opacity:0;scale:.92;translate:24px 0;pointer-events:none;visibility:hidden;transition:opacity .18s var(--ez),scale var(--dur) var(--ez),translate var(--dur) var(--ez),visibility 0s linear var(--dur)}
 /* page-number chip: shown only while the toolbar is compact; click (or bring the pointer near the bottom) to open the toolbar */
-/* the chip and the info pills share the toolbar's glass */
-:is(#nv-chip,.info-pill){height:44px;padding:0 14px;border:1px solid color-mix(in srgb,var(--on-surface) 12%,transparent);border-radius:var(--sh-full);
-  background:color-mix(in srgb,var(--surface-high) 62%,transparent);color:var(--on-surface);box-shadow:inset 0 1px 0 var(--glass-edge),var(--el-2);
-  backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+/* the chip and the info pills share the toolbar's surface */
+:is(#nv-chip,.info-pill){height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--surface-high);color:var(--on-surface);box-shadow:var(--el-2);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 #nv-chip{position:absolute;z-index:50;right:var(--nav-lift);bottom:calc(var(--nav-lift) + (var(--bar-h) - 44px) / 2);min-width:44px;font-size:16px;cursor:pointer;
   opacity:0;scale:.8;visibility:hidden;pointer-events:none;transition:opacity .18s ease,scale .3s cubic-bezier(.22,.8,.24,1),visibility 0s linear .3s}
 #nav.mini~#nv-chip{opacity:1;scale:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease .08s,scale .3s cubic-bezier(.22,.8,.24,1) .08s,visibility 0s}
-#nv-chip:hover{background:color-mix(in srgb,var(--surface-high) 86%,transparent)}
+#nv-chip:hover{background:var(--surface-highest)}
 #nv-chip:focus-visible{outline-offset:2px}
 body.zen #nv-chip{display:none}
 /* footer text and timer: separate pills at the bottom left, each shown only while switched on (F, T); they stay put when the toolbar folds.
@@ -489,39 +429,21 @@ body.zen #info-pills{display:none}
 .nside{display:flex;align-items:center;gap:14px;min-width:0}
 .nl{justify-content:flex-end}.nr{justify-content:flex-start}
 #nav :is(.ng-l,.ng-r){min-width:max-content}
-#nav .ib{flex-shrink:0}
 body.zen #nav{display:none}
 .ng{display:flex;align-items:center;gap:2px}
 /* side groups are smaller and quieter; the centre is a larger accent pill */
 .ng:is(.ng-l,.ng-r) .ib{width:36px;height:36px;opacity:.8}
 .ng:is(.ng-l,.ng-r) .ib:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1}
-.ng-c{height:46px;padding:0 3px;border-radius:var(--sh-full);background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.ng-c{height:46px;padding:0 3px;border-radius:var(--sh-full);background:var(--p-soft)}
 .ng-c .ib svg{width:22px;height:22px}
 /* deck progress: a hairline across the full width of the screen, visible even while the toolbar hides */
 #prog{position:absolute;z-index:49;left:0;right:0;bottom:0;height:3px;pointer-events:none;background:linear-gradient(var(--prog-c,var(--prog-default)),var(--prog-c,var(--prog-default))) 0 0/var(--prog,0%) 100% no-repeat,color-mix(in srgb,var(--prog-c,var(--prog-default)) 22%,transparent);transition:background-size .5s var(--ease-reveal)}
 body.zen #prog{display:none}
-#nav .ib{--on:var(--on-surface-variant)}
-/* button names beside the side-group icons, so nobody has to guess what an icon does.
-   Settings › "Show names on toolbar buttons" off (body.icons-only) goes back to icons only. */
-#nav{width:max-content}   /* centred by left:50%, so without this it could only be half the window wide */
-#nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:auto;gap:6px;padding:0 12px 0 10px;opacity:1}
-#nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:attr(data-label);font-size:13px;font-weight:500;white-space:nowrap}
-body.icons-only #nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:36px;padding:0;opacity:.8}
-body.icons-only #nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:none}
-/* a narrow desktop window has no room for the names: icons only, as above */
-@media (max-width:1100px){
-  #nav .ng:is(.ng-l,.ng-r) .ib[data-label]{width:36px;padding:0;opacity:.8}
-  #nav .ng:is(.ng-l,.ng-r) .ib[data-label]::after{content:none}
-  body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 300px)}
-}
-body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 500px)}
-/* icon-only buttons of fixed size; their names show in the shared tooltip (Tips) */
-#nav :is(#nv-prev,#nv-next){--c:var(--primary);--on:var(--on-primary)} /* back and next share one colour */
+/* back and next: the two filled buttons */
+#nav :is(#nv-prev,#nv-next){--c:var(--primary);--on:var(--on-primary)}
 #nav :is(#nv-prev,#nv-next){width:52px;min-width:52px}
 #nav .ib:focus-visible,.count:focus-visible{outline-offset:-3px}
-.count{height:40px;padding:0 12px;border:0;background:transparent;color:var(--on-surface);border-radius:var(--sh-full);font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;transition:var(--t-button)}
-.count:hover{background:var(--tint2)}
-.count:active{corner-shape:var(--morph-to)}
+.count{--c:transparent;--on:var(--on-surface);height:40px;padding:0 12px;border:0;border-radius:var(--sh-l);font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;transition:var(--t-button)}
 .count .cn{display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}
 .count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #nav-menu{bottom:calc(var(--bar-h) + var(--nav-lift) + 10px);transform-origin:bottom center}
@@ -572,7 +494,7 @@ body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 500px)
 .tag-hidden{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sh-xs);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:600}
 .tag-hidden .ico{width:13px;height:13px}
 .card.dragging{position:fixed;z-index:70;margin:0;pointer-events:none;touch-action:none;will-change:transform;box-shadow:var(--el-3);background:var(--surface-highest);transition:none}
-.thumb{position:relative;aspect-ratio:var(--ar,16/10);border-radius:var(--sh-s);overflow:hidden;background:var(--surface-lowest);transition:border-radius var(--morph),corner-shape var(--morph)}
+.thumb{position:relative;aspect-ratio:var(--ar,16/10);border-radius:var(--sh-s);overflow:hidden;background:var(--surface-lowest);transition:border-radius var(--d2) var(--fx)}
 .card:hover .thumb{border-radius:var(--sh-l)}
 .thumb iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:var(--slide-bg)}
 .thumb.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--tint2) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
@@ -581,17 +503,15 @@ body:not(.icons-only) #info-pills{max-width:calc(50vw - var(--nav-lift) - 500px)
 .cap{display:flex;align-items:center;gap:var(--s2);padding:10px 6px 4px;font-size:14px;font-weight:500;min-width:0}
 .cap b{font-variant-numeric:tabular-nums;opacity:.65;font-weight:700}
 .cap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* slide-card actions: wiped in from the right edge, smooth; each one then expands to show its name */
+/* slide-card actions: wiped in from the right edge; the "Now playing" tag steps aside while they show */
 .card-acts{position:absolute;top:16px;right:16px;display:flex;gap:4px;opacity:0;clip-path:inset(-10px -10px -10px 100% round 999px);transition:opacity var(--d2) var(--fx),clip-path var(--reveal)}
 .card:hover .card-acts,.card.focus .card-acts,.card:focus-within .card-acts{opacity:1;clip-path:inset(-10px -10px -10px -10px round 999px)}
-/* the "Now playing" tag steps aside while the actions show; narrow cards keep icon-only actions */
-.card:not(.dragging){container-type:inline-size}
 .tag-now{transition:opacity var(--d1)}
 .card:is(:hover,.focus,:focus-within) .tag-now{opacity:0}
-@container (max-width:340px){.card-acts .ib::after{display:none}}
-.card-acts .ib{height:34px;min-width:34px;padding:0 8px;--c:var(--surface-highest);--on:var(--on-surface);box-shadow:var(--el-1)}
+.card-acts .ib{width:36px;height:36px;--c:var(--surface-highest);--on:var(--on-surface);box-shadow:var(--el-1)}
 .card-acts .ib svg{width:18px;height:18px}
 .card-acts .ib.bad:hover{--c:var(--error-container);--on:var(--on-error-container)}
+#ov-close,#ed-close{--c:var(--surface-high);--on:var(--on-surface)}
 .empty-state{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:72px 20px;text-align:center;color:var(--on-surface-variant)}
 .empty-state b{color:var(--on-surface);font-size:24px;font-weight:700}
 
@@ -645,9 +565,9 @@ body.ed-resizing.row,body.ed-resizing.row *{cursor:row-resize!important}
 #ed-find{position:absolute;top:10px;right:14px;z-index:3;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:var(--sh-full);background:var(--surface-high);box-shadow:var(--el-2);animation:pop var(--d3) var(--bubbly)}
 #ed-fq{width:210px;min-height:34px;padding:0 14px;border-radius:var(--sh-full)}
 #ed-fn{min-width:48px;text-align:center;color:var(--on-surface-variant);font-size:12px;font-variant-numeric:tabular-nums}
-#ed-find button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
+#ed-find button{width:34px;height:34px;border:0;border-radius:17px;background:transparent;transition:background var(--d1),border-radius var(--d-spring-fast) var(--spring-fast)}
 #ed-find button:hover{background:var(--tint2)}
-#ed-find button:active{corner-shape:var(--morph-to)}
+#ed-find button:active{border-radius:var(--sh-xs)}
 .hbox{position:absolute;pointer-events:none;z-index:2;border-radius:3px}
 #ed-box{outline:2px solid var(--primary);background:var(--p-soft);box-shadow:0 0 0 4000px rgba(0,0,0,.18)}
 #ed-box::after{content:attr(data-label);position:absolute;left:-2px;bottom:100%;margin-bottom:4px;padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font:600 12px/1.5 var(--mono);white-space:nowrap}
@@ -699,8 +619,8 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .ds-head b{flex:1;font:600 12px var(--mono);color:var(--primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ds-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:var(--s2)}
 .ds-tools.top{margin-top:0}
-#ds-panel .ib{width:auto;min-width:32px;height:32px;padding:0 8px;--c:var(--surface-high);--on:var(--on-surface);font-size:13px;border-radius:var(--sh-full)}
-#ds-panel .ib:active:not(:disabled){corner-shape:var(--morph-to)}
+#ds-panel .ib{width:auto;min-width:32px;height:32px;padding:0 8px;--c:var(--surface-high);--on:var(--on-surface);font-size:13px;border-radius:var(--sh-m)}
+#ds-panel .ib:active:not(:disabled){border-radius:var(--sh-xs)}
 #ds-panel .ib[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container)}
 #ds-panel .ib.bad:hover:not(:disabled){--c:var(--error-container);--on:var(--on-error-container)}
 #ds-panel .ib:disabled{opacity:.35}
@@ -714,8 +634,8 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 #ds-panel input[type=color]{width:32px;height:28px;padding:1px;border:1px solid var(--outline-variant);border-radius:8px;background:none;flex:none;cursor:pointer}
 #ds-panel input[type=range]{flex:1;min-width:0}
 .sw{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px 84px}
-.sw button{width:20px;height:20px;border-radius:50%;border:1px solid var(--outline-variant);padding:0;background:var(--sw);transition:var(--t-swatch)}
-.sw button:active{corner-shape:var(--morph-to)}
+.sw button{width:20px;height:20px;border-radius:10px;border:1px solid var(--outline-variant);padding:0;background:var(--sw);transition:var(--t-swatch)}
+.sw button:active{border-radius:6px}
 #ds-op{min-width:38px;text-align:right;color:var(--on-surface-variant);font-variant-numeric:tabular-nums}
 .q4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .q4 label{display:flex;align-items:center;gap:6px;color:var(--on-surface-variant)}
@@ -751,9 +671,7 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 .dialog footer{display:flex;justify-content:flex-end;gap:var(--s2);padding:8px 24px 24px}
 .dialog.sm{width:min(460px,100%)}
 #rc-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
-#rc-list li{display:flex;align-items:center;border-radius:var(--sh-xs);background:var(--surface-highest);transition:var(--t-surface)}
-#rc-list li:first-child{border-top-left-radius:var(--sh-l);border-top-right-radius:var(--sh-l)}
-#rc-list li:last-child{border-bottom-left-radius:var(--sh-l);border-bottom-right-radius:var(--sh-l)}
+#rc-list li{display:flex;align-items:center;background:var(--surface-highest);transition:var(--t-surface)}
 #rc-list li:hover,#rc-list li:focus-within{background:var(--secondary-container);color:var(--on-secondary-container);border-radius:var(--sh-l)}
 .rc-open{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s3);padding:12px 14px;background:none;border:0;border-radius:inherit;color:inherit;text-align:left}
 .rc-open:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
@@ -763,7 +681,7 @@ body.ds-dragging,body.ds-dragging *{cursor:grabbing!important;user-select:none}
 #rc-list li:hover .rc-x,#rc-list li:focus-within .rc-x,.rc-x:focus-visible{opacity:1}
 #rc-hint{margin:14px 2px 0}
 /* settings: each section is a tonal card */
-.sec{padding:16px 18px;border-radius:var(--sh-l);background:var(--surface-mid);transition:var(--t-surface)}
+.sec{padding:16px 18px;border-radius:var(--sh-l);background:var(--surface-mid)}
 .sec+.sec{margin-top:var(--s2)}
 .sec h3{margin:0 0 var(--s2);font-size:13px;font-weight:700;color:var(--primary)}
 .sec>p{margin:0 0 var(--s3);line-height:1.6}
@@ -796,48 +714,27 @@ table.keys tr:first-child h3{margin-top:0}
 .toast.error{background:var(--error-container);color:var(--on-error-container)}
 .toast.error::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--error);color:var(--on-error);font-weight:800;font-size:13px}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
-.toast button{flex:none;border:0;background:transparent;color:var(--primary-container);font-weight:700;padding:8px 14px;border-radius:var(--sh-full);transition:background var(--d1),corner-shape var(--morph)}
+.toast button{flex:none;border:0;background:transparent;color:var(--primary-container);font-weight:700;padding:8px 14px;border-radius:18px;transition:background var(--d1),border-radius var(--d-spring-fast) var(--spring-fast)}
+.toast button:active{border-radius:var(--sh-xs)}
 .toast.error button{color:inherit}
 .toast button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
 .toast .tx{opacity:.75;padding:8px 10px}
 
 /* =====================================================================================
-   GLOBAL MOTION RULE: M3 Expressive (applies everywhere, not just home)
-   - HOVER = smooth expand / reveal. Surfaces never lift or bounce; they expand their corners,
-     deepen their tone and gain elevation on the emphasized-decelerate curve (--reveal).
-     Hidden content (labels, actions, card controls) is wiped in with clip-path as space opens.
-   - PRESS = the expressive spring: buttons squeeze in and their corners morph toward a square.
-   - SELECT = spatial spring: the chosen segment of a button group widens and goes fully round.
-   Uses the individual scale property, so it never fights script-driven transforms
-   (slide-card drag and reorder animations).
-   This file holds STATES only. Transitions are declared once per component, in its own file,
-   from the --t-* tokens in 01-tokens.css.
+   STATES (M3 Expressive). Hover = state layer and elevation, never a jump. Press = spring squeeze
+   (the shape morph is next to each component). Select = the chosen segment widens.
+   Uses the individual scale property, so it never fights script-driven transforms (card drag).
+   Transitions are declared once per component, in its own file, from the --t-* tokens.
    ===================================================================================== */
-.card:not(.dragging,.ghost):hover,.as:hover,#rc-list li:hover,.ds-ins button:hover{box-shadow:var(--el-2)}
-.sec:hover{background:var(--surface-high);border-radius:var(--sh-xl)}
-.tour-step li:hover{background:color-mix(in srgb,var(--on-surface) 6%,var(--surface-highest))}
-/* swatches are the one place hover still grows: a smooth expand, no overshoot */
-.swatch:hover,.sw button:hover{scale:1.12}
-.card.dragging{scale:none}
+.btn:hover:not(:disabled){box-shadow:var(--el-1)}
+.btn.txt:hover{box-shadow:none}
+.card:not(.dragging,.ghost):hover,.as:hover,.ds-ins button:hover{box-shadow:var(--el-2)}
 .card:not(.dragging,.ghost):active,.as:active,.ds-ins button:active{scale:.97}
-/* buttons: state layer + elevation on hover; the expressive press squeezes and morphs */
 .btn:active:not(:disabled),.count:active{scale:.95}
-.ib:active:not(:disabled){scale:.9}
-/* selection widens the chosen segment of a button group (a spring: the user chose it) */
-.radios label:has(input:checked),.seg .btn[aria-pressed=true]{padding-left:24px;padding-right:24px}
-.radios label:active,.hc-seg label:active{scale:.94}
-
-/* =====================================================================================
-   SHAPE MORPH SYSTEM (M3 Expressive): every circle and pill rests round; PRESS and SELECTION
-   morph it toward a squircle. Hover keeps its shape, so hovering stays calm.
-   ===================================================================================== */
-.ib,.btn,.count,.swatch,.sw button,#ed-find button,.credit,.tour-gh,.toast button{corner-shape:round}
-.ib:active:not(:disabled),.btn:active:not(:disabled),.count:active,.toast button:active{corner-shape:var(--morph-to)}
-/* browsers without corner-shape: a radius change toward a rounded square instead */
-@supports not (corner-shape:squircle){
-  .swatch:has(input:checked),.swatch.on,.sw button:active,#ed-find button:active{border-radius:32%}
-  .ib:is(:active,[aria-pressed=true]):not(:disabled),.btn:is(:active,[aria-pressed=true]):not(:disabled),.count:active,.tour-step .tour-gh:active{border-radius:14px}
-}
+.ib:active:not(:disabled),.radios label:active{scale:.92}
+.card.dragging{scale:none}
+.radios label:has(input:checked),.seg .btn[aria-pressed=true]{padding-inline:24px}
+.swatch:hover,.sw button:hover{scale:1.12}
 
 /* ---------- reduced motion: keep every state change, drop the movement ---------- */
 @media (prefers-reduced-motion:reduce){
@@ -910,10 +807,9 @@ table.keys tr:first-child h3{margin-top:0}
 </svg>
 
 <main id="home" hidden aria-labelledby="home-title">
-  <canvas id="home-dots" aria-hidden="true"></canvas>
-  <!-- One page that scrolls: a sticky bar, the start actions, a beginner's guide, features, shortcuts, appearance. -->
+  <!-- A bar, the start actions with "Jump back in", then two rows of cards. -->
   <header class="home-bar">
-    <a class="home-brand" href="#hs-start" data-jump aria-label="Slides: back to the top">
+    <div class="home-brand">
       <svg class="logo home-logo" viewBox="-52 -52 104 104" aria-hidden="true" focusable="false">
         <circle r="50" fill="#fff"/>
         <path d="M0,-50 A50,50 0 0,1 0,50 A25,25 0 0,1 0,0 A25,25 0 0,0 0,-50Z" fill="#000"/>
@@ -922,127 +818,102 @@ table.keys tr:first-child h3{margin-top:0}
         <circle r="50" fill="none" stroke="currentColor" stroke-width="1.6"/>
       </svg>
       <span aria-hidden="true">Slides</span>
-    </a>
-    <nav class="home-nav" aria-label="Home page sections">
-      <a href="#hs-guide" data-jump>Guide</a>
-      <a href="#hs-features" data-jump>Features</a>
-      <a href="#hs-keys" data-jump>Shortcuts</a>
-      <a href="#hs-look" data-jump>Appearance</a>
-    </nav>
+    </div>
     <button class="ib" type="button" id="home-gear" aria-label="Settings and theme" title="Settings and theme"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
   </header>
 
   <div class="home-in">
-    <!-- 1 · start -->
+    <!-- 1 · start: what it is and how to begin (left), the presentations you opened before (right) -->
     <section class="home-hero" id="hs-start" aria-labelledby="home-title">
-      <h1 id="home-title">Slides</h1>
-      <p class="home-lede">Every HTML file is a slide. Open a folder of them to present, edit and export, all in this one page.</p>
-      <div class="choices home-cta" role="group" aria-label="Start">
-        <button class="choice btn pri" type="button" id="home-open" aria-haspopup="menu" aria-expanded="false" aria-controls="home-menu" aria-keyshortcuts="O"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open<kbd aria-hidden="true">O</kbd></button>
-        <button class="choice btn" type="button" data-act="code" aria-keyshortcuts="C"><svg aria-hidden="true"><use href="#i-code"/></svg>New slide<kbd aria-hidden="true">C</kbd></button>
-        <button class="choice btn" type="button" data-go="recent" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#i-recent"/></svg>Recent<b class="home-badge" id="home-recent-n" aria-hidden="true">0</b><kbd aria-hidden="true">R</kbd></button>
+      <div class="hero-main">
+        <h1 id="home-title">Slides</h1>
+        <p class="home-lede">Every HTML file is a slide. Open a folder, or drop one anywhere.</p>
+        <div class="choices home-cta" role="group" aria-label="Start">
+          <button class="choice btn pri" type="button" id="home-open" aria-haspopup="menu" aria-expanded="false" aria-controls="home-menu" aria-keyshortcuts="O"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open<kbd aria-hidden="true">O</kbd></button>
+          <button class="choice btn" type="button" data-act="code" aria-keyshortcuts="C"><svg aria-hidden="true"><use href="#i-code"/></svg>New slide<kbd aria-hidden="true">C</kbd></button>
+        </div>
+        <div id="home-menu" class="menu" role="menu" aria-labelledby="home-open" hidden></div>
       </div>
-      <div id="home-menu" class="menu" role="menu" aria-labelledby="home-open" hidden></div>
-      <p class="home-drop"><svg aria-hidden="true"><use href="#i-drop"/></svg>Or drop a folder anywhere on this page</p>
-      <a class="home-more" href="#hs-guide" data-jump>New here? See how it works<svg aria-hidden="true"><use href="#i-chev"/></svg></a>
+
+      <aside class="hero-recent" aria-labelledby="hr-title">
+        <h2 id="hr-title"><svg aria-hidden="true"><use href="#i-recent"/></svg>Jump back in<kbd aria-hidden="true">R</kbd></h2>
+        <ul class="hr-list" id="home-recent" hidden></ul>
+        <div class="hr-empty" id="home-recent-empty">
+          <p id="home-recent-msg">Folders you open show up here, so you can pick up where you left off.</p>
+        </div>
+        <p class="home-note" id="home-note" role="note" hidden></p>
+      </aside>
     </section>
 
-    <!-- 2 · beginner's guide -->
+    <!-- 2 · getting started: four cards -->
     <section class="hsec" id="hs-guide" aria-labelledby="hs-guide-t">
-      <h2 id="hs-guide-t">Get started in four steps</h2>
-      <p class="hsec-sub">No install and no account. Everything runs in this page.</p>
+      <h2 id="hs-guide-t">Getting started</h2>
       <ol class="steps">
         <li class="step">
           <span class="step-n" aria-hidden="true">1</span>
           <h3>Make your slides</h3>
-          <p>Each slide is its own <code>.html</code> file. Put them in one folder. They play in name order, so <code>slide2</code> comes before <code>slide10</code>.</p>
-          <pre class="step-code">my-talk/
-  slide1.html
-  slide2.html
-  images/logo.png</pre>
-          <button class="btn sm" type="button" data-go="starter"><svg aria-hidden="true"><use href="#i-template"/></svg>Start from a template</button>
+            <p>One <code>.html</code> file per slide, all in one folder. They play in name order.</p>
+            <p>Give an element <code>class="fragment"</code> to reveal it step by step.</p>
+            <button class="btn sm" type="button" data-go="starter"><svg aria-hidden="true"><use href="#i-template"/></svg>Use a template</button>
         </li>
         <li class="step">
           <span class="step-n" aria-hidden="true">2</span>
           <h3>Open the folder</h3>
-          <p>Choose <b>Open → Folder</b>. In Chrome or Edge the folder stays live: edit a file in any editor, save it, and that slide reloads by itself.</p>
-          <button class="btn sm" type="button" data-go="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open a folder</button>
+            <p>In Chrome or Edge it stays live: save a file and that slide reloads.</p>
+            <p>You can also drop files anywhere on this page, or press <kbd>2</kbd> to pick them.</p>
+            <button class="btn sm" type="button" data-go="folder"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open a folder</button>
         </li>
         <li class="step">
           <span class="step-n" aria-hidden="true">3</span>
           <h3>Present and edit</h3>
-          <p><kbd>→</kbd> or <kbd>Space</kbd> moves on and <kbd>←</kbd> goes back. <kbd>Tab</kbd> shows all your slides, and <kbd>E</kbd> edits the slide you're on.</p>
-          <button class="btn sm" type="button" data-go="blank"><svg aria-hidden="true"><use href="#i-plus"/></svg>Try a blank slide</button>
+            <p><kbd>→</kbd> next, <kbd>←</kbd> back, <kbd>E</kbd> edit, <kbd>?</kbd> all shortcuts.</p>
+            <p><kbd>G</kbd> shows all slides, <kbd>F11</kbd> goes full screen.</p>
+            <button class="btn sm" type="button" data-go="blank"><svg aria-hidden="true"><use href="#i-plus"/></svg>Try a blank slide</button>
         </li>
         <li class="step">
           <span class="step-n" aria-hidden="true">4</span>
           <h3>Share one file</h3>
-          <p>Choose <b>⋯ → Download as one file</b>. You get one file with every slide, image and note inside, and it opens offline in any browser.</p>
-          <button class="btn sm" type="button" id="home-tour"><svg aria-hidden="true"><use href="#i-tour"/></svg>Take the tour</button>
+            <p><b>⋯ → Download as one file</b> packs everything and opens offline.</p>
+            <p>Slides, images and notes all travel inside it.</p>
+            <button class="btn sm" type="button" id="home-tour"><svg aria-hidden="true"><use href="#i-tour"/></svg>Take the tour</button>
         </li>
       </ol>
     </section>
 
-    <!-- 3 · features -->
-    <section class="hsec" id="hs-features" aria-labelledby="hs-features-t">
-      <h2 id="hs-features-t">What you can do</h2>
-      <ul class="feats">
-        <li class="feat"><svg aria-hidden="true"><use href="#i-next"/></svg><h3>Present</h3><p>Step-by-step builds, laser pointer, timer, speaker notes and black or white screens.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-ov"/></svg><h3>All slides</h3><p>Drag to reorder. Duplicate, hide or delete slides, with undo.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-cursor"/></svg><h3>Design mode</h3><p>Select, drag, resize and type on the slide. Every change is written back to the HTML.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-target"/></svg><h3>Inspect</h3><p>Click any element to jump to its source, its CSS rules and its scripts.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-recent"/></svg><h3>Live folders</h3><p>Keep your own editor. Save a file and the slide updates in place.</p></li>
-        <li class="feat"><svg aria-hidden="true"><use href="#i-export"/></svg><h3>Download as one file</h3><p>Pack the whole presentation into one file that opens anywhere, even offline.</p></li>
+    <!-- 3 · what you can do: same cards -->
+    <section class="hsec" id="hs-can" aria-labelledby="hs-can-t">
+      <h2 id="hs-can-t">What you can do</h2>
+      <ul class="steps">
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-full"/></svg></span>
+          <h3>Present</h3>
+            <p><kbd>B</kbd> black screen, <kbd>W</kbd> white, <kbd>L</kbd> laser pointer.</p>
+            <p><kbd>T</kbd> timer, <kbd>N</kbd> speaker notes, <kbd>C</kbd> citations.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-edit"/></svg></span>
+          <h3>Edit</h3>
+            <p>Design mode: select, drag, resize and type right on the slide.</p>
+            <p>Or edit the HTML beside a live preview. Changes go back into your source.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-ov"/></svg></span>
+          <h3>Arrange</h3>
+            <p>In All slides (<kbd>G</kbd>), drag to reorder, or duplicate, hide and delete.</p>
+            <p><kbd>Ctrl</kbd> <kbd>Z</kbd> undoes order, duplicate and delete.</p>
+        </li>
+        <li class="step">
+          <span class="step-n" aria-hidden="true"><svg><use href="#i-file"/></svg></span>
+          <h3>Keep it simple</h3>
+            <p>Slides is a single HTML file with nothing to install.</p>
+            <p>Use a desktop browser. Chrome or Edge adds live folders.</p>
+        </li>
       </ul>
     </section>
 
-    <!-- 4 · shortcuts -->
-    <section class="hsec" id="hs-keys" aria-labelledby="hs-keys-t">
-      <h2 id="hs-keys-t">Handy shortcuts</h2>
-      <dl class="hkeys">
-        <div><dt><kbd>O</kbd></dt><dd>Open a folder or files</dd></div>
-        <div><dt><kbd>C</kbd></dt><dd>New slide</dd></div>
-        <div><dt><kbd>→</kbd> <kbd>Space</kbd></dt><dd>Next step or slide</dd></div>
-        <div><dt><kbd>←</kbd></dt><dd>Back</dd></div>
-        <div><dt><kbd>Tab</kbd></dt><dd>All slides</dd></div>
-        <div><dt><kbd>E</kbd></dt><dd>Edit this slide</dd></div>
-        <div><dt><kbd>N</kbd></dt><dd>Speaker notes</dd></div>
-        <div><dt><kbd>L</kbd></dt><dd>Laser pointer</dd></div>
-      </dl>
-      <button class="btn sm" type="button" data-go="help"><svg aria-hidden="true"><use href="#i-keys"/></svg>All shortcuts<kbd aria-hidden="true">?</kbd></button>
-    </section>
-
-    <!-- 5 · appearance -->
-    <section class="hsec" id="hs-look" aria-labelledby="hs-look-t">
-      <h2 id="hs-look-t">Make it yours</h2>
-      <div class="looks">
-        <div class="look">
-          <h3 id="hl-theme">Theme</h3>
-          <fieldset class="hc-seg" id="home-theme" aria-labelledby="hl-theme">
-            <label title="Auto: follows your system"><input type="radio" name="theme-home" value="auto" aria-label="Auto theme"><svg aria-hidden="true"><use href="#i-auto"/></svg></label>
-            <label title="Light"><input type="radio" name="theme-home" value="light" aria-label="Light theme"><svg aria-hidden="true"><use href="#i-sun"/></svg></label>
-            <label title="Dark"><input type="radio" name="theme-home" value="dark" aria-label="Dark theme"><svg aria-hidden="true"><use href="#i-theme"/></svg></label>
-          </fieldset>
-        </div>
-        <div class="look">
-          <h3 id="hl-accent">Accent color</h3>
-          <fieldset class="swatches sm" id="home-accent" aria-labelledby="hl-accent"></fieldset>
-        </div>
-        <div class="look">
-          <h3 id="hl-edmode">New slides open in</h3>
-          <fieldset class="hc-seg" id="home-edmode" aria-labelledby="hl-edmode">
-            <label title="Design: drag and type on the slide"><input type="radio" name="edmode-home" value="design" aria-label="Design mode"><svg aria-hidden="true"><use href="#i-cursor"/></svg></label>
-            <label title="Inspect: click to find the source"><input type="radio" name="edmode-home" value="pick" aria-label="Inspect mode"><svg aria-hidden="true"><use href="#i-target"/></svg></label>
-            <label title="Code view"><input type="radio" name="edmode-home" value="off" aria-label="Code view"><svg aria-hidden="true"><use href="#i-code"/></svg></label>
-          </fieldset>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6 · footer -->
+    <!-- 4 · footer -->
     <footer class="home-foot">
-      <p class="home-note" id="home-note" hidden></p>
-      <a class="credit hud" href="https://github.com/quantummohan" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mohan P. Opens github.com/quantummohan in a new tab">
+      <a class="credit" href="https://github.com/quantummohan" target="_blank" rel="noopener noreferrer" aria-label="Developed by Mohan P. Opens github.com/quantummohan in a new tab">
         <span class="credit-ver" aria-hidden="true">V3</span><span class="fsep" aria-hidden="true"></span>
         <svg class="credit-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
         <span class="credit-by">Developed by <b>Mohan P</b></span>
@@ -1064,9 +935,9 @@ table.keys tr:first-child h3{margin-top:0}
   <nav id="nav" aria-label="Slide controls">
     <div class="nside nl">
       <div class="ng ng-l" role="group" aria-label="Tools">
-        <button class="ib" type="button" id="nv-edit" data-label="Edit" aria-label="Edit slide" title="Edit slide (E)" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#i-edit"/></svg></button>
-        <button class="ib" type="button" id="nv-notes" data-label="Notes" aria-label="Notes" aria-pressed="false" title="Notes (N)" aria-keyshortcuts="N"><svg aria-hidden="true"><use href="#i-notes"/></svg></button>
-        <button class="ib" type="button" id="nv-laser" data-label="Laser" aria-label="Laser pointer" aria-pressed="false" title="Laser pointer (L)" aria-keyshortcuts="L"><svg aria-hidden="true"><use href="#i-laser"/></svg></button>
+        <button class="ib" type="button" id="nv-edit" aria-label="Edit slide" title="Edit slide (E)" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#i-edit"/></svg></button>
+        <button class="ib" type="button" id="nv-notes" aria-label="Notes" aria-pressed="false" title="Notes (N)" aria-keyshortcuts="N"><svg aria-hidden="true"><use href="#i-notes"/></svg></button>
+        <button class="ib" type="button" id="nv-laser" aria-label="Laser pointer" aria-pressed="false" title="Laser pointer (L)" aria-keyshortcuts="L"><svg aria-hidden="true"><use href="#i-laser"/></svg></button>
       </div>
     </div>
     <div class="ng ng-c" role="group" aria-label="Navigate">
@@ -1078,10 +949,10 @@ table.keys tr:first-child h3{margin-top:0}
     </div>
     <div class="nside nr">
       <div class="ng ng-r" role="group" aria-label="View">
-        <button class="ib" type="button" id="nv-full" data-label="Full screen" aria-label="Full screen" aria-pressed="false" title="Full screen (F11)" aria-keyshortcuts="F11"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
-        <button class="ib" type="button" id="nv-gear" data-label="Settings" aria-label="Settings" title="Settings (S)" aria-keyshortcuts="S"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
-        <button class="ib" type="button" id="nv-help" data-label="Help" aria-label="Help" aria-haspopup="dialog" title="Help and keyboard shortcuts (?)" aria-keyshortcuts="?"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
-        <button class="ib" type="button" id="nv-more" data-label="More" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-menu" title="More: hide slide, download as one file, end show"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
+        <button class="ib" type="button" id="nv-full" aria-label="Full screen" aria-pressed="false" title="Full screen (F11)" aria-keyshortcuts="F11"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+        <button class="ib" type="button" id="nv-gear" aria-label="Settings" title="Settings (S)" aria-keyshortcuts="S"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+        <button class="ib" type="button" id="nv-help" aria-label="Help" aria-haspopup="dialog" title="Help and keyboard shortcuts (?)" aria-keyshortcuts="?"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+        <button class="ib" type="button" id="nv-more" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-menu" title="More: hide slide, download as one file, end show"><svg aria-hidden="true"><use href="#i-more"/></svg></button>
       </div>
     </div>
   </nav>
@@ -1092,7 +963,7 @@ table.keys tr:first-child h3{margin-top:0}
 
   <aside id="notes" hidden aria-labelledby="nt-title">
     <h2 id="nt-title">Notes</h2>
-    <button class="ib x" type="button" id="nt-close" aria-label="Close notes"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    <button class="ib x" type="button" id="nt-close" aria-label="Close notes" title="Close notes"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     <h3>From the slide</h3>
     <div id="nt-embedded" class="empty"></div>
     <h3><label for="nt-user">Your notes</label></h3>
@@ -1107,11 +978,11 @@ table.keys tr:first-child h3{margin-top:0}
     <h2 id="ov-title">All slides</h2><span class="muted" id="ov-count"></span>
     <span class="grow"></span>
     <label class="ov-size" title="Thumbnail size (Ctrl + / Ctrl − / Ctrl 0)"><svg aria-hidden="true"><use href="#i-ov"/></svg><input type="range" id="ov-size" min="180" max="520" step="20" aria-label="Thumbnail size" aria-keyshortcuts="Control+= Control+- Control+0"></label>
-    <button class="btn" type="button" id="ov-add" title="New slide after the focused one (A)">+ New slide</button>
-    <button class="btn" type="button" id="ov-undo" title="Undo (Ctrl+Z)">Undo</button>
-    <button class="btn" type="button" id="ov-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
-    <button class="btn" type="button" id="ov-reset" hidden>Reset order</button>
-    <button class="btn" type="button" id="ov-helpbtn" aria-haspopup="dialog" title="Help for this view (?)">Help</button>
+    <button class="btn pri" type="button" id="ov-add" title="New slide after the focused one (A)">+ New slide</button>
+    <button class="btn txt" type="button" id="ov-undo" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="btn txt" type="button" id="ov-redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+    <button class="btn txt" type="button" id="ov-reset" hidden>Reset order</button>
+    <button class="btn txt" type="button" id="ov-helpbtn" aria-haspopup="dialog" title="Help for this view (?)">Help</button>
     <button class="ib" type="button" id="ov-close" aria-label="Close All slides" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
   <p class="sr-only" id="ov-help">Arrow keys move between slides, Home and End go to the first and last. Enter opens. Alt plus arrows moves the slide. A adds a slide after this one, D duplicates, H hides or shows, Delete removes, E edits. Shift plus arrows extends the selection, Control plus Space toggles a slide, Control plus A selects all, Escape clears the selection. D, H and Delete act on every selected slide. Control plus or minus changes the thumbnail size, Control 0 resets it.</p>
@@ -1139,14 +1010,14 @@ table.keys tr:first-child h3{margin-top:0}
       <button class="btn" type="button" id="ed-design" aria-pressed="false" title="Design: select, move, resize and type directly on the slide (D)">Design</button>
       <button class="btn" type="button" id="ed-pick" aria-pressed="false" title="Inspect: click an element to jump to its source, CSS rules and JS references">Inspect</button>
     </div>
-    <button class="btn" type="button" id="ed-codebtn" aria-pressed="false" title="Show or hide the HTML code beside the slide">Show code</button>
-    <button class="btn" type="button" id="ed-assets" title="Insert a picture or file from the presentation">Media</button>
-    <button class="btn" type="button" id="ed-findbtn" title="Find (Ctrl+F)">Find</button>
+    <button class="btn txt" type="button" id="ed-codebtn" aria-pressed="false" title="Show or hide the HTML code beside the slide">Show code</button>
+    <button class="btn txt" type="button" id="ed-assets" title="Insert a picture or file from the presentation">Media</button>
+    <button class="btn txt" type="button" id="ed-findbtn" title="Find (Ctrl+F)">Find</button>
     <div class="split" role="group" aria-label="New slide">
       <button class="btn" type="button" id="ed-next" aria-keyshortcuts="Alt+N">+ New slide</button><button class="btn" type="button" id="ed-next-more" aria-label="Layout for the new slide" aria-haspopup="menu" aria-expanded="false" aria-controls="ed-next-menu" title="Layout for the new slide"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
     </div>
     <div id="ed-next-menu" class="menu" role="menu" aria-label="New slide layout" hidden></div>
-    <button class="btn" type="button" id="ed-helpbtn" aria-haspopup="dialog" title="Help for the editor (F1)">Help</button>
+    <button class="btn txt" type="button" id="ed-helpbtn" aria-haspopup="dialog" title="Help for the editor (F1)">Help</button>
     <button class="btn pri" type="button" id="ed-save" title="Save (Ctrl+S)">Save</button>
     <button class="ib" type="button" id="ed-close" aria-label="Close editor" title="Close (Esc)"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
   </div>
@@ -1345,7 +1216,6 @@ table.keys tr:first-child h3{margin-top:0}
         <div class="row"><span class="lbl" id="st-theme-l">Theme</span><fieldset class="radios" id="st-theme" aria-labelledby="st-theme-l"><label><input type="radio" name="theme" value="auto">Auto</label><label><input type="radio" name="theme" value="light">Light</label><label><input type="radio" name="theme" value="dark">Dark</label></fieldset><span class="muted small">Auto follows your system</span></div>
         <div class="row"><span class="lbl" id="st-accent-l">Accent color</span><fieldset class="swatches" id="st-accent" aria-labelledby="st-accent-l" aria-describedby="st-accent-name"></fieldset><span class="muted small" id="st-accent-name"></span></div>
         <div class="row"><span class="lbl" id="st-prog-l">Progress bar color</span><fieldset class="swatches" id="st-prog" aria-labelledby="st-prog-l" aria-describedby="st-prog-name"></fieldset><span class="muted small" id="st-prog-name"></span></div>
-        <div class="row"><label for="st-labels">Show names on toolbar buttons</label><input id="st-labels" type="checkbox"></div>
         <div class="row"><label for="st-fade">Fade between slides</label><input id="st-fade" type="checkbox"></div>
         <div class="row"><label for="st-count">Countdown (minutes)</label><input id="st-count" class="field num" type="number" min="0" max="600" step="1" inputmode="numeric" aria-describedby="st-count-err st-count-hint"><span class="muted" id="st-count-hint">0 counts up</span></div>
         <p class="err" id="st-count-err" role="alert"></p>
@@ -2563,7 +2433,7 @@ const isKeyList = v => Array.isArray(v) && v.length <= 40 && v.every(k => typeof
 const inRange = (lo, hi, int) => v => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi && (!int || Number.isInteger(v));
 const SETTINGS_SCHEMA = Object.freeze({
   theme: ['auto', v => v === 'auto' || v === 'light' || v === 'dark'],
-  accent: ['graphite', v => typeof v === 'string' && (typeof SlidesAccent === 'undefined' || SlidesAccent.valid(v))], /* preset id or #rrggbb */
+  accent: ['violet', v => typeof v === 'string' && (typeof SlidesAccent === 'undefined' || SlidesAccent.valid(v))], /* preset id or #rrggbb */
   fade: [true, isBool],
   countdown: [0, inRange(0, LIMITS.countdownMax, true)],
   autoReload: [true, isBool],
@@ -2575,7 +2445,6 @@ const SETTINGS_SCHEMA = Object.freeze({
   dsClosed: [['fill', 'align', 'pos', 'adv'], v => isKeyList(v)], /* Format pane: boxes shown collapsed */
   nextKind: ['blank', v => v === 'blank' || v === 'style' || v === 'starter' || v === 'copy'],
   ovSize: [320, inRange(180, 520, true)], /* overview thumbnail width, px */
-  navLabels: [true, isBool], /* toolbar buttons show their names beside the icons; off = icons only */
   miniBar: [true, isBool], /* toolbar folds to a page-number chip (bottom right) when the pointer is away (M) */
   progColor: ['blue', v => ['blue', 'cyan', 'teal', 'green', 'amber', 'orange', 'red', 'pink', 'violet', 'accent'].includes(v)] /* deck progress line */
 });
@@ -2684,7 +2553,7 @@ const Theme = (() => {
   const label = () => (settings.theme === 'auto' ? 'Auto (' + resolved() + ')' : settings.theme === 'light' ? 'Light' : 'Dark');
   function apply() {
     document.documentElement.dataset.theme = resolved();
-    $$('#st-theme input, #home-theme input').forEach(r => { r.checked = r.value === settings.theme; }); /* Settings and the home Appearance card */
+    $$('#st-theme input').forEach(r => { r.checked = r.value === settings.theme; });
   }
   function set(t) { if (!C.SETTINGS_SCHEMA.theme[1](t)) return; settings.theme = t; saveSettings(); apply(); }
   function cycle() { const order = ['auto', 'light', 'dark']; set(order[(order.indexOf(settings.theme) + 1) % order.length]); announce('Theme: ' + label()); }
@@ -2693,12 +2562,11 @@ const Theme = (() => {
   return { set, cycle, label, apply };
 })();
 
-/* ================================================================ accent colour: a preset (Graphite = greys, the default) or any custom colour.
+/* ================================================================ accent colour: a preset (Violet by default; Graphite = greys) or any custom colour.
    The head script owns the presets and the maths (SlidesAccent); this builds the picker in Settings and saves the choice. */
 const Accent = (() => {
   const P = SlidesAccent.PRESETS;
   const name = v => (P[v] ? P[v][0] : 'Custom ' + v.toUpperCase());
-  /* the same picker is mounted twice: Settings (#st-accent) and the home Appearance card (#home-accent) */
   const boxes = [], customs = [];
   function mount(box, group) {
     const swatch = (id, [label, hue, c]) => h('label', { class: 'swatch', title: label, style: '--sw-c:oklch(.62 ' + c + ' ' + hue + ')' },
@@ -2717,7 +2585,7 @@ const Accent = (() => {
     $('#st-accent-name').textContent = name(settings.accent);
   }
   function set(v) { if (!SlidesAccent.valid(v)) return; settings.accent = v; saveSettings(); apply(); }
-  mount($('#st-accent'), 'accent'); mount($('#home-accent'), 'accent-home');
+  mount($('#st-accent'), 'accent');
   apply();
   return { set, apply };
 })();
@@ -3046,6 +2914,7 @@ addEventListener('drop', async e => {
    Without IndexedDB or the pickers the feature is simply absent. */
 const Recent = (() => {
   let db = null, list = [], chain = Promise.resolve(), ready = null;
+  const watchers = []; /* called whenever the list changes (the home page shows it) */
   const dlg = scrimDialog('dlg-recent'), box = $('#rc-list');
   const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const kv = mode => db.transaction('kv', mode).objectStore('kv');
@@ -3066,8 +2935,8 @@ const Recent = (() => {
     sync();
   }
   function sync() {
-    const any = !!list.length;
-    if (!any && dlg.isOpen) dlg.close();
+    if (!list.length && dlg.isOpen) dlg.close();
+    watchers.forEach(fn => { try { fn(list); } catch (e) { ignore(e, 'a recent-list watcher failed'); } });
   }
   const add = (kind, handles) => (db && handles && handles.length ? queue(async () => {
     const names = Array.from(handles, x => x.name);
@@ -3136,7 +3005,7 @@ const Recent = (() => {
     const b = ev.target.closest('button[data-i]'), i = b ? +b.dataset.i : -1; if (!list[i]) return;
     if (b.classList.contains('rc-x')) drop(i); else open(list[i]);
   });
-  return { init, add, show, open, get ready() { return ready; }, get ok() { return !!db; }, get list() { return list; } };
+  return { init, add, show, open, forget, onChange: fn => { watchers.push(fn); }, get ready() { return ready; }, get ok() { return !!db; }, get list() { return list; } };
 })();
 
 /* ================================================================ order + metadata (.slides.json) */
@@ -3535,7 +3404,6 @@ function renderToolbarInfo() {
   $('#f-text').classList.toggle('on', txt); $('#b-timer').classList.toggle('on', tm);
   $('#f-text').textContent = S.meta.footer || S.name || '';
   document.body.classList.toggle('fade', settings.fade);
-  document.body.classList.toggle('icons-only', !settings.navLabels);   /* Settings › Show names on toolbar buttons */
   renderTimer();
 }
 /* Notes, citations and title read from the source with DOMParser, which never runs scripts. */
@@ -5180,14 +5048,13 @@ function openSettings() {
   $('#st-store').textContent = S.source === 'dir' ? '.slides.json in “' + S.name + '”' : S.combined ? 'Inside ' + S.combined.name + ' when you press Ctrl+S' : 'This tab only: export to keep slides and order';
   $('#st-order').textContent = S.meta.order ? 'Custom' : 'By file name';
   $('#st-reset').disabled = !S.meta.order;
-  Theme.apply(); Accent.apply(); $('#st-fade').checked = settings.fade; $('#st-labels').checked = settings.navLabels;
+  Theme.apply(); Accent.apply(); $('#st-fade').checked = settings.fade;
   $('#st-count').value = settings.countdown; setCountErr('');
   $('#st-auto').checked = settings.autoReload; $('#st-auto').closest('.row').hidden = S.source !== 'dir';
   settingsDlg.open();
 }
 $('#st-footer').addEventListener('input', e => { S.meta.footer = e.target.value.slice(0, LIMITS.footer); renderToolbarInfo(); saveMeta(); });
 $('#st-theme').addEventListener('change', e => Theme.set(e.target.value));
-$('#st-labels').addEventListener('change', e => { settings.navLabels = e.target.checked; saveSettings(); renderToolbarInfo(); });
 $('#st-fade').addEventListener('change', e => { settings.fade = e.target.checked; saveSettings(); renderToolbarInfo(); });
 $('#st-count').addEventListener('input', e => {
   const r = C.validateCountdown(e.target.value);
@@ -5536,7 +5403,7 @@ const Tour = (() => {
     '<a class="tour-gh" href="' + GH + '" target="_blank" rel="noopener noreferrer">' + gh() + '@quantummohan ↗</a>';
   const presentList = '<ul><li><kbd>→</kbd> / <kbd>Space</kbd> next &nbsp;·&nbsp; <kbd>←</kbd> back</li><li><kbd>Tab</kbd> all slides &nbsp;·&nbsp; <kbd>G</kbd> go to a slide</li><li><kbd>F11</kbd> fullscreen &nbsp;·&nbsp; <kbd>H</kbd> hide toolbar &nbsp;·&nbsp; <kbd>L</kbd> laser</li></ul>';
   const APP = [
-    { ico: logo, title: 'Welcome to Slides', body: '<p>Every HTML file is a slide. Point the app at a folder of <code>.html</code> files and it becomes a presentation, or create a new slide from scratch. The home page has a step-by-step guide further down.</p>' + credit() },
+    { ico: logo, title: 'Welcome to Slides', body: '<p>Every HTML file is a slide. Point the app at a folder of <code>.html</code> files and it becomes a presentation, or create a new slide from scratch. The getting-started cards on the home page show you how.</p>' + credit() },
     { ico: () => icon('i-folder'), title: 'Open a presentation', body: '<ul><li><b>Open → Folder</b> watches it: save a file and the slide updates live.</li><li><b>Open → Files</b> picks single slides or a <code>combined.html</code>.</li><li>Or drop a folder anywhere on the page.</li></ul>' },
     { ico: () => icon('i-next'), title: 'Present', body: presentList },
     { ico: () => icon('i-edit'), title: 'Edit and share', body: '<ul><li><kbd>E</kbd> edits the current slide · <kbd>N</kbd> opens notes</li><li><b>⋯ → Download as one file</b> packs the presentation into one file that opens in any browser.</li><li><kbd>?</kbd> lists every shortcut.</li></ul>' }
@@ -5589,12 +5456,11 @@ const FirstUse = (() => {
   }
 })();
 /* ================================================================ tooltips: hover (or Tab to) any control with a title and its name
-   pops up right away. The title moves to data-tip so the browser's own slow tooltip never doubles it.
-   Controls that already slide their name out (card actions, home gear) are left alone. */
+   pops up right away. The title moves to data-tip so the browser's own slow tooltip never doubles it. */
 const Tips = (() => {
-  const tip = $('#tip'), SKIP = '.card-acts .ib, #home-gear, #ov-close, #ed-close, #nt-close'; /* these reveal their own label on hover */
+  const tip = $('#tip');
   let cur = null, showT = 0, hideT = 0;
-  const target = n => { const el = n && n.closest && n.closest('[title],[data-tip]'); return el && !el.matches(SKIP) && !el.closest('iframe') ? el : null; };
+  const target = n => { const el = n && n.closest && n.closest('[title],[data-tip]'); return el && !el.closest('iframe') ? el : null; };
   function text(el) {
     if (el.hasAttribute('title')) { el.dataset.tip = el.title; el.removeAttribute('title'); } /* the script may set a fresh title at any time */
     return el.dataset.tip || '';
@@ -5611,10 +5477,8 @@ const Tips = (() => {
     const t = text(el); if (!t) return hide();
     cur = el; tip.classList.toggle('nav', !!el.closest('#nav'));
     /* quick when hovering from one icon to the next, a short beat for the first one */
-    showT = setTimeout(() => { if (cur !== el) return; tip.textContent = t; tip.hidden = false; place(el); tip.classList.add('show'); follow(el); }, now || tip.classList.contains('show') ? 0 : 140);
+    showT = setTimeout(() => { if (cur !== el) return; tip.textContent = t; tip.hidden = false; place(el); tip.classList.add('show'); }, now || tip.classList.contains('show') ? 0 : 140);
   }
-  /* cards lift and grow while they open: keep the tip glued to its icon until the motion settles */
-  function follow(el) { const end = performance.now() + 700; (function tick() { if (cur !== el) return; place(el); if (performance.now() < end) requestAnimationFrame(tick); })(); }
   function hide() {
     clearTimeout(showT); cur = null; tip.classList.remove('show');
     hideT = setTimeout(() => { if (!cur) tip.hidden = true; }, 150);
@@ -5628,110 +5492,69 @@ const Tips = (() => {
   return { hide };
 })();
 
-/* ================================================================ home: one scrolling page (sticky bar, start actions, guide,
-   features, shortcuts, appearance). This file wires its buttons and scroll effects; the layout is in css/05-home.css. */
-/* ================================================================ home background: an interactive dot matrix */
-const HomeDots = (() => {
-  const cv = $('#home-dots'), g = cv.getContext('2d'), home = $('#home'), G = 22, R = 150, PUSH = 26;
-  const probe = h('i', { hidden: '' }); home.append(probe);
-  const resolve = v => { probe.style.color = 'var(' + v + ')'; return getComputedStyle(probe).color; };
-  let w, hgt, cols, rows, disp, fg, acc, mx = -1e4, my = -1e4, raf = 0, frames = 0;
-  const t0 = performance.now();
-  function size() {
-    const dpr = Math.min(devicePixelRatio || 1, 2); w = innerWidth; hgt = innerHeight;
-    cv.width = w * dpr; cv.height = hgt * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cols = Math.ceil(w / G) + 2; rows = Math.ceil(hgt / G) + 2; disp = new Float32Array(cols * rows * 2);
+/* ================================================================ home: one calm screen (bar, start actions, getting-started
+   cards). This file wires its buttons and scroll effects; the layout is in css/05-home.css. */
+/* "Jump back in": the recent presentations, right on the first screen. One click reopens one; the x takes it off.
+   The newest one is the large, highlighted row. Empty (or unsupported browser): a friendly note and a template button. */
+const HomeRecent = (() => {
+  const box = $('#home-recent'), empty = $('#home-recent-empty'), msg = $('#home-recent-msg');
+  function render() {
+    const items = Recent.list, now = Date.now();
+    box.replaceChildren(...items.map((e, i) => h('li', { class: i ? null : 'hr-top' },
+      h('button', { type: 'button', class: 'hr-open', 'data-i': i, title: new Date(e.time).toLocaleString(),
+        'aria-label': 'Open ' + (e.kind === 'folder' ? 'folder ' : 'files ') + e.label + ', opened ' + C.relTime(e.time, now),
+        html: '<span class="hr-ico">' + icon(e.kind === 'folder' ? 'i-folder' : 'i-file') + '</span>' },
+        h('span', { class: 'hr-name', text: e.label }),
+        h('time', { datetime: new Date(e.time).toISOString(), text: (i ? '' : 'Last opened ') + C.relTime(e.time, now) })),
+      h('button', { type: 'button', class: 'ib hr-x', 'data-i': i, title: 'Take off the list',
+        'aria-label': 'Take ' + e.label + ' off the recent list', html: icon('i-close') }))));
+    box.hidden = !items.length; empty.hidden = !!items.length;
+    if (Recent.ready && !Recent.ok) msg.textContent = 'In Chrome or Edge, the folders you open show up here so you can reopen them in one click.';
   }
-  function frame(now) {
-    if (home.hidden || home.classList.contains('far')) { raf = 0; return; }   /* hidden, or scrolled past the first screen */
-    raf = requestAnimationFrame(frame);
-    if (frames++ % 30 === 0) { fg = resolve('--on-surface'); acc = resolve('--primary'); }  /* follow theme and accent changes */
-    const t = reducedMotion() ? 0 : (now - t0) / 1000, travel = t * G / 4, n = Math.floor(travel / G), off = travel % G;
-    const band = -0.3 * w + ((t % 9) / 9) * (w * 1.6 + hgt * .5);          /* the sweeping lit band */
-    g.clearRect(0, 0, w, hgt);
-    const lit = [];
-    g.globalAlpha = .24; g.fillStyle = fg; g.beginPath();
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const k = (((j - n) % rows + rows) % rows * cols + ((i - n) % cols + cols) % cols) * 2; /* a dot keeps its slot while the grid scrolls */
-      const bx = (i - 1) * G + off, by = (j - 1) * G + off, dx = bx - mx, dy = by - my, d = Math.hypot(dx, dy) || 1;
-      const near = d < R ? 1 - d / R : 0, f = near * near * PUSH;
-      disp[k] += (dx / d * f - disp[k]) * .14; disp[k + 1] += (dy / d * f - disp[k + 1]) * .14;  /* ease toward the pushed spot, and back */
-      const x = bx + disp[k], y = by + disp[k + 1];
-      const glow = Math.max(near, reducedMotion() ? 0 : Math.max(0, 1 - Math.abs(bx + by * .47 - band) / 160) * .8);
-      const r = 1.4 + glow * 1.8;
-      g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.2832);
-      if (glow > .03) lit.push(x, y, r, glow);
-    }
-    g.fill(); g.fillStyle = acc;
-    for (let q = 0; q < lit.length; q += 4) { g.globalAlpha = lit[q + 3] * .9; g.beginPath(); g.arc(lit[q], lit[q + 1], lit[q + 2], 0, 6.2832); g.fill(); }
-    g.globalAlpha = 1;
-  }
-  const start = () => { if (!home.hidden && !raf) raf = requestAnimationFrame(frame); };
-  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-  document.addEventListener('pointerleave', () => { mx = my = -1e4; });
-  addEventListener('resize', size);
-  new MutationObserver(start).observe(home, { attributes: true, attributeFilter: ['hidden', 'class'] });
-  size(); start();
+  box.addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-i]'), i = b ? +b.dataset.i : -1, e = Recent.list[i]; if (!e) return;
+    if (!b.classList.contains('hr-x')) { Recent.open(e); return; }
+    Recent.forget(e); announce('Took ' + e.label + ' off the list');   /* forget() re-renders through onChange */
+    const rows = $$('.hr-open', box), f = rows[Math.min(i, rows.length - 1)];
+    (f || $('#home-open')).focus({ preventScroll: true });
+  });
+  Recent.onChange(render);
+  render();
+  return { render };
 })();
 
 const HomeCards = (() => {
-  const pop = el => { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); };   /* restart the spring pop */
-  const go = { folder: pickFolder, help: () => toggleHelp(),
-    recent: () => { if (Recent.list.length) Recent.show(); else toast('No recent presentations yet'); },
+  const go = { folder: pickFolder,
     blank: () => Editor.open({ isNew: true, text: '' }), starter: () => Editor.open({ isNew: true, text: STARTER }) };
   $$('#home [data-go]').forEach(b => b.addEventListener('click', () => go[b.dataset.go]()));
-  /* editor start mode */
-  $('#home-edmode').addEventListener('change', e => { settings.edMode = e.target.value; saveSettings(); pop(e.target.closest('label')); });
-  /* theme: Theme.apply keeps these radios in step with Settings */
-  $('#home-theme').addEventListener('change', e => { Theme.set(e.target.value); pop(e.target.closest('label')); });
-  $('#home-accent').addEventListener('change', e => pop(e.target.closest('label')));
-  /* pull the current values in (Settings, or a deck that was open, may have changed them) */
+  /* refresh "2 min ago" and friends when home comes back (a deck may have been open since) */
   const home = $('#home');
-  function sync() {
-    $$('#home-edmode input').forEach(r => { r.checked = r.value === settings.edMode; });
-    const n = Recent.list.length, badge = $('#home-recent-n');
-    badge.textContent = n; badge.hidden = !n;
-    Theme.apply(); Accent.apply();
-  }
+  const sync = () => HomeRecent.render();
   new MutationObserver(() => { if (!home.hidden) sync(); }).observe(home, { attributes: true, attributeFilter: ['hidden'] });
   ['pointerover', 'focusin'].forEach(t => home.addEventListener(t, debounce(sync, 300), { passive: true }));
   sync();
   return { sync };
 })();
 
-/* home scrolling: section links scroll smoothly, the bar frosts over, the dots stop once out of sight,
-   the link of the section in view is marked, and each section rises in the first time it is seen */
+/* home scrolling (small windows): the bar takes a tonal fill */
 const HomeScroll = (() => {
-  const home = $('#home'), secs = $$('#home .hsec'), links = $$('.home-nav a');
-  $$('#home [data-jump]').forEach(a => a.addEventListener('click', e => {
-    const to = document.querySelector(a.getAttribute('href')); if (!to) return;
-    e.preventDefault(); to.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-  }));
+  const home = $('#home');
   function onScroll() {
     if (home.hidden) return;   /* nothing has a position yet; runs again when home is shown */
     const y = home.scrollTop;
     home.classList.toggle('scrolled', y > 8);
-    home.classList.toggle('far', y > innerHeight * .8);
-    let cur = null;
-    for (const s of secs) if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id;
-    if (y + home.clientHeight >= home.scrollHeight - 4 && secs.length) cur = secs[secs.length - 1].id;   /* at the bottom: the last section */
-    links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
   }
   home.addEventListener('scroll', onScroll, { passive: true });
   new MutationObserver(onScroll).observe(home, { attributes: true, attributeFilter: ['hidden'] });
-  if (window.IntersectionObserver) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
-      { root: home, threshold: .12 });
-    secs.forEach(s => { s.classList.add('reveal'); io.observe(s); });
-  }
   onScroll();
   return { onScroll };
 })();
-
+/* ================================================================ boot: the browser-support note, the automation surface
+   (window.SlidesApp), then open the embedded deck or show home. Ends the app IIFE opened in 00-intro.js. */
 addEventListener('resize', debounce(() => { if (laser.on) sizeLaser(); }, 100));
 if (!window.showDirectoryPicker) {
   const note = $('#home-note');
-  note.textContent = 'This browser cannot save into folders, so opened presentations stay in this tab. Use ⋯ → Download as one file to keep your changes.';
+  note.textContent = 'This browser can’t save back into folders, so changes stay in this tab. Use ⋯ → Download as one file to keep them.';
   note.hidden = false;
 }
 renderToolbarInfo();

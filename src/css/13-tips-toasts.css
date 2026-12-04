@@ -11,7 +11,8 @@
 .toast.error{background:var(--error-container);color:var(--on-error-container)}
 .toast.error::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--error);color:var(--on-error);font-weight:800;font-size:13px}
 .toast span{flex:1;min-width:0;overflow-wrap:anywhere}
-.toast button{flex:none;border:0;background:transparent;color:var(--primary-container);font-weight:700;padding:8px 14px;border-radius:var(--sh-full);transition:background var(--d1),corner-shape var(--morph)}
+.toast button{flex:none;border:0;background:transparent;color:var(--primary-container);font-weight:700;padding:8px 14px;border-radius:18px;transition:background var(--d1),border-radius var(--d-spring-fast) var(--spring-fast)}
+.toast button:active{border-radius:var(--sh-xs)}
 .toast.error button{color:inherit}
 .toast button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
 .toast .tx{opacity:.75;padding:8px 10px}

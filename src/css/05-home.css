@@ -1,110 +1,79 @@
 /* =====================================================================================
-   HOME: one page that scrolls. A sticky bar, the start actions (first screen), then a beginner's
-   guide, features, shortcuts and appearance as sections. Sections rise in as they scroll into view.
+   HOME: one calm screen. A bar, the start actions with "Jump back in", then two rows of cards.
    ===================================================================================== */
-#home{position:fixed;inset:0;overflow:auto;isolation:isolate;background:var(--surface);scroll-padding-top:88px}
-/* scrolling dot matrix (drawn by HomeDots): the grid drifts diagonally, a lit band sweeps across,
-   and dots slide away from the cursor and glow in the accent colour; the grid fades out toward the edges.
-   It fades away once the first screen has scrolled past (HomeDots stops drawing then). */
-#home-dots{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity var(--reveal);
-  -webkit-mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%);mask-image:radial-gradient(120% 90% at 50% 45%,#000 35%,transparent 100%)}
-#home.far #home-dots{opacity:0}
+#home{position:fixed;inset:0;overflow:auto;background:var(--surface)}
 #home-menu kbd{font:12px var(--sans);color:var(--on-surface-variant);background:none;padding:0;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 #home-menu span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ---------- sticky bar: brand, section links, settings. It frosts over once the page scrolls ---------- */
+/* ---------- sticky bar: brand and settings. It takes a tonal fill once the page scrolls ---------- */
 .home-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--s4);padding:var(--s3) var(--s5);
-  transition:background var(--d2) var(--fx),box-shadow var(--reveal)}
-#home.scrolled .home-bar{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--el-1)}
-.home-brand{display:inline-flex;align-items:center;gap:var(--s3);color:var(--on-surface);text-decoration:none;font-size:20px;font-weight:800;letter-spacing:-.02em;animation:rise var(--d3) var(--bubbly) both}
+  transition:background var(--d2) var(--fx)}
+#home.scrolled .home-bar{background:var(--surface-mid)}
+.home-brand{display:inline-flex;align-items:center;gap:var(--s3);color:var(--on-surface);font-size:20px;font-weight:800;letter-spacing:-.02em;animation:rise var(--d3) var(--bubbly) both}
 .logo{width:min(13vmin,104px);height:auto;color:var(--on-surface)}
 .home-logo{width:40px;filter:drop-shadow(0 4px 14px var(--shadow))}
-.home-nav{display:flex;gap:var(--s1);margin-left:auto}
-.home-nav a{padding:8px 14px;border-radius:var(--sh-full);color:var(--on-surface-variant);text-decoration:none;font-size:14px;font-weight:500;transition:var(--t-button)}
-.home-nav a:hover{background:var(--tint);color:var(--on-surface)}
-.home-nav a.on{background:var(--secondary-container);color:var(--on-secondary-container)}
-#home-gear{--c:var(--surface-high);--on:var(--on-surface)}
+#home-gear{--c:var(--surface-high);--on:var(--on-surface);margin-left:auto}
 
 .home-in{display:flex;flex-direction:column;gap:var(--s6);width:min(1080px,calc(100% - 2 * var(--s6)));margin:0 auto;padding-bottom:var(--s6)}
 
-/* ---------- 1 · first screen: what it is, and the three ways to begin ---------- */
-.home-hero{min-height:calc(100vh - 120px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vh,28px);text-align:center}
-.home-hero>*{animation:rise var(--d3) var(--bubbly) both}
-.home-hero>:nth-child(2){animation-delay:.05s}.home-hero>:nth-child(3){animation-delay:.1s}.home-hero>:nth-child(n+4){animation-delay:.18s}
-.home-hero h1{margin:0;font-size:clamp(56px,8vw,104px);font-weight:800;font-stretch:115%;letter-spacing:-.04em;line-height:.9;color:var(--on-surface)}
+/* ---------- 1 · first screen: what it is and how to begin (left), "Jump back in" (right) ---------- */
+.home-hero{display:grid;padding:var(--s5) 0;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);align-items:center;gap:clamp(32px,5vw,72px)}
+.hero-main{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(16px,3vh,24px)}
+.hero-main>*,.hero-recent{animation:rise var(--d3) var(--bubbly) both}
+.hero-main>:nth-child(2){animation-delay:.05s}.hero-main>:nth-child(3){animation-delay:.1s}.hero-main>:nth-child(n+4),.hero-recent{animation-delay:.18s}
+.home-hero h1{margin:0;font-size:clamp(64px,9vw,128px);font-weight:800;font-stretch:115%;letter-spacing:-.045em;line-height:.88;color:var(--on-surface)}
 .home-hero h1::after{content:"";display:inline-block;width:.2em;height:.2em;margin-left:.06em;border-radius:30%;background:var(--tertiary);animation:spin 8s linear infinite}
-.home-lede{max-width:560px;margin:0;font-size:18px;color:var(--on-surface-variant)}
-.home-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s3)}
-.home-cta .btn{position:relative;min-height:52px;padding:0 22px;font-size:15px}
-.home-cta .btn svg{width:20px;height:20px}
+.home-lede{max-width:520px;margin:0;font-size:20px;line-height:1.45;color:var(--on-surface-variant)}
+/* M3E button sizes: Open is the large filled button, New slide the medium tonal one beside it */
+.home-cta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
+.home-cta .btn{min-height:56px;padding:0 24px;font-size:16px;border-radius:28px}
+.home-cta .btn.pri{min-height:64px;padding:0 32px;font-size:18px;font-weight:600;border-radius:var(--sh-xli);box-shadow:var(--el-1)}
+.home-cta .btn:not(.pri){--c:var(--secondary-container);--on:var(--on-secondary-container)}
+.home-cta .btn:active:not(:disabled){border-radius:var(--sh-m)}
 .home-cta kbd{margin-left:var(--s1);background:color-mix(in srgb,var(--on) 14%,transparent);color:inherit}
-.home-cta .btn:disabled{opacity:.38}
-.home-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--tertiary);color:var(--surface);font-size:12px}
-.home-drop{display:flex;align-items:center;gap:var(--s2);margin:0;color:var(--on-surface-variant);font-size:14px}
-.home-drop svg,.home-more svg{width:20px;height:20px}
-.home-more{display:inline-flex;align-items:center;gap:var(--s2);padding:8px 16px;border-radius:var(--sh-full);color:var(--primary);font-weight:500;text-decoration:none;transition:var(--t-button)}
-.home-more:hover{background:var(--p-soft)}
-.home-more svg{animation:nudge 1.8s var(--fx) infinite}
-@keyframes nudge{50%{translate:0 4px}}
+/* "Jump back in": a raised panel. The newest deck is a big primary-container row; older ones are list rows */
+.hero-recent{display:flex;flex-direction:column;gap:var(--s4);padding:var(--s5);border-radius:var(--sh-xli);background:var(--surface-low);box-shadow:var(--el-2)}
+.hero-recent h2{display:flex;align-items:center;gap:var(--s2);margin:0;font-size:20px;font-weight:700;color:var(--on-surface)}
+.hero-recent h2 svg{width:22px;height:22px;color:var(--primary)}
+.hero-recent h2 kbd{margin-left:auto}
+.hr-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s1)}
+.hr-list li{position:relative;display:flex;align-items:center}
+.hr-open{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:var(--s3);align-items:center;padding:var(--s3) 52px var(--s3) var(--s3);border:0;border-radius:var(--sh-m);background:transparent;color:var(--on-surface);text-align:left;cursor:pointer;transition:var(--t-surface)}
+.hr-open:hover{background:var(--tint)}
+.hr-open:active{background:var(--tint2);border-radius:var(--sh-s)}
+.hr-ico{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--sh-s);background:var(--surface-high);color:var(--on-surface-variant)}
+.hr-ico svg{width:20px;height:20px}
+.hr-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr-open time{font-size:12px;color:var(--on-surface-variant)}
+.hr-top .hr-open{padding-top:var(--s4);padding-bottom:var(--s4);border-radius:var(--sh-xl);background:var(--primary-container);color:var(--on-primary-container)}
+.hr-top .hr-open:hover{background:color-mix(in srgb,var(--on-primary-container) 8%,var(--primary-container));box-shadow:var(--el-1)}
+.hr-top .hr-ico{width:52px;height:52px;border-radius:40% 40% 40% 12px;background:var(--primary);color:var(--on-primary)}
+.hr-top .hr-ico svg{width:24px;height:24px}
+.hr-top .hr-name{font-size:18px}
+.hr-top time{color:inherit;opacity:.8}
+.hr-top + li{margin-top:var(--s2)}
+.hr-x{position:absolute;right:var(--s2);opacity:0;transition:var(--t-icon),opacity var(--d1)}
+.hr-list li:is(:hover,:focus-within) .hr-x{opacity:1}
+.hr-top .hr-x{--on:var(--on-primary-container)}
+.hr-empty p{margin:0;color:var(--on-surface-variant);line-height:1.5}
+/* the browser note: informational, so tertiary (not error) colours, and right where people look */
+.hero-recent .home-note{margin:0;padding:var(--s3) var(--s4);border-radius:var(--sh-m);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:13px;line-height:1.5}
+@media (max-width:900px){ .home-hero{grid-template-columns:1fr;padding:var(--s6) 0} }
 
-/* ---------- sections ---------- */
-.hsec{padding:var(--s6);border-radius:var(--sh-xli);background:var(--surface-low);box-shadow:var(--el-1)}
-.hsec.reveal{opacity:0;translate:0 28px;transition:opacity .6s var(--fx),translate var(--reveal)}
-.hsec.reveal.in{opacity:1;translate:none}
-.hsec h2{margin:0 0 var(--s5);font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--on-surface)}
-.hsec h2:has(+ .hsec-sub){margin-bottom:var(--s1)}
-.hsec-sub{margin:0 0 var(--s5);color:var(--on-surface-variant)}
-.hsec h3{margin:0;font-size:16px;font-weight:700;color:var(--on-surface)}
-.hsec li p{margin:0;font-size:14px;line-height:1.55;color:var(--on-surface-variant)}
-.hsec .btn.sm{--c:var(--secondary-container);--on:var(--on-secondary-container)}
-.hsec .btn.sm svg{width:16px;height:16px}
-.hsec .btn.sm kbd{margin-left:var(--s1)}
-/* every tile in a section: a raised surface that lifts on hover */
-.step,.feat,.look,.hkeys>div{border-radius:var(--sh-l);background:var(--surface-high);transition:var(--t-surface)}
-.step:hover,.feat:hover{background:var(--surface-highest);box-shadow:var(--el-1)}
-
-/* 2 · guide: four numbered steps, each with a button that does it */
+/* ---------- 2 · cards: everything readable at a glance, nothing hidden behind hover ---------- */
+.hsec h2{margin:0 0 var(--s4);font-size:20px;font-weight:700;color:var(--on-surface)}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
-.step{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s5)}
-.step .btn{margin-top:auto}
-.step-n{display:grid;place-items:center;width:44px;height:44px;border-radius:38%;background:var(--primary-container);color:var(--on-primary-container);font-size:18px;font-weight:800}
-.step-code{width:100%;margin:0;padding:var(--s3);border-radius:var(--sh-s);background:var(--surface-lowest);font:12px/1.5 var(--mono);color:var(--on-surface)}
+.step{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s5);border-radius:var(--sh-xl);background:var(--surface-low)}
+.step h3{margin:0;font-size:16px;font-weight:700;color:var(--on-surface)}
+.step-n{display:grid;place-items:center;width:40px;height:40px;border-radius:38%;background:var(--primary-container);color:var(--on-primary-container);font-size:18px;font-weight:800}
+.step-n svg{width:20px;height:20px}
+.step p{margin:0;font-size:14px;line-height:1.55;color:var(--on-surface-variant)}
+.step .btn{--c:var(--secondary-container);--on:var(--on-secondary-container);margin-top:auto}
 
-/* 3 · features */
-.feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s4)}
-.feat{display:grid;grid-template-columns:auto 1fr;align-content:start;column-gap:var(--s4);row-gap:var(--s1);padding:var(--s4)}
-.feat>svg{grid-row:span 2;width:44px;height:44px;padding:11px;border-radius:50%;background:var(--secondary-container);color:var(--on-secondary-container)}
-
-/* 4 · shortcuts */
-.hkeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--s2) var(--s3);margin:0 0 var(--s4)}
-.hkeys>div{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s3)}
-.hkeys dt{display:flex;gap:4px;min-width:84px}
-.hkeys dd{margin:0;font-size:14px;color:var(--on-surface-variant)}
-
-/* 5 · appearance: the same live controls as Settings */
-.looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s4)}
-.look{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s4) var(--s5)}
-.hc-seg{display:inline-flex;gap:2px;margin:0;padding:0;border:0}
-.hc-seg svg{width:22px;height:22px}
-.hc-seg label{--c:var(--surface-lowest);--on:var(--on-surface-variant);position:relative;display:grid;place-items:center;width:52px;height:44px;background:var(--c);color:var(--on);border-radius:var(--sh-xs);cursor:pointer;
-  transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
-.hc-seg label:first-child{border-radius:var(--sh-full) var(--sh-xs) var(--sh-xs) var(--sh-full)}
-.hc-seg label:last-child{border-radius:var(--sh-xs) var(--sh-full) var(--sh-full) var(--sh-xs)}
-.hc-seg label:hover{background:color-mix(in srgb,var(--on) 9%,var(--c))}
-.hc-seg label:has(input:checked){--c:var(--primary);--on:var(--on-primary);border-radius:var(--sh-full)}
-.hc-seg label:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
-.hc-seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-#home-accent{display:grid;grid-template-columns:repeat(5,26px);gap:6px;margin:0;padding:0;border:0}
-.swatches.sm .swatch{width:26px;height:26px}
-.swatches.sm .swatch::after{font-size:12px}
-/* a little spring pop whenever a live value changes */
-.pop{animation:popval .4s var(--bubbly)}
-@keyframes popval{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
-
-/* ---------- 6 · footer ---------- */
+/* ---------- 3 · footer ---------- */
 .home-foot{display:flex;flex-direction:column;align-items:center;gap:var(--s3)}
 /* credit chip: the handle slides out on hover / focus */
-.credit{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 var(--s4);border-radius:var(--sh-full);font-size:13px;color:var(--on-surface-variant);text-decoration:none;transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
+.credit{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 var(--s4);border-radius:var(--sh-l);font-size:13px;color:var(--on-surface-variant);text-decoration:none;transition:background var(--d1)}
 .credit:hover,.credit:focus-visible{background:var(--surface-highest);color:var(--on-surface)}
 .credit .fsep{height:16px}
 .credit-ver{font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--primary)}
@@ -112,4 +81,3 @@
 .credit-by b{color:var(--on-surface);font-weight:700}
 .credit-handle{max-width:0;overflow:hidden;white-space:nowrap;opacity:0;clip-path:inset(0 100% 0 0);font:12px var(--mono);color:var(--primary);transition:max-width var(--reveal),clip-path var(--reveal),opacity var(--d2) var(--fx)}
 .credit:hover .credit-handle,.credit:focus-visible .credit-handle{max-width:160px;opacity:1;clip-path:inset(0 0 0 0)}
-.home-note{margin:0;padding:var(--s3) var(--s4);border-radius:var(--sh-m);background:var(--error-container);color:var(--on-error-container);font-size:13px;width:min(660px,100%)}

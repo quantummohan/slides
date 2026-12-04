@@ -12,14 +12,13 @@ function openSettings() {
   $('#st-store').textContent = S.source === 'dir' ? '.slides.json in “' + S.name + '”' : S.combined ? 'Inside ' + S.combined.name + ' when you press Ctrl+S' : 'This tab only: export to keep slides and order';
   $('#st-order').textContent = S.meta.order ? 'Custom' : 'By file name';
   $('#st-reset').disabled = !S.meta.order;
-  Theme.apply(); Accent.apply(); $('#st-fade').checked = settings.fade; $('#st-labels').checked = settings.navLabels;
+  Theme.apply(); Accent.apply(); $('#st-fade').checked = settings.fade;
   $('#st-count').value = settings.countdown; setCountErr('');
   $('#st-auto').checked = settings.autoReload; $('#st-auto').closest('.row').hidden = S.source !== 'dir';
   settingsDlg.open();
 }
 $('#st-footer').addEventListener('input', e => { S.meta.footer = e.target.value.slice(0, LIMITS.footer); renderToolbarInfo(); saveMeta(); });
 $('#st-theme').addEventListener('change', e => Theme.set(e.target.value));
-$('#st-labels').addEventListener('change', e => { settings.navLabels = e.target.checked; saveSettings(); renderToolbarInfo(); });
 $('#st-fade').addEventListener('change', e => { settings.fade = e.target.checked; saveSettings(); renderToolbarInfo(); });
 $('#st-count').addEventListener('input', e => {
   const r = C.validateCountdown(e.target.value);

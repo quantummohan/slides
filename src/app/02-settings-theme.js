@@ -11,7 +11,7 @@ const Theme = (() => {
   const label = () => (settings.theme === 'auto' ? 'Auto (' + resolved() + ')' : settings.theme === 'light' ? 'Light' : 'Dark');
   function apply() {
     document.documentElement.dataset.theme = resolved();
-    $$('#st-theme input, #home-theme input').forEach(r => { r.checked = r.value === settings.theme; }); /* Settings and the home Appearance card */
+    $$('#st-theme input').forEach(r => { r.checked = r.value === settings.theme; });
   }
   function set(t) { if (!C.SETTINGS_SCHEMA.theme[1](t)) return; settings.theme = t; saveSettings(); apply(); }
   function cycle() { const order = ['auto', 'light', 'dark']; set(order[(order.indexOf(settings.theme) + 1) % order.length]); announce('Theme: ' + label()); }
@@ -20,12 +20,11 @@ const Theme = (() => {
   return { set, cycle, label, apply };
 })();
 
-/* ================================================================ accent colour: a preset (Graphite = greys, the default) or any custom colour.
+/* ================================================================ accent colour: a preset (Violet by default; Graphite = greys) or any custom colour.
    The head script owns the presets and the maths (SlidesAccent); this builds the picker in Settings and saves the choice. */
 const Accent = (() => {
   const P = SlidesAccent.PRESETS;
   const name = v => (P[v] ? P[v][0] : 'Custom ' + v.toUpperCase());
-  /* the same picker is mounted twice: Settings (#st-accent) and the home Appearance card (#home-accent) */
   const boxes = [], customs = [];
   function mount(box, group) {
     const swatch = (id, [label, hue, c]) => h('label', { class: 'swatch', title: label, style: '--sw-c:oklch(.62 ' + c + ' ' + hue + ')' },
@@ -44,7 +43,7 @@ const Accent = (() => {
     $('#st-accent-name').textContent = name(settings.accent);
   }
   function set(v) { if (!SlidesAccent.valid(v)) return; settings.accent = v; saveSettings(); apply(); }
-  mount($('#st-accent'), 'accent'); mount($('#home-accent'), 'accent-home');
+  mount($('#st-accent'), 'accent');
   apply();
   return { set, apply };
 })();

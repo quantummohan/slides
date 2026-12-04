@@ -11,7 +11,7 @@ const Tour = (() => {
     '<a class="tour-gh" href="' + GH + '" target="_blank" rel="noopener noreferrer">' + gh() + '@quantummohan ↗</a>';
   const presentList = '<ul><li><kbd>→</kbd> / <kbd>Space</kbd> next &nbsp;·&nbsp; <kbd>←</kbd> back</li><li><kbd>Tab</kbd> all slides &nbsp;·&nbsp; <kbd>G</kbd> go to a slide</li><li><kbd>F11</kbd> fullscreen &nbsp;·&nbsp; <kbd>H</kbd> hide toolbar &nbsp;·&nbsp; <kbd>L</kbd> laser</li></ul>';
   const APP = [
-    { ico: logo, title: 'Welcome to Slides', body: '<p>Every HTML file is a slide. Point the app at a folder of <code>.html</code> files and it becomes a presentation, or create a new slide from scratch. The home page has a step-by-step guide further down.</p>' + credit() },
+    { ico: logo, title: 'Welcome to Slides', body: '<p>Every HTML file is a slide. Point the app at a folder of <code>.html</code> files and it becomes a presentation, or create a new slide from scratch. The getting-started cards on the home page show you how.</p>' + credit() },
     { ico: () => icon('i-folder'), title: 'Open a presentation', body: '<ul><li><b>Open → Folder</b> watches it: save a file and the slide updates live.</li><li><b>Open → Files</b> picks single slides or a <code>combined.html</code>.</li><li>Or drop a folder anywhere on the page.</li></ul>' },
     { ico: () => icon('i-next'), title: 'Present', body: presentList },
     { ico: () => icon('i-edit'), title: 'Edit and share', body: '<ul><li><kbd>E</kbd> edits the current slide · <kbd>N</kbd> opens notes</li><li><b>⋯ → Download as one file</b> packs the presentation into one file that opens in any browser.</li><li><kbd>?</kbd> lists every shortcut.</li></ul>' }

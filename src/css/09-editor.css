@@ -48,9 +48,9 @@ body.ed-resizing.row,body.ed-resizing.row *{cursor:row-resize!important}
 #ed-find{position:absolute;top:10px;right:14px;z-index:3;display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:var(--sh-full);background:var(--surface-high);box-shadow:var(--el-2);animation:pop var(--d3) var(--bubbly)}
 #ed-fq{width:210px;min-height:34px;padding:0 14px;border-radius:var(--sh-full)}
 #ed-fn{min-width:48px;text-align:center;color:var(--on-surface-variant);font-size:12px;font-variant-numeric:tabular-nums}
-#ed-find button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;transition:background var(--d1),border-radius var(--morph),corner-shape var(--morph)}
+#ed-find button{width:34px;height:34px;border:0;border-radius:17px;background:transparent;transition:background var(--d1),border-radius var(--d-spring-fast) var(--spring-fast)}
 #ed-find button:hover{background:var(--tint2)}
-#ed-find button:active{corner-shape:var(--morph-to)}
+#ed-find button:active{border-radius:var(--sh-xs)}
 .hbox{position:absolute;pointer-events:none;z-index:2;border-radius:3px}
 #ed-box{outline:2px solid var(--primary);background:var(--p-soft);box-shadow:0 0 0 4000px rgba(0,0,0,.18)}
 #ed-box::after{content:attr(data-label);position:absolute;left:-2px;bottom:100%;margin-bottom:4px;padding:2px 8px;border-radius:6px;background:var(--primary);color:var(--on-primary);font:600 12px/1.5 var(--mono);white-space:nowrap}

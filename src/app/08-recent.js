@@ -4,6 +4,7 @@
    Without IndexedDB or the pickers the feature is simply absent. */
 const Recent = (() => {
   let db = null, list = [], chain = Promise.resolve(), ready = null;
+  const watchers = []; /* called whenever the list changes (the home page shows it) */
   const dlg = scrimDialog('dlg-recent'), box = $('#rc-list');
   const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const kv = mode => db.transaction('kv', mode).objectStore('kv');
@@ -24,8 +25,8 @@ const Recent = (() => {
     sync();
   }
   function sync() {
-    const any = !!list.length;
-    if (!any && dlg.isOpen) dlg.close();
+    if (!list.length && dlg.isOpen) dlg.close();
+    watchers.forEach(fn => { try { fn(list); } catch (e) { ignore(e, 'a recent-list watcher failed'); } });
   }
   const add = (kind, handles) => (db && handles && handles.length ? queue(async () => {
     const names = Array.from(handles, x => x.name);
@@ -94,6 +95,6 @@ const Recent = (() => {
     const b = ev.target.closest('button[data-i]'), i = b ? +b.dataset.i : -1; if (!list[i]) return;
     if (b.classList.contains('rc-x')) drop(i); else open(list[i]);
   });
-  return { init, add, show, open, get ready() { return ready; }, get ok() { return !!db; }, get list() { return list; } };
+  return { init, add, show, open, forget, onChange: fn => { watchers.push(fn); }, get ready() { return ready; }, get ok() { return !!db; }, get list() { return list; } };
 })();
 

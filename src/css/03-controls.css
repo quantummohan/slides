@@ -1,47 +1,30 @@
 /* =====================================================================================
-   BUTTONS. A button paints its container (--c) and content (--on); hover/press add a
-   state layer of the content colour. Pressing morphs the pill toward a rounded square.
+   BUTTONS. Every button-like control paints its container (--c) and content (--on).
+   One rule adds the M3 state layer; pressing morphs the pill toward a rounded square.
    ===================================================================================== */
 .btn{--c:var(--surface-high);--on:var(--primary);
   display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:40px;padding:0 20px;
-  border:0;border-radius:var(--sh-full);background:var(--c);color:var(--on);font-weight:500;font-size:14px;white-space:nowrap;
-  transition:var(--t-button)}
-.btn:hover:not(:disabled){background:color-mix(in srgb,var(--on) 8%,var(--c));box-shadow:var(--el-1)}
-.btn:active:not(:disabled){background:color-mix(in srgb,var(--on) 14%,var(--c));corner-shape:var(--morph-to);box-shadow:none}
+  border:0;border-radius:var(--sh-l);font-weight:500;font-size:14px;white-space:nowrap;transition:var(--t-button)}
+/* one style per job: .pri = the one main action (filled), .btn = secondary (tonal), .txt = Cancel / Back / tools (text only).
+   Dialog footers always read: [text] [tonal] [main], with the main action bottom right. */
 .btn.pri{--c:var(--primary);--on:var(--on-primary)}
 .btn.danger{--c:var(--error);--on:var(--on-error)}
-/* one style per job: .pri = the one main action (filled), .btn = secondary (tonal), .txt = Cancel / Back / Close (text only).
-   Dialog footers always read: [text] [tonal] [main], with the main action bottom right. */
 .btn.txt{--c:transparent}
 .btn.bad:hover:not(:disabled){--on:var(--error)}
-.btn.sm{min-height:32px;padding:0 14px;font-size:13px}
-.btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);corner-shape:var(--morph-to)}
-.btn:disabled{opacity:.38}
+.btn.sm{min-height:32px;padding:0 14px;font-size:13px;border-radius:var(--sh-m)}
+.btn svg{width:20px;height:20px;flex:none}
 .btn[aria-busy=true]{pointer-events:none;opacity:.7}
 .btn[aria-busy=true]::before{content:"";width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+:is(.btn,.ib):disabled{opacity:.38}
+:is(.btn,.ib,.count,.radios label){background:var(--c);color:var(--on)}
+:is(.btn,.ib,.count,.radios label):hover:not(:disabled){background:color-mix(in srgb,var(--on) 8%,var(--c))}
+:is(.btn,.ib,.count,.radios label):active:not(:disabled){background:color-mix(in srgb,var(--on) 12%,var(--c));border-radius:var(--sh-s)}
+:is(.btn,.ib)[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);border-radius:var(--sh-s)}
 
-/* icon buttons */
+/* icon buttons: their names show in the shared tooltip (Tips) */
 .ib{--c:transparent;--on:var(--on-surface-variant);
-  display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:var(--sh-full);background:var(--c);color:var(--on);
-  transition:var(--t-icon)}
-.ib:hover:not(:disabled){background:color-mix(in srgb,var(--on) 9%,var(--c))}
-.ib:active:not(:disabled){background:color-mix(in srgb,var(--on) 14%,var(--c));corner-shape:var(--morph-to)}
-.ib[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);corner-shape:var(--morph-to)}
+  display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:var(--sh-l);transition:var(--t-icon)}
 .ib svg,.ico{flex:none;width:20px;height:20px}
-
-/* ---- hover reveals the label: icon buttons show only the icon; hover or keyboard focus slides the name out ---- */
-/* :where() keeps these label rules at low specificity, so the short card labels below override them plainly */
-:where(#home-gear,.card-acts .ib,#ov-close,#ed-close,#nt-close)::after{content:attr(aria-label);max-width:0;margin-left:0;overflow:hidden;white-space:nowrap;opacity:0;font-size:14px;font-weight:500;
-  clip-path:inset(0 100% 0 0);
-  transition:max-width var(--reveal),margin var(--reveal),clip-path var(--reveal),opacity var(--d2) var(--fx)}
-:where(#home-gear,.card-acts .ib,#ov-close,#ed-close,#nt-close):is(:hover,:focus-visible)::after{max-width:160px;margin-left:var(--s2);opacity:1;clip-path:inset(0 0 0 0)}
-:is(#home-gear,.card-acts .ib,#ov-close,#ed-close,#nt-close){width:auto;min-width:40px;padding:0 10px;transition:var(--t-icon),padding var(--reveal)}
-:is(#home-gear,#ov-close,#ed-close,#nt-close):is(:hover,:focus-visible){padding:0 16px 0 12px}
-#ov-close,#ed-close{--c:var(--surface-high);--on:var(--on-surface)}
-/* short names for card actions (aria-labels stay descriptive for screen readers) */
-.card-acts [data-a=edit]::after{content:"Edit"}.card-acts [data-a=dup]::after{content:"Duplicate"}
-.card-acts [data-a=del]::after{content:"Delete"}.card-acts [data-a=hide]::after{content:"Hide"}
-.card-acts [data-a=hide]:has(use[href="#i-eye"])::after{content:"Show"}
 
 /* ---- text fields: M3 outlined ---- */
 .field{width:100%;min-height:44px;background:transparent;border:1px solid var(--outline);border-radius:var(--sh-s);padding:10px 14px;color:var(--on-surface);
@@ -62,25 +45,30 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 .row input[type=checkbox]:active::before{width:28px;height:28px}
 .spinner{width:32px;height:32px;border:4px solid var(--secondary-container);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
 
-/* ---- connected button groups ---- */
-.seg,.radios{display:inline-flex;gap:2px;padding:0;margin:0;border:0}
-.seg .btn,.radios label{--c:var(--surface-high);--on:var(--on-surface);border-radius:var(--sh-xs);min-height:40px}
-.seg>:first-child,.radios>:first-child{border-radius:var(--sh-full) var(--sh-xs) var(--sh-xs) var(--sh-full)}
-.seg>:last-child,.radios>:last-child{border-radius:var(--sh-xs) var(--sh-full) var(--sh-full) var(--sh-xs)}
-.seg .btn,.radios label{transition:var(--t-segment)}
-.seg .btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container);border-radius:var(--sh-full)}
-.radios label{position:relative;display:inline-flex;align-items:center;padding:0 18px;background:var(--c);color:var(--on);font-size:14px;font-weight:500;cursor:pointer}
-.radios label:hover{background:color-mix(in srgb,var(--on) 8%,var(--c))}
+/* ---- connected button groups: round outer ends, small inner corners; the chosen one goes fully round ---- */
+.seg,.radios,.split{display:inline-flex;gap:2px;padding:0;margin:0;border:0}
+:is(.seg,.radios,.split)>*{border-radius:var(--sh-xs)}
+:is(.seg,.radios,.split)>:first-child{border-start-start-radius:var(--sh-l);border-end-start-radius:var(--sh-l)}
+:is(.seg,.radios,.split)>:last-child{border-start-end-radius:var(--sh-l);border-end-end-radius:var(--sh-l)}
+.seg>[aria-pressed=true],.radios>label:has(input:checked){border-radius:var(--sh-l)}
+.radios label{--c:var(--surface-high);--on:var(--on-surface);min-height:40px;transition:var(--t-segment)}
+.seg .btn{--c:var(--surface-high);--on:var(--on-surface);transition:var(--t-segment)}
+.seg .btn[aria-pressed=true]{--c:var(--secondary-container);--on:var(--on-secondary-container)}
+.radios label{position:relative;display:inline-flex;align-items:center;padding:0 18px;font-size:14px;font-weight:500;cursor:pointer}
 .radios input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.radios label:has(input:checked){--c:var(--secondary-container);--on:var(--on-secondary-container);border-radius:var(--sh-full)}
+.radios label:has(input:checked){--c:var(--secondary-container);--on:var(--on-secondary-container)}
 .radios label:has(input:checked)::before{content:"✓";margin-right:6px;font-weight:700}
 .radios label:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:2px}
+/* ---- connected lists: the same shape rule, top to bottom ---- */
+:is(#rc-list,.tour-step ul)>li{border-radius:var(--sh-xs)}
+:is(#rc-list,.tour-step ul)>li:first-child{border-start-start-radius:var(--sh-l);border-start-end-radius:var(--sh-l)}
+:is(#rc-list,.tour-step ul)>li:last-child{border-end-start-radius:var(--sh-l);border-end-end-radius:var(--sh-l)}
 /* accent picker: round swatches; the chosen one morphs into a rounded square with a check */
 .swatches{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0;padding:0;border:0}
-.swatch{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sw-c);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface) 18%,transparent);
+.swatch{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:18px;background:var(--sw-c);cursor:pointer;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--on-surface) 18%,transparent);
   transition:var(--t-swatch)}
 .swatch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.swatch:has(input:checked),.swatch.on{corner-shape:var(--morph-to);box-shadow:0 0 0 3px var(--surface-mid),0 0 0 5px var(--on-surface)}
+.swatch:has(input:checked),.swatch.on{border-radius:var(--sh-s);box-shadow:0 0 0 3px var(--surface-mid),0 0 0 5px var(--on-surface)}
 .swatch:has(input:checked)::after,.swatch.on::after{content:"✓";color:var(--on-swatch);font-weight:800;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
 .swatch:has(input:focus-visible){outline:3px solid var(--primary);outline-offset:4px}
 .swatch.custom:not(.on){background:var(--rainbow)}

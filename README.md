@@ -4,7 +4,7 @@
 present it, reorder it, edit it in place, and export it as one self-contained `combined.html` that opens offline in
 any browser.
 
-Slides is a single file, `slide.html`. There's nothing to install: download it and open it in a desktop browser
+Slides is a single file, `slides.html`. There's nothing to install: download it and open it in a desktop browser
 (Chrome or Edge for live folder editing).
 
 ## Features
@@ -16,16 +16,16 @@ Slides is a single file, `slide.html`. There's nothing to install: download it a
   the slide, and every change is written back to the HTML source. **Inspect** jumps from an element to its source.
 - **Live folders:** open a folder, edit a file in any editor, and that slide reloads by itself.
 - **Export:** one `combined.html` with every slide, image and note inside.
-- Material 3 Expressive interface, light and dark themes, and accent colours.
+- Material 3 Expressive interface, light and dark themes, and accent colours (Violet by default).
 
-New to Slides? The home page has a four-step guide: scroll down past the start buttons. Press `?` in the app for every keyboard shortcut.
+New to Slides? The home page has cards for getting started and for what you can do. Press `?` in the app for every keyboard shortcut.
 
 ## Develop
 
-`slide.html` is **generated**. Edit the parts in `src/`, then:
+`slides.html` is **generated**. Edit the parts in `src/`, then:
 
 ```bash
-node build.mjs        # rebuild slide.html from src/
+node build.mjs        # rebuild slides.html from src/
 node --test tests/    # run the checks
 ```
 

@@ -33,7 +33,7 @@
 .tag-hidden{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--sh-xs);background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:600}
 .tag-hidden .ico{width:13px;height:13px}
 .card.dragging{position:fixed;z-index:70;margin:0;pointer-events:none;touch-action:none;will-change:transform;box-shadow:var(--el-3);background:var(--surface-highest);transition:none}
-.thumb{position:relative;aspect-ratio:var(--ar,16/10);border-radius:var(--sh-s);overflow:hidden;background:var(--surface-lowest);transition:border-radius var(--morph),corner-shape var(--morph)}
+.thumb{position:relative;aspect-ratio:var(--ar,16/10);border-radius:var(--sh-s);overflow:hidden;background:var(--surface-lowest);transition:border-radius var(--d2) var(--fx)}
 .card:hover .thumb{border-radius:var(--sh-l)}
 .thumb iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:var(--slide-bg)}
 .thumb.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,var(--tint2) 50%,transparent 70%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
@@ -42,17 +42,15 @@
 .cap{display:flex;align-items:center;gap:var(--s2);padding:10px 6px 4px;font-size:14px;font-weight:500;min-width:0}
 .cap b{font-variant-numeric:tabular-nums;opacity:.65;font-weight:700}
 .cap span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* slide-card actions: wiped in from the right edge, smooth; each one then expands to show its name */
+/* slide-card actions: wiped in from the right edge; the "Now playing" tag steps aside while they show */
 .card-acts{position:absolute;top:16px;right:16px;display:flex;gap:4px;opacity:0;clip-path:inset(-10px -10px -10px 100% round 999px);transition:opacity var(--d2) var(--fx),clip-path var(--reveal)}
 .card:hover .card-acts,.card.focus .card-acts,.card:focus-within .card-acts{opacity:1;clip-path:inset(-10px -10px -10px -10px round 999px)}
-/* the "Now playing" tag steps aside while the actions show; narrow cards keep icon-only actions */
-.card:not(.dragging){container-type:inline-size}
 .tag-now{transition:opacity var(--d1)}
 .card:is(:hover,.focus,:focus-within) .tag-now{opacity:0}
-@container (max-width:340px){.card-acts .ib::after{display:none}}
-.card-acts .ib{height:34px;min-width:34px;padding:0 8px;--c:var(--surface-highest);--on:var(--on-surface);box-shadow:var(--el-1)}
+.card-acts .ib{width:36px;height:36px;--c:var(--surface-highest);--on:var(--on-surface);box-shadow:var(--el-1)}
 .card-acts .ib svg{width:18px;height:18px}
 .card-acts .ib.bad:hover{--c:var(--error-container);--on:var(--on-error-container)}
+#ov-close,#ed-close{--c:var(--surface-high);--on:var(--on-surface)}
 .empty-state{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:72px 20px;text-align:center;color:var(--on-surface-variant)}
 .empty-state b{color:var(--on-surface);font-size:24px;font-weight:700}
 

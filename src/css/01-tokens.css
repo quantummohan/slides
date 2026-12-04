@@ -1,7 +1,7 @@
 /* =====================================================================================
    MATERIAL 3 EXPRESSIVE: colour roles, shapes, type and spring motion.
    Every colour role is derived in OKLCH from one accent: --h (hue, degrees) and --c (chroma).
-   --c:0 gives a pure grey scheme (the default, "Graphite"). Settings › Accent color sets both.
+   --c:0 gives a pure grey scheme ("Graphite"); the default is Violet. Settings › Accent color sets both.
    ===================================================================================== */
 :root{
   /* ---- accent: hue + chroma (set by Settings; 0 chroma = shades of grey) ---- */
@@ -24,7 +24,6 @@
   --slide-bg:#fff;                        /* a slide page before its own CSS paints */
   --blank-dark:#000;--blank-light:#fff;   /* B and W blank screens */
   --on-swatch:#fff;                       /* check mark on an accent swatch */
-  --glass-edge:color-mix(in srgb,#fff 14%,transparent);   /* top highlight of the frosted toolbar */
   --prog-default:#3b82f6;                 /* progress line before a colour is chosen */
   --rainbow:conic-gradient(from 0deg,#f44,#fb3,#4c4,#3bd,#46f,#c4f,#f44);   /* the custom-colour swatch */
   /* ---- code editor ---- */
@@ -36,7 +35,7 @@
   --tint2:color-mix(in srgb,var(--on-surface) 11%,transparent);
   --p-soft:color-mix(in srgb,var(--primary) 16%,transparent);
 
-  /* ---- shape scale: expressive = round and generous ---- */
+  /* ---- shape scale: controls rest round, then morph toward a rounded square when pressed or switched on ---- */
   --sh-xs:8px;--sh-s:12px;--sh-m:16px;--sh-l:20px;--sh-xl:28px;--sh-xli:32px;--sh-full:999px;
   /* ---- elevation ---- */
   --el-1:0 1px 2px var(--shadow),0 1px 3px 1px color-mix(in srgb,var(--shadow) 50%,transparent);
@@ -60,16 +59,11 @@
   /* ---- transitions by kind of control: each component uses ONE of these, in its own file ----
      surface = cards, tiles, list rows, sections · button = text buttons and the slide counter
      icon = icon buttons · segment = connected button groups · swatch = colour swatches */
-  --t-surface:background var(--d2) var(--fx),color var(--d2) var(--fx),box-shadow var(--reveal),border-radius var(--reveal),corner-shape var(--morph),scale var(--d-spring-fast) var(--spring-fast);
-  --t-button:background var(--d1) var(--fx),color var(--d1) var(--fx),box-shadow var(--reveal),border-radius var(--morph),corner-shape var(--morph),padding var(--reveal),scale var(--d-spring-fast) var(--spring-fast),opacity var(--d1);
-  --t-icon:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph),scale var(--d-spring-fast) var(--spring-fast);
-  --t-segment:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--morph),corner-shape var(--morph),padding var(--d3) var(--bubbly),scale var(--d-spring-fast) var(--spring-fast);
-  --t-swatch:box-shadow var(--reveal),border-radius var(--reveal),corner-shape var(--morph),scale var(--reveal);
-  /* ---- shape morph: circles and pills keep their radius; only the corner curve changes,
-     round -> squircle, on a smooth curve with no overshoot (so they never flash through a square) ---- */
-  --morph-ease:cubic-bezier(.2,.8,.2,1);--morph:var(--d3) var(--morph-ease);--morph-to:squircle;
-
-  --blur:saturate(150%) blur(20px);
+  --t-surface:background var(--d2) var(--fx),color var(--d2) var(--fx),box-shadow var(--reveal),border-radius var(--reveal),scale var(--d-spring-fast) var(--spring-fast);
+  --t-button:background var(--d1) var(--fx),color var(--d1) var(--fx),box-shadow var(--reveal),border-radius var(--d-spring-fast) var(--spring-fast),padding var(--reveal),scale var(--d-spring-fast) var(--spring-fast),opacity var(--d1);
+  --t-icon:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--d-spring-fast) var(--spring-fast),scale var(--d-spring-fast) var(--spring-fast);
+  --t-segment:background var(--d1) var(--fx),color var(--d1) var(--fx),border-radius var(--d-spring-fast) var(--spring-fast),padding var(--d3) var(--bubbly),scale var(--d-spring-fast) var(--spring-fast);
+  --t-swatch:box-shadow var(--reveal),border-radius var(--reveal),scale var(--reveal);
   --bar-h:56px; /* toolbar height; the footer matches it */
   --nav-lift:14px; /* gap between the floating toolbar pill (and the page-number chip) and the screen edge */
   color-scheme:dark;

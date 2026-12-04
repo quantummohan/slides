@@ -1,26 +1,20 @@
 /* =====================================================================================
-   GLOBAL MOTION RULE: M3 Expressive (applies everywhere, not just home)
-   - HOVER = smooth expand / reveal. Surfaces never lift or bounce; they expand their corners,
-     deepen their tone and gain elevation on the emphasized-decelerate curve (--reveal).
-     Hidden content (labels, actions, card controls) is wiped in with clip-path as space opens.
-   - PRESS = the expressive spring: buttons squeeze in and their corners morph toward a square.
-   - SELECT = spatial spring: the chosen segment of a button group widens and goes fully round.
-   Uses the individual scale property, so it never fights script-driven transforms
-   (slide-card drag and reorder animations).
-   This file holds STATES only. Transitions are declared once per component, in its own file,
-   from the --t-* tokens in 01-tokens.css.
+   STATES (M3 Expressive). Hover = state layer and elevation, never a jump. Press = spring squeeze
+   (the shape morph is next to each component). Select = the chosen segment widens.
+   Uses the individual scale property, so it never fights script-driven transforms (card drag).
+   Transitions are declared once per component, in its own file, from the --t-* tokens.
    ===================================================================================== */
-.card:not(.dragging,.ghost):hover,.as:hover,#rc-list li:hover,.ds-ins button:hover{box-shadow:var(--el-2)}
-.sec:hover{background:var(--surface-high);border-radius:var(--sh-xl)}
-.tour-step li:hover{background:color-mix(in srgb,var(--on-surface) 6%,var(--surface-highest))}
-/* swatches are the one place hover still grows: a smooth expand, no overshoot */
-.swatch:hover,.sw button:hover{scale:1.12}
-.card.dragging{scale:none}
+.btn:hover:not(:disabled){box-shadow:var(--el-1)}
+.btn.txt:hover{box-shadow:none}
+.card:not(.dragging,.ghost):hover,.as:hover,.ds-ins button:hover{box-shadow:var(--el-2)}
 .card:not(.dragging,.ghost):active,.as:active,.ds-ins button:active{scale:.97}
-/* buttons: state layer + elevation on hover; the expressive press squeezes and morphs */
 .btn:active:not(:disabled),.count:active{scale:.95}
-.ib:active:not(:disabled){scale:.9}
-/* selection widens the chosen segment of a button group (a spring: the user chose it) */
-.radios label:has(input:checked),.seg .btn[aria-pressed=true]{padding-left:24px;padding-right:24px}
-.radios label:active,.hc-seg label:active{scale:.94}
+.ib:active:not(:disabled),.radios label:active{scale:.92}
+.card.dragging{scale:none}
+.radios label:has(input:checked),.seg .btn[aria-pressed=true]{padding-inline:24px}
+.swatch:hover,.sw button:hover{scale:1.12}
 
+/* ---------- reduced motion: keep every state change, drop the movement ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
