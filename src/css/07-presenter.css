@@ -71,6 +71,7 @@ body.zen #prog{display:none}
 #nav :is(#nv-prev,#nv-next){width:52px;min-width:52px}
 #nav .ib:focus-visible,.count:focus-visible{outline-offset:-3px}
 .count{--c:transparent;--on:var(--on-surface);height:40px;padding:0 12px;border:0;border-radius:var(--sh-l);font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;transition:var(--t-button)}
+.count .cn svg{width:20px;height:20px;opacity:.75}
 .count .cn{display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}
 .count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #nav-menu{bottom:calc(var(--bar-h) + var(--nav-lift) + 10px);transform-origin:bottom center}

@@ -26,7 +26,7 @@ const writeMetaSoon = debounce(async () => {
 }, 300);
 function saveMeta() { if (S.source === 'memory') markDirty(); writeMetaSoon(); }
 function markDirty() { if (S.source !== 'memory' || S.dirty) return; setDirty(true); }
-function updateTitle() { document.title = (S.dirty ? '• ' : '') + (S.view === 'deck' ? (S.name || 'Presentation') + ' · Slides' : 'Slides'); }
+function updateTitle() { renderSavePill(); document.title = (S.dirty ? '• ' : '') + (S.view === 'deck' ? (S.name || 'Presentation') + ' · Slides' : 'Slides'); }
 /* Closing or reloading the tab: browsers only allow their own "Leave site?" prompt here, so ask whenever anything is unsaved
    or still being written, and push out pending order / notes writes straight away. */
 const unsavedWork = () => S.dirty || Editor.dirty || busyDepth > 0 || writeMetaSoon.pending;

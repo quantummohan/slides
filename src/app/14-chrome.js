@@ -11,6 +11,8 @@ function updateChrome() {
   if (!$('#notes').hidden) renderNotes();
   updateTitle();
 }
+/* edits that only live in this tab: say so on screen, not just in the tab title */
+function renderSavePill() { $('#save-pill').classList.toggle('on', S.view === 'deck' && S.dirty); }
 function renderToolbarInfo() {
   /* footer text and timer: their own pills at the bottom left, shown only when on. F toggles the text, T shows the timer, ⇧T hides it */
   const inDeck = S.view === 'deck', txt = inDeck && S.showText, tm = inDeck && S.showTime;

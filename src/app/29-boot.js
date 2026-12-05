@@ -32,7 +32,7 @@ if (boot.ok) {
   if (boot.warnings.length) console.warn('[slides] ' + boot.warnings.join('; '));
 } else {
   $('#home').hidden = false;
-  if (!boot.none) toast('This file holds a presentation that couldn’t be opened: ' + boot.error, { type: 'error' });
+  if (!boot.none) toast('This file holds a presentation that couldn’t be opened: ' + boot.error, { type: 'error', action: 'Open other files', onAction: pickFiles });
 }
 Recent.init(); /* recent decks show up in the home Open menu */
 /* first visit: a short welcome tour over the plain home screen */

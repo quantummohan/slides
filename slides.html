@@ -321,6 +321,10 @@ input[type=checkbox],input[type=radio]{width:18px;height:18px}
 
 /* ---------- 2 · cards: everything readable at a glance, nothing hidden behind hover ---------- */
 .hsec h2{margin:0 0 var(--s4);font-size:20px;font-weight:700;color:var(--on-surface)}
+.hdet summary{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s4);font-size:20px;font-weight:700;color:var(--on-surface);cursor:pointer;list-style:none;border-radius:var(--sh-m)}
+.hdet summary::-webkit-details-marker{display:none}
+.hdet summary::before{content:"▸";display:inline-block;transition:transform var(--d2) var(--fx)}
+.hdet[open] summary::before{transform:rotate(90deg)}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}
 .step{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s3);padding:var(--s5);border-radius:var(--sh-xl);background:var(--surface-low)}
 .step h3{margin:0;font-size:16px;font-weight:700;color:var(--on-surface)}
@@ -444,6 +448,7 @@ body.zen #prog{display:none}
 #nav :is(#nv-prev,#nv-next){width:52px;min-width:52px}
 #nav .ib:focus-visible,.count:focus-visible{outline-offset:-3px}
 .count{--c:transparent;--on:var(--on-surface);height:40px;padding:0 12px;border:0;border-radius:var(--sh-l);font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;transition:var(--t-button)}
+.count .cn svg{width:20px;height:20px;opacity:.75}
 .count .cn{display:inline-flex;align-items:center;gap:8px;min-height:40px;white-space:nowrap}
 .count.is-hidden .cn::after{content:"hidden";margin-left:6px;padding:2px 6px;border-radius:6px;background:var(--tertiary-container);color:var(--on-tertiary-container);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 #nav-menu{bottom:calc(var(--bar-h) + var(--nav-lift) + 10px);transform-origin:bottom center}
@@ -831,6 +836,7 @@ table.keys tr:first-child h3{margin-top:0}
         <div class="choices home-cta" role="group" aria-label="Start">
           <button class="choice btn pri" type="button" id="home-open" aria-haspopup="menu" aria-expanded="false" aria-controls="home-menu" aria-keyshortcuts="O"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open<kbd aria-hidden="true">O</kbd></button>
           <button class="choice btn" type="button" data-act="code" aria-keyshortcuts="C"><svg aria-hidden="true"><use href="#i-code"/></svg>New slide<kbd aria-hidden="true">C</kbd></button>
+          <button class="choice btn" type="button" data-go="sample" title="Open a short example presentation to see how Slides works"><svg aria-hidden="true"><use href="#i-template"/></svg>Try a sample</button>
         </div>
         <div id="home-menu" class="menu" role="menu" aria-labelledby="home-open" hidden></div>
       </div>
@@ -851,8 +857,8 @@ table.keys tr:first-child h3{margin-top:0}
       <ol class="steps">
         <li class="step">
           <span class="step-n" aria-hidden="true">1</span>
-          <h3>Make your slides</h3>
-            <p>One <code>.html</code> file per slide, all in one folder. They play in name order.</p>
+          <h3>Start a slide</h3>
+            <p>Begin from a template. Each slide is one <code>.html</code> file, and they play in name order.</p>
             <p>Give an element <code>class="fragment"</code> to reveal it step by step.</p>
             <button class="btn sm" type="button" data-go="starter"><svg aria-hidden="true"><use href="#i-template"/></svg>Use a template</button>
         </li>
@@ -881,8 +887,9 @@ table.keys tr:first-child h3{margin-top:0}
     </section>
 
     <!-- 3 · what you can do: same cards -->
-    <section class="hsec" id="hs-can" aria-labelledby="hs-can-t">
-      <h2 id="hs-can-t">What you can do</h2>
+    <section class="hsec" id="hs-can">
+      <details class="hdet">
+      <summary id="hs-can-t">What you can do</summary>
       <ul class="steps">
         <li class="step">
           <span class="step-n" aria-hidden="true"><svg><use href="#i-full"/></svg></span>
@@ -909,6 +916,7 @@ table.keys tr:first-child h3{margin-top:0}
             <p>Use a desktop browser. Chrome or Edge adds live folders.</p>
         </li>
       </ul>
+      </details>
     </section>
 
     <!-- 4 · footer -->
@@ -943,7 +951,7 @@ table.keys tr:first-child h3{margin-top:0}
     <div class="ng ng-c" role="group" aria-label="Navigate">
       <button class="ib" type="button" id="nv-skip-prev" aria-label="Previous slide, skip builds" title="Previous slide, skip builds ([)" aria-keyshortcuts="["><svg aria-hidden="true"><use href="#i-skip-prev"/></svg></button>
       <button class="ib" type="button" id="nv-prev" aria-label="Previous" title="Previous (←)" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
-      <button class="count" type="button" id="nv-count" aria-haspopup="dialog" aria-keyshortcuts="Tab" title="All slides (Tab) · compact toolbar on or off (M)"><span class="cn"><span id="nv-num">0 / 0</span></span></button>
+      <button class="count" type="button" id="nv-count" aria-haspopup="dialog" aria-keyshortcuts="Tab" title="All slides (Tab) · compact toolbar on or off (M)"><span class="cn"><svg aria-hidden="true"><use href="#i-ov"/></svg><span id="nv-num">0 / 0</span></span></button>
       <button class="ib" type="button" id="nv-next" aria-label="Next" title="Next (→)" aria-keyshortcuts="ArrowRight"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
       <button class="ib" type="button" id="nv-skip-next" aria-label="Next slide, skip builds" title="Next slide, skip builds (])" aria-keyshortcuts="]"><svg aria-hidden="true"><use href="#i-skip-next"/></svg></button>
     </div>
@@ -956,7 +964,7 @@ table.keys tr:first-child h3{margin-top:0}
       </div>
     </div>
   </nav>
-  <div id="info-pills"><span id="f-text" class="info-pill"></span><span id="b-timer" class="info-pill paused" role="timer">00:00</span></div>
+  <div id="info-pills"><span id="save-pill" class="info-pill" role="status">Unsaved · ⋯ → Download</span><span id="f-text" class="info-pill"></span><span id="b-timer" class="info-pill paused" role="timer">00:00</span></div>
   <div id="prog" aria-hidden="true"></div>
   <button id="nv-chip" type="button" tabindex="-1" aria-label="Show toolbar" title="Show toolbar"><span id="nv-chip-num">0 / 0</span></button>
   <div id="nav-menu" class="menu" role="menu" aria-labelledby="nv-more" hidden></div>
@@ -1256,7 +1264,7 @@ table.keys tr:first-child h3{margin-top:0}
     <div class="tour-bar" aria-hidden="true"><i id="tr-prog"></i></div>
     <button class="ib tour-x" type="button" data-close aria-label="Close tour"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
     <div class="body" id="tr-body" aria-live="polite"></div>
-    <footer><span class="tour-dots" id="tr-dots" aria-hidden="true"></span><button class="btn txt" type="button" id="tr-back">Back</button><button class="btn pri" type="button" id="tr-next">Next</button></footer>
+    <footer><span class="tour-dots" id="tr-dots" aria-hidden="true"></span><button class="btn txt" type="button" id="tr-skip">Skip</button><button class="btn txt" type="button" id="tr-back">Back</button><button class="btn pri" type="button" id="tr-next">Next</button></footer>
   </div>
 </div>
 
@@ -2833,7 +2841,7 @@ async function openFiles(files) {
     const json = C.extractDeckJSON(text); if (json == null) continue;
     const r = C.parseDeckData(json);
     if (r.none) continue;
-    if (!r.ok) { toast(f.name + ' looks like a combined presentation but ' + r.error.charAt(0).toLowerCase() + r.error.slice(1), { type: 'error' }); return; }
+    if (!r.ok) { toast(f.name + ' looks like a combined presentation but ' + r.error.charAt(0).toLowerCase() + r.error.slice(1), { type: 'error', action: 'Pick other files', onAction: pickFiles }); return; }
     if (!(await confirmDiscard())) return;
     openCombined(r.data, { handle: f.__handle || null, name: f.name });
     if (r.warnings.length) toast(f.name + ': ' + r.warnings.slice(0, 2).join('; ') + (r.warnings.length > 2 ? '…' : ''), { type: 'error' });
@@ -3036,7 +3044,7 @@ const writeMetaSoon = debounce(async () => {
 }, 300);
 function saveMeta() { if (S.source === 'memory') markDirty(); writeMetaSoon(); }
 function markDirty() { if (S.source !== 'memory' || S.dirty) return; setDirty(true); }
-function updateTitle() { document.title = (S.dirty ? '• ' : '') + (S.view === 'deck' ? (S.name || 'Presentation') + ' · Slides' : 'Slides'); }
+function updateTitle() { renderSavePill(); document.title = (S.dirty ? '• ' : '') + (S.view === 'deck' ? (S.name || 'Presentation') + ' · Slides' : 'Slides'); }
 /* Closing or reloading the tab: browsers only allow their own "Leave site?" prompt here, so ask whenever anything is unsaved
    or still being written, and push out pending order / notes writes straight away. */
 const unsavedWork = () => S.dirty || Editor.dirty || busyDepth > 0 || writeMetaSoon.pending;
@@ -3398,6 +3406,8 @@ function updateChrome() {
   if (!$('#notes').hidden) renderNotes();
   updateTitle();
 }
+/* edits that only live in this tab: say so on screen, not just in the tab title */
+function renderSavePill() { $('#save-pill').classList.toggle('on', S.view === 'deck' && S.dirty); }
 function renderToolbarInfo() {
   /* footer text and timer: their own pills at the bottom left, shown only when on. F toggles the text, T shows the timer, ⇧T hides it */
   const inDeck = S.view === 'deck', txt = inDeck && S.showText, tm = inDeck && S.showTime;
@@ -5380,10 +5390,11 @@ const homeMenu = makeMenu({ name: 'homemenu', btn: $('#home-open'), box: $('#hom
     box.style.top = (r.bottom + 10 + home.scrollTop) + 'px';
   },
   items: () => {
-    const now = Date.now(), rec = Recent.list.slice(0, 5);
+    const now = Date.now(), rec = Recent.list.slice(0, 5), live = !!window.showDirectoryPicker;
+    const folder = { id: 'folder', icon: 'i-folder', label: 'Folder', key: live ? 'live reload' : 'no live reload here', run: pickFolder };
+    const files = { id: 'files', icon: 'i-file', label: 'Files', key: 'slides · combined.html', run: pickFiles };
     return [
-      { id: 'folder', icon: 'i-folder', label: 'Folder', key: 'live reload', run: pickFolder },
-      { id: 'files', icon: 'i-file', label: 'Files', key: 'slides · combined.html', run: pickFiles },
+      ...(live ? [folder, files] : [files, folder]),
       ...(rec.length ? ['-'] : []),
       ...rec.map((e, i) => ({ id: 'rc' + i, icon: e.kind === 'folder' ? 'i-folder' : 'i-file', label: e.label, key: C.relTime(e.time, now), run: () => Recent.open(e) })),
       ...(Recent.list.length > 5 ? [{ id: 'rcall', icon: 'i-recent', label: 'All recent…', run: () => Recent.show() }] : [])
@@ -5420,6 +5431,7 @@ const Tour = (() => {
     $('#tr-dots').replaceChildren(...steps.map((_, j) => h('i', { class: j === i ? 'on' : '' })));
     $('#tr-prog').style.width = ((i + 1) / steps.length * 100) + '%';
     $('#tr-back').hidden = i === 0;
+    $('#tr-skip').hidden = i === steps.length - 1;
     $('#tr-next').textContent = i === steps.length - 1 ? last : 'Next';
   }
   function go(d) { const n = i + d; if (n < 0) return; if (n >= steps.length) { dlg.close(); return; } i = n; render(); $('#tr-next').focus({ preventScroll: true }); }
@@ -5430,6 +5442,7 @@ const Tour = (() => {
   }
   $('#tr-next').onclick = () => go(1);
   $('#tr-back').onclick = () => go(-1);
+  $('#tr-skip').onclick = () => dlg.close();
   function show() { steps = APP; last = 'Get started'; i = 0; render(); store.set(APP_KEY, true); dlg.open({ focus: () => $('#tr-next').focus() }); }
   function showDeck(title) { steps = DECK(title); last = 'Start'; i = 0; render(); store.set(deckKey(title), true); dlg.open({ focus: () => $('#tr-next').focus() }); }
   return { show, showDeck, get seen() { return !!store.get(APP_KEY); }, deckSeen: t => !!store.get(deckKey(t)) };
@@ -5441,7 +5454,7 @@ $('#home-tour').addEventListener('click', () => Tour.show());
    Each shows once per browser (store key slides.v3.tip.<view>). */
 const FirstUse = (() => {
   const TIPS = {
-    app: 'Tip: press → or Space for the next slide. Move the pointer to the bottom of the screen for the toolbar.',
+    app: 'Tip: press → or Space for the next slide, Tab for all slides. Move the pointer to the bottom for the toolbar; ⋯ has Download and End show.',
     overview: 'Tip: drag slides to change their order. Select one and press Enter to open it.',
     editor: 'Tip: click anything on the slide to select it, drag to move it, or double-click text to type.'
   };
@@ -5523,8 +5536,37 @@ const HomeRecent = (() => {
   return { render };
 })();
 
+/* "Try a sample": a three-slide example deck built in memory, so a first-time visitor sees something without owning a folder of slides. */
+const SAMPLE = (() => {
+  const page = (title, body, notes) => ['<!doctype html>', '<html lang="en">', '<head>', '<meta charset="utf-8">', '<title>' + title + '</title>', '<style>',
+    '  html, body { margin: 0; height: 100%; }',
+    '  body { display: grid; place-items: center; background: #0b0b10; color: #f4f4f7; font: 4.6vh/1.4 system-ui, sans-serif; }',
+    '  main { max-width: 80vw; text-align: center; }',
+    '  h1 { margin: 0 0 .4em; font-size: 2.2em; letter-spacing: -.02em; }',
+    '  ul { margin: 0; padding: 0; list-style: none; text-align: left; display: inline-block; }',
+    '  li { margin: .35em 0; }', '  .sub { color: #a3a3b0; font-size: .7em; }',
+    '  kbd { font: inherit; font-size: .8em; padding: .05em .45em; border: 1px solid #55556a; border-radius: .3em; background: #1b1b26; }',
+    '</style>', '</head>', '<body>', '  <main>', body, '  </main>', '  <aside class="notes">' + notes + '</aside>', '</body>', '</html>', ''].join('\n');
+  return [
+    ['01-welcome.html', page('Welcome', '    <h1>Welcome to Slides</h1>\n    <p class="sub">Every HTML file is a slide.</p>\n    <p class="sub fragment">Press <kbd>→</kbd> to reveal this line.</p>',
+      'Speaker notes live in an aside with class notes. Press N to see them.')],
+    ['02-present.html', page('Present', '    <h1>Presenting</h1>\n    <ul>\n      <li><kbd>→</kbd> / <kbd>←</kbd> next and back</li>\n      <li class="fragment"><kbd>Tab</kbd> all slides, drag to reorder</li>\n      <li class="fragment"><kbd>L</kbd> laser · <kbd>B</kbd> black screen · <kbd>T</kbd> timer</li>\n    </ul>',
+      'Move the pointer to the bottom of the screen for the toolbar.')],
+    ['03-edit.html', page('Edit and share', '    <h1>Edit and share</h1>\n    <ul>\n      <li><kbd>E</kbd> edits this slide, with a live preview</li>\n      <li class="fragment">Design mode: click, drag and type on the slide</li>\n      <li class="fragment">⋯ → Download as one file, to open anywhere</li>\n    </ul>',
+      'Edits to a sample stay in this tab until you download the deck.')]
+  ];
+})();
+function openSample() {
+  const files = SAMPLE.map(([name, text]) => {
+    const f = new File([text], name, { type: 'text/html', lastModified: Date.now() });
+    Object.defineProperty(f, 'webkitRelativePath', { value: 'Sample deck/' + name });
+    return f;
+  });
+  return openFileList(files, true);
+}
+
 const HomeCards = (() => {
-  const go = { folder: pickFolder,
+  const go = { folder: pickFolder, sample: openSample,
     blank: () => Editor.open({ isNew: true, text: '' }), starter: () => Editor.open({ isNew: true, text: STARTER }) };
   $$('#home [data-go]').forEach(b => b.addEventListener('click', () => go[b.dataset.go]()));
   /* refresh "2 min ago" and friends when home comes back (a deck may have been open since) */
@@ -5583,7 +5625,7 @@ if (boot.ok) {
   if (boot.warnings.length) console.warn('[slides] ' + boot.warnings.join('; '));
 } else {
   $('#home').hidden = false;
-  if (!boot.none) toast('This file holds a presentation that couldn’t be opened: ' + boot.error, { type: 'error' });
+  if (!boot.none) toast('This file holds a presentation that couldn’t be opened: ' + boot.error, { type: 'error', action: 'Open other files', onAction: pickFiles });
 }
 Recent.init(); /* recent decks show up in the home Open menu */
 /* first visit: a short welcome tour over the plain home screen */

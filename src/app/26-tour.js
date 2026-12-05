@@ -28,6 +28,7 @@ const Tour = (() => {
     $('#tr-dots').replaceChildren(...steps.map((_, j) => h('i', { class: j === i ? 'on' : '' })));
     $('#tr-prog').style.width = ((i + 1) / steps.length * 100) + '%';
     $('#tr-back').hidden = i === 0;
+    $('#tr-skip').hidden = i === steps.length - 1;
     $('#tr-next').textContent = i === steps.length - 1 ? last : 'Next';
   }
   function go(d) { const n = i + d; if (n < 0) return; if (n >= steps.length) { dlg.close(); return; } i = n; render(); $('#tr-next').focus({ preventScroll: true }); }
@@ -38,6 +39,7 @@ const Tour = (() => {
   }
   $('#tr-next').onclick = () => go(1);
   $('#tr-back').onclick = () => go(-1);
+  $('#tr-skip').onclick = () => dlg.close();
   function show() { steps = APP; last = 'Get started'; i = 0; render(); store.set(APP_KEY, true); dlg.open({ focus: () => $('#tr-next').focus() }); }
   function showDeck(title) { steps = DECK(title); last = 'Start'; i = 0; render(); store.set(deckKey(title), true); dlg.open({ focus: () => $('#tr-next').focus() }); }
   return { show, showDeck, get seen() { return !!store.get(APP_KEY); }, deckSeen: t => !!store.get(deckKey(t)) };
@@ -49,7 +51,7 @@ $('#home-tour').addEventListener('click', () => Tour.show());
    Each shows once per browser (store key slides.v3.tip.<view>). */
 const FirstUse = (() => {
   const TIPS = {
-    app: 'Tip: press → or Space for the next slide. Move the pointer to the bottom of the screen for the toolbar.',
+    app: 'Tip: press → or Space for the next slide, Tab for all slides. Move the pointer to the bottom for the toolbar; ⋯ has Download and End show.',
     overview: 'Tip: drag slides to change their order. Select one and press Enter to open it.',
     editor: 'Tip: click anything on the slide to select it, drag to move it, or double-click text to type.'
   };

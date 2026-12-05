@@ -62,7 +62,7 @@ async function openFiles(files) {
     const json = C.extractDeckJSON(text); if (json == null) continue;
     const r = C.parseDeckData(json);
     if (r.none) continue;
-    if (!r.ok) { toast(f.name + ' looks like a combined presentation but ' + r.error.charAt(0).toLowerCase() + r.error.slice(1), { type: 'error' }); return; }
+    if (!r.ok) { toast(f.name + ' looks like a combined presentation but ' + r.error.charAt(0).toLowerCase() + r.error.slice(1), { type: 'error', action: 'Pick other files', onAction: pickFiles }); return; }
     if (!(await confirmDiscard())) return;
     openCombined(r.data, { handle: f.__handle || null, name: f.name });
     if (r.warnings.length) toast(f.name + ': ' + r.warnings.slice(0, 2).join('; ') + (r.warnings.length > 2 ? '…' : ''), { type: 'error' });

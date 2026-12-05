@@ -61,10 +61,11 @@ const homeMenu = makeMenu({ name: 'homemenu', btn: $('#home-open'), box: $('#hom
     box.style.top = (r.bottom + 10 + home.scrollTop) + 'px';
   },
   items: () => {
-    const now = Date.now(), rec = Recent.list.slice(0, 5);
+    const now = Date.now(), rec = Recent.list.slice(0, 5), live = !!window.showDirectoryPicker;
+    const folder = { id: 'folder', icon: 'i-folder', label: 'Folder', key: live ? 'live reload' : 'no live reload here', run: pickFolder };
+    const files = { id: 'files', icon: 'i-file', label: 'Files', key: 'slides · combined.html', run: pickFiles };
     return [
-      { id: 'folder', icon: 'i-folder', label: 'Folder', key: 'live reload', run: pickFolder },
-      { id: 'files', icon: 'i-file', label: 'Files', key: 'slides · combined.html', run: pickFiles },
+      ...(live ? [folder, files] : [files, folder]),
       ...(rec.length ? ['-'] : []),
       ...rec.map((e, i) => ({ id: 'rc' + i, icon: e.kind === 'folder' ? 'i-folder' : 'i-file', label: e.label, key: C.relTime(e.time, now), run: () => Recent.open(e) })),
       ...(Recent.list.length > 5 ? [{ id: 'rcall', icon: 'i-recent', label: 'All recent…', run: () => Recent.show() }] : [])

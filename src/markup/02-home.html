@@ -23,6 +23,7 @@
         <div class="choices home-cta" role="group" aria-label="Start">
           <button class="choice btn pri" type="button" id="home-open" aria-haspopup="menu" aria-expanded="false" aria-controls="home-menu" aria-keyshortcuts="O"><svg aria-hidden="true"><use href="#i-folder"/></svg>Open<kbd aria-hidden="true">O</kbd></button>
           <button class="choice btn" type="button" data-act="code" aria-keyshortcuts="C"><svg aria-hidden="true"><use href="#i-code"/></svg>New slide<kbd aria-hidden="true">C</kbd></button>
+          <button class="choice btn" type="button" data-go="sample" title="Open a short example presentation to see how Slides works"><svg aria-hidden="true"><use href="#i-template"/></svg>Try a sample</button>
         </div>
         <div id="home-menu" class="menu" role="menu" aria-labelledby="home-open" hidden></div>
       </div>
@@ -43,8 +44,8 @@
       <ol class="steps">
         <li class="step">
           <span class="step-n" aria-hidden="true">1</span>
-          <h3>Make your slides</h3>
-            <p>One <code>.html</code> file per slide, all in one folder. They play in name order.</p>
+          <h3>Start a slide</h3>
+            <p>Begin from a template. Each slide is one <code>.html</code> file, and they play in name order.</p>
             <p>Give an element <code>class="fragment"</code> to reveal it step by step.</p>
             <button class="btn sm" type="button" data-go="starter"><svg aria-hidden="true"><use href="#i-template"/></svg>Use a template</button>
         </li>
@@ -73,8 +74,9 @@
     </section>
 
     <!-- 3 · what you can do: same cards -->
-    <section class="hsec" id="hs-can" aria-labelledby="hs-can-t">
-      <h2 id="hs-can-t">What you can do</h2>
+    <section class="hsec" id="hs-can">
+      <details class="hdet">
+      <summary id="hs-can-t">What you can do</summary>
       <ul class="steps">
         <li class="step">
           <span class="step-n" aria-hidden="true"><svg><use href="#i-full"/></svg></span>
@@ -101,6 +103,7 @@
             <p>Use a desktop browser. Chrome or Edge adds live folders.</p>
         </li>
       </ul>
+      </details>
     </section>
 
     <!-- 4 · footer -->
