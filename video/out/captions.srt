@@ -1,0 +1,115 @@
+1
+00:00:00,700 --> 00:00:04,413
+Welcome to Slides. Every HTML file is a slide.
+
+2
+00:00:04,913 --> 00:00:10,733
+It's a single file that you open in your browser. No install, no account, and no build step.
+
+3
+00:00:10,933 --> 00:00:14,594
+In the next couple of minutes, I'll show you how to get started.
+
+4
+00:00:15,194 --> 00:00:18,335
+This is the home page. There are three ways to begin.
+
+5
+00:00:18,535 --> 00:00:23,411
+Open lets you pick a folder of HTML files, or individual files.
+
+6
+00:00:23,611 --> 00:00:26,781
+New slide starts a fresh slide, written in code.
+
+7
+00:00:26,981 --> 00:00:32,464
+And Try a sample opens a short example deck. It's the quickest way to see everything working.
+
+8
+00:00:32,964 --> 00:00:36,668
+Below, four getting-started cards walk you through the basics.
+
+9
+00:00:36,868 --> 00:00:43,669
+One: start a slide from a template. Each slide is just one HTML file, and they play in name order.
+
+10
+00:00:43,869 --> 00:00:51,089
+Two: open the folder. In Chrome or Edge it stays live, so when you save a file, that slide reloads by itself.
+
+11
+00:00:51,289 --> 00:00:54,666
+Three: present and edit, with a few simple keys.
+
+12
+00:00:54,866 --> 00:00:57,540
+And four: share everything as one file.
+
+13
+00:00:58,040 --> 00:01:00,429
+Want a guided look? Take the tour.
+
+14
+00:01:00,629 --> 00:01:07,344
+It shows you how to open a presentation, how to present, and how to edit and share, in four short steps.
+
+15
+00:01:07,944 --> 00:01:10,048
+Now, let's try the sample.
+
+16
+00:01:11,148 --> 00:01:16,569
+You're now in presenter mode. Press the right arrow, or the space bar, for the next step.
+
+17
+00:01:16,769 --> 00:01:23,089
+Anything marked with the class "fragment" appears one step at a time, so you can build up a slide while you talk.
+
+18
+00:01:23,489 --> 00:01:27,023
+Press right again for the next slide, and left to go back.
+
+19
+00:01:27,523 --> 00:01:36,207
+Move the pointer to the bottom of the screen for the toolbar. From here you can edit, open notes, switch on the laser pointer, or jump to all slides.
+
+20
+00:01:36,407 --> 00:01:39,536
+Press B for a black screen, and T for a timer.
+
+21
+00:01:40,236 --> 00:01:42,783
+Press Tab to see all your slides at once.
+
+22
+00:01:42,983 --> 00:01:50,367
+Drag slides to reorder them, or duplicate, hide and delete. And if you change your mind, Ctrl+Z undoes it.
+
+23
+00:01:50,867 --> 00:01:54,506
+Press Escape to go back, then E to edit the current slide.
+
+24
+00:01:55,106 --> 00:02:05,003
+The editor puts your slide on the right, with the inspector on the left. In design mode, click any element to select it, drag to move it, and double-click text to type.
+
+25
+00:02:05,203 --> 00:02:12,533
+Every change is written straight back into your HTML. Prefer code? Show code opens the source beside a live preview.
+
+26
+00:02:13,133 --> 00:02:18,645
+When you're done, close the editor, open the more menu, and choose Download as one file.
+
+27
+00:02:18,845 --> 00:02:25,712
+That packs every slide, image and note into a single combined.html file that opens offline in any browser.
+
+28
+00:02:26,212 --> 00:02:31,407
+That's the quick start. Press the question mark any time to see every keyboard shortcut.
+
+29
+00:02:31,907 --> 00:02:38,140
+Slides is free for non-commercial use, and made by Mohan P. Thanks for watching, and happy presenting!
