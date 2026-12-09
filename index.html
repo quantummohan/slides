@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slides — ask AI for a slide, paste it, present it</title>
+<meta name="description" content="Slides turns any HTML file into a presentation slide. Ask any AI for HTML, paste it into slides.html and present charts, 3D, diagrams and anything a browser can draw.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-52 -52 104 104'%3E%3Ccircle r='50' fill='%23fff' stroke='%23111' stroke-width='3'/%3E%3Cpath d='M0,-50 A50,50 0 0,1 0,50 A25,25 0 0,1 0,0 A25,25 0 0,0 0,-50Z' fill='%23111'/%3E%3Ccircle cy='-25' r='7' fill='%23111'/%3E%3Ccircle cy='25' r='7' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* ===== tokens ===== */
+:root{
+  --bg:#fbfaf7; --paper:#fff; --ink:#151515; --ink2:#3b3b3b; --mute:#7c7a76; --line:#ebe8e2; --line2:#dedad2;
+  --rust:#b33d27; --coral:#ee7a58; --peach:#fbe7dc; --sun:#f5c84b; --sky:#5b8def; --mint:#3fb68b; --plum:#8a5cd6;
+  --r-lg:26px; --r:18px; --r-sm:12px;
+  --sh:0 1px 2px rgba(20,18,14,.05),0 10px 30px rgba(20,18,14,.07);
+  --sh-lg:0 2px 4px rgba(20,18,14,.05),0 30px 80px rgba(20,18,14,.14);
+  --ease:cubic-bezier(.2,.8,.2,1); --zoom:cubic-bezier(.65,0,.25,1);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 -apple-system,"SF Pro Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-width:1040px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+kbd{font:600 .78em var(--mono);background:var(--paper);border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:1px 7px;white-space:nowrap}
+code{font:.9em var(--mono);background:#f2efe9;border-radius:6px;padding:1px 6px}
+.wrap{width:min(1240px,100% - 80px);margin:0 auto}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:22px;height:1.5px;background:var(--rust)}
+h1,h2,h3{letter-spacing:-.035em;line-height:1.02;font-weight:650}
+h2{font-size:clamp(40px,4.4vw,62px)}
+h2 .r,h1 .r{color:var(--rust)}
+h2 .g,h1 .g{color:#9b9893;font-weight:500}
+.sec{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:end;margin-bottom:56px}
+.sec-head p{color:var(--ink2);font-size:18px;max-width:470px}
+.sec-head h2{margin-top:18px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .25s var(--ease),background .2s,box-shadow .25s}
+.btn.dark{background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.btn.dark:hover{transform:translateY(-2px);background:#000}
+.btn.light{background:#efece6;color:var(--ink)}
+.btn.light:hover{background:#e6e2da}
+.btn.sm{height:38px;padding:0 16px;font-size:14px}
+.btn .arr{transition:transform .25s var(--ease)}
+.btn:hover .arr{transform:translateX(3px)}
+.copy{font:600 12px var(--mono);letter-spacing:.04em;padding:7px 12px;border-radius:999px;background:var(--ink);color:#fff;transition:background .2s,transform .2s}
+.copy:hover{transform:translateY(-1px)}
+.copy.done{background:var(--mint)}
+
+/* ===== nav ===== */
+.nav{position:sticky;top:0;z-index:50;background:rgba(251,250,247,.82);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;height:72px;gap:34px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.logo svg{width:28px;height:28px}
+.nav ul{display:flex;gap:28px;list-style:none;margin-left:auto;font-size:14px;font-weight:500}
+.nav ul a{text-decoration:none;color:var(--ink2);position:relative}
+.nav ul a::after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:1.5px;background:var(--rust);transition:right .3s var(--ease)}
+.nav ul a:hover::after{right:0}
+.nav .btn{height:40px;padding:0 18px;font-size:14px}
+
+/* ===== hero ===== */
+.hero{padding:60px 0 40px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;min-height:620px}
+.hero h1{font-size:clamp(56px,6.1vw,88px);margin:26px 0 28px;font-weight:600}
+.hero h1 .ticker{display:inline-block;height:1.04em;overflow:hidden;vertical-align:bottom}
+.hero h1 .ticker span{display:block;color:var(--rust);transition:transform .7s var(--zoom)}
+.hero .lede{font-size:19px;color:var(--ink2);max-width:470px}
+.hero .cta{display:flex;gap:12px;margin-top:36px;align-items:center}
+.hero .meta{display:flex;gap:26px;margin-top:44px;font:500 13px var(--mono);color:var(--mute)}
+.hero .meta b{display:block;font:650 26px/1.1 -apple-system,system-ui,sans-serif;color:var(--ink);letter-spacing:-.02em;margin-bottom:4px}
+
+/* fanned card stack */
+.stack{position:relative;height:560px}
+.stack .card{position:absolute;width:300px;border-radius:20px;background:var(--paper);box-shadow:var(--sh-lg);padding:10px;transition:transform 1.1s var(--zoom),box-shadow .3s;transform:translate(170px,130px) rotate(0) scale(.9)}
+.stack .card .mini{border-radius:12px}
+.stack .card figcaption{font:600 11px var(--mono);color:var(--mute);letter-spacing:.08em;text-transform:uppercase;padding:9px 4px 2px;display:flex;justify-content:space-between}
+.stack.fanned .card:nth-child(1){transform:translate(-10px,40px) rotate(-9deg)}
+.stack.fanned .card:nth-child(2){transform:translate(110px,170px) rotate(-3deg)}
+.stack.fanned .card:nth-child(3){transform:translate(250px,10px) rotate(5deg)}
+.stack.fanned .card:nth-child(4){transform:translate(330px,230px) rotate(9deg)}
+.stack.fanned .card:nth-child(5){transform:translate(170px,330px) rotate(-6deg)}
+.stack.fanned .card:hover{transform:translate(var(--hx,0),var(--hy,0)) scale(1.08) rotate(0);z-index:9;box-shadow:0 40px 90px rgba(20,18,14,.22)}
+.bubble{position:absolute;z-index:10;white-space:nowrap;font:600 14px var(--mono);padding:8px 14px;border-radius:999px;color:#fff;background:var(--rust);box-shadow:0 10px 24px rgba(179,61,39,.3);opacity:0;transform:scale(.6);transition:opacity .5s,transform .6s var(--ease)}
+.bubble::after{content:"";position:absolute;left:22px;bottom:-6px;width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.bubble.dk{background:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.stack.fanned~.bubble,.stack.fanned .bubble{opacity:1;transform:scale(1)}
+.b1{left:240px;top:-6px;transition-delay:.9s!important}
+.b2{left:470px;top:236px;transition-delay:1.1s!important}
+.b3{left:20px;top:330px;transition-delay:1.3s!important}
+
+/* ai strip */
+.strip{border-block:1px solid var(--line);padding:26px 0}
+.strip .wrap{display:flex;align-items:center;gap:40px;font:600 15px var(--mono);color:#9b9893}
+.strip .wrap span:first-child{font:500 13px var(--mono);color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.strip i{font-style:normal;transition:color .2s}
+.strip i:hover{color:var(--ink)}
+
+/* ===== demo (zoom motion tutorial) ===== */
+.demo{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh);padding:14px}
+.view{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:18px;background:#f3f0ea}
+.view::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#d9d4ca 1.1px,transparent 1.2px);background-size:26px 26px;opacity:.7}
+.world{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;transition:transform 1.25s var(--zoom);will-change:transform}
+.win{position:absolute;background:var(--paper);border-radius:18px;box-shadow:0 2px 3px rgba(0,0,0,.04),0 24px 60px rgba(30,25,15,.12);overflow:hidden;display:flex;flex-direction:column}
+.win .bar{height:46px;display:flex;align-items:center;gap:8px;padding:0 18px;border-bottom:1px solid var(--line);font:600 15px var(--mono);color:var(--mute);flex-shrink:0}
+.win .bar i{width:12px;height:12px;border-radius:50%;background:#e4e0d8}
+.win .bar i:nth-child(1){background:#f0806a}.win .bar i:nth-child(2){background:#f5c84b}.win .bar i:nth-child(3){background:#6ccf9c}
+.win .bar span{margin-left:12px}
+#w-chat{left:60px;top:70px;width:650px;height:760px}
+#w-app{left:760px;top:70px;width:780px;height:760px}
+.chat-body{flex:1;padding:28px;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.msg-u{align-self:flex-end;max-width:470px;background:var(--ink);color:#fff;padding:16px 20px;border-radius:20px 20px 4px 20px;font-size:19px;line-height:1.45;opacity:0;transform:translateY(10px);transition:.5s var(--ease)}
+.msg-a{max-width:560px;font-size:18px;color:var(--ink2);opacity:0;transition:.5s}
+.show{opacity:1!important;transform:none!important}
+.codeblock{margin-top:12px;background:#17161a;border-radius:14px;overflow:hidden}
+.codeblock .cb-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 10px 18px;font:600 14px var(--mono);color:#9a97a3;background:#232128}
+.codeblock .cb-h b{font:inherit;color:#fff;background:#3a3742;padding:6px 14px;border-radius:999px;transition:background .2s}
+.codeblock .cb-h b.hit{background:var(--mint)}
+.codeblock pre{padding:16px 18px;height:250px;font:14.5px/1.55 var(--mono);color:#e9e6f0;white-space:pre-wrap;overflow:hidden}
+.t-tag{color:#f59e7f}.t-at{color:#f5c84b}.t-str{color:#8fd4a8}
+.chat-input{margin:0 24px 24px;border:1.5px solid var(--line2);border-radius:18px;padding:16px 18px;display:flex;gap:12px;align-items:flex-end;min-height:84px;font-size:18px}
+.chat-input .ph{flex:1;color:var(--ink);line-height:1.4}
+.chat-input .ph:empty::before{content:"Ask anything…";color:#aaa}
+.chat-input .send{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:20px;flex-shrink:0;transition:transform .2s}
+.caret::after{content:"";display:inline-block;width:2px;height:1.1em;background:var(--rust);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.app-body{flex:1;position:relative}
+.app-home,.app-ed{position:absolute;inset:0;transition:opacity .45s}
+.app-home{display:flex;flex-direction:column;justify-content:center;padding:0 60px}
+.app-home h4{font-size:74px;letter-spacing:-.045em;font-weight:650}
+.app-home p{color:var(--mute);font-size:19px;margin:10px 0 30px}
+.app-home .row{display:flex;gap:12px}
+.app-home .row span{height:52px;padding:0 22px;border-radius:999px;display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;background:#efece6;transition:transform .15s,background .2s}
+.app-home .row span.pri{background:var(--ink);color:#fff}
+.app-home .row span kbd{font-size:12px}
+.app-ed{opacity:0;pointer-events:none;display:flex;flex-direction:column}
+.ed-bar{display:flex;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.ed-bar span{padding:8px 14px;border-radius:999px;background:#efece6}
+.ed-bar .save{margin-left:auto;background:var(--ink);color:#fff;transition:background .2s,transform .15s}
+.ed-split{flex:1;display:grid;grid-template-columns:1fr 1.25fr;min-height:0}
+.ed-code{background:#17161a;margin:14px 0 14px 14px;border-radius:12px;padding:14px;font:12.5px/1.55 var(--mono);color:#e9e6f0;white-space:pre-wrap;overflow:hidden;position:relative}
+.ed-code:empty::before{content:"Paste your HTML here";color:#6c6874;font-size:15px}
+.ed-prev{margin:14px;border-radius:12px;background:#f3f0ea;display:grid;place-items:center;position:relative;overflow:hidden}
+.ed-prev .ph{font:600 14px var(--mono);color:#aaa}
+.app-ed .mini{width:92%;opacity:0;transform:scale(.85);transition:opacity .5s,transform .7s var(--ease)}
+.app-ed.live .mini{opacity:1;transform:none}
+#w-app.on-ed .app-home{opacity:0;pointer-events:none}
+#w-app.on-ed .app-ed{opacity:1}
+#w-app.present .ed-bar,#w-app.present .ed-code{display:none}
+#w-app.present .ed-split{grid-template-columns:1fr}
+#w-app.present .ed-prev{margin:0;border-radius:0;background:#111}
+#w-app.present .app-ed .mini{width:100%;border-radius:0}
+.press{transform:scale(.92)!important}
+
+.cursor{position:absolute;left:0;top:0;width:34px;height:34px;z-index:20;transition:transform 1s var(--zoom);pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.cursor::after{content:"";position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid var(--rust);opacity:0;transform:scale(.3)}
+.cursor.click::after{animation:ring .55s ease-out}
+@keyframes ring{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.8)}}
+
+.hud{position:absolute;inset:0;pointer-events:none;z-index:30}
+.zoom-read{position:absolute;right:18px;top:16px;font:600 12px var(--mono);background:rgba(255,255,255,.92);border:1px solid var(--line);padding:6px 10px;border-radius:999px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.zoom-read::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rust);animation:blink 1.4s infinite}
+.keys{position:absolute;left:50%;bottom:26px;transform:translate(-50%,20px);display:flex;gap:10px;opacity:0;transition:.45s var(--ease)}
+.keys.on{opacity:1;transform:translate(-50%,0)}
+.keys kbd{font-size:26px;padding:10px 20px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);border-bottom-width:4px}
+.keys em{font:700 26px var(--mono);align-self:center;font-style:normal;color:var(--mute)}
+.toast{position:absolute;left:50%;top:22px;transform:translate(-50%,-14px);background:var(--ink);color:#fff;font:600 14px var(--mono);padding:9px 16px;border-radius:999px;opacity:0;transition:.4s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.demo-ctl{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start;padding:22px 10px 8px}
+.play{width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.play svg{width:18px;height:18px}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;list-style:none}
+.steps li button{width:100%;text-align:left;padding:10px 4px 0;border-top:3px solid var(--line);position:relative;font-size:13px;font-weight:600;color:#a09d97;line-height:1.3;transition:color .3s}
+.steps li button::before{content:"";position:absolute;left:0;top:-3px;height:3px;width:var(--p,0%);background:var(--rust)}
+.steps li button small{display:block;font:600 11px var(--mono);margin-bottom:4px;letter-spacing:.08em}
+.steps li.done button{color:var(--ink2)}
+.steps li.done button::before{width:100%}
+.steps li.cur button{color:var(--ink)}
+.caption{margin:24px 10px 6px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:baseline}
+.caption b{font-size:28px;letter-spacing:-.025em;font-weight:650}
+.caption p{color:var(--ink2);font-size:17px}
+
+/* ===== prompt builder ===== */
+.builder{display:grid;grid-template-columns:.95fr 1.05fr;gap:24px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:32px;box-shadow:var(--sh)}
+.field{margin-bottom:24px}
+.field>label,.field>.lbl{display:block;font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.field input[type=text],.field textarea{width:100%;font:inherit;font-size:16px;border:1.5px solid var(--line2);border-radius:14px;padding:13px 16px;background:var(--bg);outline:none;transition:border-color .2s,background .2s;resize:vertical}
+.field input[type=text]:focus,.field textarea:focus{border-color:var(--ink);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 15px;border-radius:999px;border:1.5px solid var(--line2);font-size:14px;font-weight:500;transition:.2s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:0}
+.toggles{display:flex;gap:22px;flex-wrap:wrap}
+.tg{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+.tg input{appearance:none;width:40px;height:24px;border-radius:999px;background:#dcd8d0;position:relative;cursor:pointer;transition:background .2s}
+.tg input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tg input:checked{background:var(--rust)}
+.tg input:checked::after{transform:translateX(16px)}
+.num{display:flex;align-items:center;gap:10px}
+.num button{width:36px;height:36px;border-radius:50%;background:#efece6;font-size:18px;font-weight:600}
+.num output{font:650 22px var(--mono);min-width:30px;text-align:center}
+.out{background:#17161a;color:#ece9f2;display:flex;flex-direction:column;border:0}
+.out .oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.out .oh span{font:600 12px var(--mono);letter-spacing:.14em;color:#8f8b99;text-transform:uppercase}
+.out .copy{background:var(--coral);color:#1a1a1a;padding:10px 18px;font-size:13px}
+.out .copy.done{background:var(--mint)}
+.out pre{flex:1;font:14.5px/1.65 var(--mono);white-space:pre-wrap;color:#e3e0ea;max-height:560px;overflow:auto}
+.out pre mark{background:none;color:var(--sun)}
+.out .tip{margin-top:18px;padding-top:16px;border-top:1px solid #2e2c34;font-size:14px;color:#a6a2b0}
+
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.rule{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.rule b{display:block;font-size:17px;margin:12px 0 6px;letter-spacing:-.01em}
+.rule p{font-size:14.5px;color:var(--ink2)}
+.rule .n{font:600 12px var(--mono);color:var(--rust)}
+
+/* ===== showcase ===== */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;box-shadow:var(--sh);transition:transform .45s var(--ease),box-shadow .45s;cursor:zoom-in;text-align:left}
+.tile:hover{transform:translateY(-6px);box-shadow:var(--sh-lg)}
+.tile .mini{border-radius:14px}
+.tile .tt{display:flex;justify-content:space-between;align-items:center;padding:16px 8px 6px}
+.tile .tt b{font-size:18px;letter-spacing:-.015em}
+.tile .tt small{font:600 11px var(--mono);color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
+.tile p{padding:0 8px 8px;color:var(--mute);font-size:14px;line-height:1.5}
+
+/* lightbox (zoom in from the tile) */
+.lb{position:fixed;inset:0;z-index:100;pointer-events:none}
+.lb .scrim{position:absolute;inset:0;background:rgba(251,250,247,.86);backdrop-filter:blur(8px);opacity:0;transition:opacity .5s}
+.lb.open{pointer-events:auto}
+.lb.open .scrim{opacity:1}
+.lb .frame{position:fixed;border-radius:16px;overflow:hidden;box-shadow:var(--sh-lg);transition:all .7s var(--zoom)}
+.lb .frame:empty{display:none}
+.lb .frame .mini{border-radius:0;width:100%}
+.lb .side{position:fixed;left:50%;bottom:4vh;transform:translate(-50%,20px);width:min(1100px,90vw);display:flex;gap:20px;align-items:center;opacity:0;transition:.5s .25s var(--ease)}
+.lb.open .side{opacity:1;transform:translate(-50%,0)}
+.lb .side p{flex:1;font:14px/1.55 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 18px;color:var(--ink2)}
+.lb .x{position:fixed;right:28px;top:24px;width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;font-size:22px;opacity:0;transition:opacity .4s .3s}
+.lb.open .x{opacity:1}
+
+/* ===== playground ===== */
+.play-g{display:grid;grid-template-columns:.9fr 1.1fr;gap:24px}
+.pg-in{display:flex;flex-direction:column}
+.pg-in textarea{flex:1;min-height:440px;font:13.5px/1.6 var(--mono);background:#17161a;color:#ece9f2;border:0;border-radius:18px;padding:20px;outline:none;resize:none;tab-size:2}
+.pg-in .row{display:flex;gap:10px;margin-top:14px;align-items:center}
+.pg-in .row .hint{margin-left:auto;font-size:13px;color:var(--mute)}
+.pg-out{display:flex;flex-direction:column}
+.pg-screen{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:auto;background:#e9e5dd;border:1px solid var(--line)}
+.pg-screen .scaler{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;transition:transform .5s var(--zoom)}
+.pg-screen iframe{width:1280px;height:720px;border:0;background:#fff;display:block}
+.pg-bar{display:flex;align-items:center;gap:10px;margin-top:14px}
+.pg-bar .zb{width:40px;height:40px;border-radius:50%;background:#efece6;font-size:18px;font-weight:700}
+.pg-bar output{font:600 14px var(--mono);min-width:56px;text-align:center}
+.pg-bar .hint{margin-left:auto;font-size:13px;color:var(--mute)}
+
+/* ===== compare ===== */
+.compare{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh)}
+.compare table{width:100%;border-collapse:collapse;font-size:16px}
+.compare th,.compare td{padding:18px 26px;text-align:left;border-bottom:1px solid var(--line)}
+.compare tr:last-child td{border-bottom:0}
+.compare th{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:#faf8f4}
+.compare th:nth-child(3){color:var(--rust)}
+.compare td:first-child{font-weight:600;width:30%}
+.compare td:nth-child(2){color:var(--mute)}
+.compare td:nth-child(3){background:#fff8f4}
+.yes{color:var(--mint);font-weight:700;margin-right:6px}
+.no{color:#c9c4ba;font-weight:700;margin-right:6px}
+
+/* ===== fixes ===== */
+.fixes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fix{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:12px}
+.fix h3{font-size:20px;letter-spacing:-.02em}
+.fix h3 span{color:var(--rust);font:600 12px var(--mono);display:block;letter-spacing:.12em;margin-bottom:8px;text-transform:uppercase}
+.fix q{display:block;font:14px/1.55 var(--mono);color:var(--ink2);background:var(--bg);border-radius:12px;padding:12px 14px;flex:1;quotes:none}
+.fix .copy{align-self:flex-start}
+
+/* ===== shortcuts ===== */
+.keysgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.k{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;align-items:center;gap:16px;transition:transform .3s var(--ease)}
+.k:hover{transform:translateY(-3px)}
+.k kbd{font-size:17px;min-width:44px;text-align:center;padding:6px 10px;border-radius:10px;border-bottom-width:3px}
+.k span{font-size:15px;color:var(--ink2)}
+
+/* ===== faq ===== */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:60px}
+.faq details{border-bottom:1px solid var(--line2);padding:22px 0}
+.faq summary{list-style:none;cursor:pointer;font-size:20px;font-weight:600;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:20px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-weight:400;font-size:26px;line-height:1;color:var(--mute);transition:transform .3s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg);color:var(--rust)}
+.faq details p{margin-top:12px;color:var(--ink2);max-width:640px}
+
+/* ===== cta + footer ===== */
+.cta-band{margin:40px 0 0;background:var(--ink);color:#fff;border-radius:34px;padding:80px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;position:relative;overflow:hidden}
+.cta-band h2 .g{color:#8f8b86}
+.cta-band h2 .r{color:var(--coral)}
+.cta-band p{color:#bdb9b3;margin-top:18px;font-size:18px}
+.cta-band .acts{display:flex;flex-direction:column;gap:12px;align-items:flex-end;position:relative;z-index:1}
+.cta-band .btn.dark{background:#fff;color:var(--ink)}
+.cta-band .btn.light{background:#2a2a2a;color:#fff}
+.cta-band .rings{position:absolute;right:-120px;top:-120px;width:460px;height:460px;opacity:.16}
+footer{padding:60px 0 50px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;align-items:flex-end}
+footer .lic{font:12px/1.6 var(--mono);max-width:620px}
+footer a{text-decoration:none;color:var(--ink2)}
+footer a:hover{color:var(--rust)}
+
+/* scroll reveal */
+.rv{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .8s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* ===== mini slides (16:9, sized in container units so they scale anywhere) ===== */
+.mini{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;container-type:inline-size;background:#fff;color:var(--ink);font-family:-apple-system,system-ui,sans-serif}
+.mini .mh{position:absolute;left:6cqw;top:5.5cqw;font-size:4.6cqw;font-weight:700;letter-spacing:-.04em;line-height:1}
+.mini .ms{position:absolute;left:6cqw;top:11.6cqw;font:600 1.9cqw var(--mono);color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+/* bars */
+.m-bars{background:#fff7f2}
+.m-bars .bars{position:absolute;left:6cqw;right:6cqw;bottom:7cqw;height:26cqw;display:flex;align-items:flex-end;gap:2.2cqw;border-bottom:.3cqw solid #e6d6cc}
+.m-bars .bars i{flex:1;height:var(--h);border-radius:1.2cqw 1.2cqw 0 0;background:linear-gradient(var(--coral),var(--rust));transform-origin:bottom;animation:grow 5s var(--ease) infinite;animation-delay:calc(var(--i)*.09s)}
+.m-bars .bars i:last-child{background:var(--ink)}
+@keyframes grow{0%{transform:scaleY(0)}28%,86%{transform:scaleY(1)}100%{transform:scaleY(0)}}
+/* line */
+.m-line{background:#f4f7ff}
+.m-line svg{position:absolute;left:5cqw;right:5cqw;bottom:5cqw;width:90cqw;height:32cqw}
+.m-line .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 5s var(--zoom) infinite}
+.m-line .ar{opacity:0;animation:fadeA 5s infinite}
+@keyframes draw{0%{stroke-dashoffset:1}45%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fadeA{0%,30%{opacity:0}50%,88%{opacity:.5}100%{opacity:0}}
+/* cube */
+.m-cube{background:radial-gradient(circle at 70% 50%,#efe9ff,#fff 60%)}
+.m-cube .scene{position:absolute;right:13cqw;top:50%;width:22cqw;height:22cqw;margin-top:-11cqw;perspective:90cqw}
+.m-cube .cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:cube 12s linear infinite}
+.m-cube .cube b{position:absolute;inset:0;display:grid;place-items:center;font-size:3cqw;font-weight:700;color:var(--plum);border:.35cqw solid var(--plum);background:rgba(138,92,214,.09);border-radius:1cqw}
+.m-cube .cube b:nth-child(1){transform:translateZ(11cqw)}.m-cube .cube b:nth-child(2){transform:rotateY(180deg) translateZ(11cqw)}
+.m-cube .cube b:nth-child(3){transform:rotateY(90deg) translateZ(11cqw)}.m-cube .cube b:nth-child(4){transform:rotateY(-90deg) translateZ(11cqw)}
+.m-cube .cube b:nth-child(5){transform:rotateX(90deg) translateZ(11cqw)}.m-cube .cube b:nth-child(6){transform:rotateX(-90deg) translateZ(11cqw)}
+@keyframes cube{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(340deg) rotateY(720deg)}}
+.m-cube .lst{position:absolute;left:6cqw;top:21cqw;font-size:2.4cqw;line-height:1.9;color:var(--ink2)}
+/* orbit */
+.m-orbit{background:#0f1020;color:#fff}
+.m-orbit .ms{color:#8d8fb0}
+.m-orbit .sys{position:absolute;right:8cqw;top:50%;width:46cqw;height:46cqw;margin-top:-23cqw}
+.m-orbit .sun{position:absolute;left:50%;top:50%;width:8cqw;height:8cqw;margin:-4cqw;border-radius:50%;background:radial-gradient(#ffe08a,#f59b2b);box-shadow:0 0 6cqw #f5a62b}
+.m-orbit .o{position:absolute;left:50%;top:50%;border:.15cqw solid rgba(255,255,255,.16);border-radius:50%;animation:spin var(--t) linear infinite}
+.m-orbit .o::after{content:"";position:absolute;left:50%;top:calc(var(--p)/-2);width:var(--p);height:var(--p);margin-left:calc(var(--p)/-2);border-radius:50%;background:var(--c)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.m-orbit .stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 12% 70%,#aab,transparent),radial-gradient(1.5px 1.5px at 30% 55%,#fff,transparent),radial-gradient(1px 1px at 8% 15%,#fff,transparent);opacity:.7}
+/* timeline */
+.m-time{background:#fffdf4}
+.m-time .tl{position:absolute;left:8cqw;right:8cqw;top:30cqw;height:.4cqw;background:#ece4c8}
+.m-time .tl::before{content:"";position:absolute;inset:0;background:var(--ink);transform-origin:left;animation:fill 6s var(--zoom) infinite}
+@keyframes fill{0%{transform:scaleX(0)}60%,90%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.m-time .ev{position:absolute;top:30cqw;left:var(--x);transform:translate(-50%,-50%)}
+.m-time .ev i{display:block;width:3cqw;height:3cqw;border-radius:50%;background:var(--sun);border:.6cqw solid #fff;box-shadow:0 0 0 .3cqw var(--ink);animation:pop 6s var(--ease) infinite;animation-delay:var(--d)}
+.m-time .ev span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:2.2cqw;font-weight:600;top:4cqw;text-align:center;line-height:1.25}
+.m-time .ev span small{display:block;font:500 1.6cqw var(--mono);color:var(--mute)}
+.m-time .ev:nth-child(even) span{top:auto;bottom:4cqw}
+@keyframes pop{0%,5%{transform:scale(0)}15%,90%{transform:scale(1)}100%{transform:scale(0)}}
+/* flow */
+.m-flow{background:#f2fbf6}
+.m-flow .box{position:absolute;top:24cqw;width:20cqw;height:13cqw;border-radius:2cqw;background:#fff;border:.3cqw solid var(--ink);display:grid;place-items:center;font-size:2.4cqw;font-weight:700;text-align:center;line-height:1.15}
+.m-flow .box small{display:block;font:500 1.5cqw var(--mono);color:var(--mute);margin-top:.6cqw}
+.m-flow .box.hot{background:var(--mint);border-color:var(--mint);color:#fff}
+.m-flow .box.hot small{color:#e2fff1}
+.m-flow svg{position:absolute;inset:0;width:100%;height:100%}
+.m-flow .dash{stroke-dasharray:1.6 1.2;animation:march 1.2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-2.8}}
+/* counter */
+.m-count{background:var(--ink);color:#fff}
+.m-count .ms{color:#8d8a85}
+.m-count .big{position:absolute;left:6cqw;top:20cqw;font-size:15cqw;font-weight:750;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums;color:var(--coral)}
+.m-count .sub{position:absolute;left:6.4cqw;bottom:6cqw;font:500 2cqw var(--mono);color:#a9a6a0}
+.m-count .spark{position:absolute;right:6cqw;bottom:6cqw;width:30cqw;height:10cqw}
+/* donut */
+.m-donut{background:#fff}
+.m-donut .d{position:absolute;right:10cqw;top:50%;width:32cqw;height:32cqw;margin-top:-16cqw;border-radius:50%;background:conic-gradient(var(--rust) 0 42%,var(--coral) 0 68%,var(--sun) 0 86%,var(--ink) 0 100%);animation:dspin 8s var(--zoom) infinite;-webkit-mask:radial-gradient(circle,transparent 9cqw,#000 9.2cqw);mask:radial-gradient(circle,transparent 9cqw,#000 9.2cqw)}
+@keyframes dspin{0%{transform:rotate(-90deg) scale(.6);opacity:0}20%,85%{transform:rotate(0) scale(1);opacity:1}100%{transform:rotate(0) scale(1);opacity:0}}
+.m-donut .lg{position:absolute;left:6cqw;top:21cqw;font-size:2.3cqw;line-height:2.2}
+.m-donut .lg i{display:inline-block;width:2cqw;height:2cqw;border-radius:.5cqw;margin-right:1.4cqw;vertical-align:-.3cqw}
+.m-donut .lg b{font-variant-numeric:tabular-nums;margin-left:1cqw}
+/* code */
+.m-code{background:#17161a;color:#e9e6f0}
+.m-code .ms{color:#8c8896}
+.m-code .mh{color:#fff}
+.m-code pre{position:absolute;left:6cqw;top:19cqw;font:2.4cqw/1.65 var(--mono)}
+.m-code pre span{display:block;opacity:0;animation:line 7s infinite;animation-delay:calc(var(--i)*.45s)}
+@keyframes line{0%{opacity:0;transform:translateX(-1cqw)}6%,85%{opacity:1;transform:none}100%{opacity:0}}
+.m-code .ok{color:#8fd4a8}.m-code .k{color:#f59e7f}.m-code .y{color:#f5c84b}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Slides home">
+      <svg viewBox="-52 -52 104 104" aria-hidden="true"><circle r="50" fill="#fff"/><path d="M0,-50 A50,50 0 0,1 0,50 A25,25 0 0,1 0,0 A25,25 0 0,0 0,-50Z" fill="#151515"/><circle cy="-25" r="7" fill="#151515"/><circle cy="25" r="7" fill="#fff"/><circle r="50" fill="none" stroke="#151515" stroke-width="3"/></svg>
+      Slides
+    </a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#prompt">Prompt builder</a></li>
+      <li><a href="#anything">Showcase</a></li>
+      <li><a href="#try">Try your code</a></li>
+      <li><a href="#keys">Shortcuts</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a class="btn dark" href="slides.html">Open Slides <span class="arr">→</span></a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="kicker">HTML slides · made with any AI</div>
+      <h1>Ask AI.<br><span class="r">Paste it.</span><br><span class="g">Present</span> <span class="ticker" aria-label="anything"><span id="tick">anything.</span></span></h1>
+      <p class="lede">Slides turns every HTML file into a slide. You don't write code: ask ChatGPT, Claude or Gemini for a slide, paste the answer, and present charts, 3D, diagrams and live demos straight from your browser.</p>
+      <div class="cta">
+        <a class="btn dark" href="slides.html">Open Slides, it's free <span class="arr">→</span></a>
+        <a class="btn light" href="#how">Watch how ↓</a>
+      </div>
+      <div class="meta">
+        <div><b>1 file</b>nothing to install</div>
+        <div><b>3 steps</b>ask · paste · present</div>
+        <div><b>∞</b>if a browser can draw it</div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="stack" id="stack">
+        <figure class="card" style="--hx:-10px;--hy:30px"><div class="mini m-bars"><div class="mh">Q3 revenue</div><div class="ms">charts</div><div class="bars"><i style="--h:40%;--i:0"></i><i style="--h:58%;--i:1"></i><i style="--h:50%;--i:2"></i><i style="--h:74%;--i:3"></i><i style="--h:66%;--i:4"></i><i style="--h:96%;--i:5"></i></div></div><figcaption><span>01 · chart</span><span>bars.html</span></figcaption></figure>
+        <figure class="card" style="--hx:110px;--hy:160px"><div class="mini m-orbit"><div class="stars"></div><div class="mh">Solar system</div><div class="ms">animation</div><div class="sys"><div class="sun"></div><div class="o" style="width:22cqw;height:22cqw;margin:-11cqw;--t:5s;--p:2.4cqw;--c:#7cc4ff"></div><div class="o" style="width:34cqw;height:34cqw;margin:-17cqw;--t:9s;--p:3cqw;--c:#ee7a58"></div><div class="o" style="width:46cqw;height:46cqw;margin:-23cqw;--t:14s;--p:2cqw;--c:#f5c84b"></div></div></div><figcaption><span>02 · motion</span><span>orbit.html</span></figcaption></figure>
+        <figure class="card" style="--hx:250px;--hy:0px"><div class="mini m-cube"><div class="mh">Real 3D</div><div class="ms">css 3d</div><div class="scene"><div class="cube"><b>HTML</b><b>CSS</b><b>SVG</b><b>JS</b><b>3D</b><b>AI</b></div></div></div><figcaption><span>03 · 3d</span><span>cube.html</span></figcaption></figure>
+        <figure class="card" style="--hx:330px;--hy:220px"><div class="mini m-donut"><div class="mh">Where time goes</div><div class="ms">breakdown</div><div class="lg"><div><i style="background:var(--rust)"></i>Build<b>42%</b></div><div><i style="background:var(--coral)"></i>Design<b>26%</b></div><div><i style="background:var(--sun)"></i>Test<b>18%</b></div></div><div class="d"></div></div><figcaption><span>04 · data</span><span>donut.html</span></figcaption></figure>
+        <figure class="card" style="--hx:170px;--hy:320px"><div class="mini m-time"><div class="mh">Our story</div><div class="ms">timeline</div><div class="tl"></div><div class="ev" style="--x:12%;--d:.3s"><i></i><span>Idea<small>2023</small></span></div><div class="ev" style="--x:37%;--d:.9s"><i></i><span>Beta<small>2024</small></span></div><div class="ev" style="--x:63%;--d:1.5s"><i></i><span>Launch<small>2025</small></span></div><div class="ev" style="--x:88%;--d:2.1s"><i></i><span>Today<small>2026</small></span></div></div><figcaption><span>05 · story</span><span>timeline.html</span></figcaption></figure>
+      </div>
+      <div class="bubble b1">@you · "make it pop"</div>
+      <div class="bubble dk b2">@ai · here's your slide</div>
+      <div class="bubble b3">@audience · wow</div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap"><span>Works with code from</span><i>ChatGPT</i><i>Claude</i><i>Gemini</i><i>Copilot</i><i>DeepSeek</i><i>Grok</i><i>any AI that writes HTML</i></div>
+</div>
+
+<!-- ============ HOW (zoom motion tutorial) ============ -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="kicker">Tutorial · 60 seconds</div><h2>From a chat <span class="r">to a slide</span><br><span class="g">in eight small moves.</span></h2></div>
+      <p>Never written code? You don't need to. Watch the camera zoom into each click, or press any step to jump to it. It's exactly what you'll do.</p>
+    </div>
+
+    <div class="demo rv">
+      <div class="view" id="view">
+        <div class="world" id="world">
+          <!-- AI chat window -->
+          <div class="win" id="w-chat">
+            <div class="bar"><i></i><i></i><i></i><span>Any AI chat</span></div>
+            <div class="chat-body">
+              <div class="msg-u" id="m-user"></div>
+              <div class="msg-a" id="m-ai">Here's your slide as one HTML file:
+                <div class="codeblock" id="codeblock">
+                  <div class="cb-h"><span>html</span><b id="copybtn">Copy code</b></div>
+                  <pre id="code"></pre>
+                </div>
+              </div>
+            </div>
+            <div class="chat-input" id="chatin"><div class="ph" id="typing"></div><div class="send" id="send">↑</div></div>
+          </div>
+          <!-- Slides app window -->
+          <div class="win" id="w-app">
+            <div class="bar"><i></i><i></i><i></i><span>slides.html</span></div>
+            <div class="app-body" id="appbody">
+              <div class="app-home">
+                <h4>Slides</h4>
+                <p>Every HTML file is a slide.</p>
+                <div class="row"><span>Open <kbd>O</kbd></span><span class="pri" id="newbtn">New slide <kbd>C</kbd></span><span>Try a sample</span></div>
+              </div>
+              <div class="app-ed" id="apped">
+                <div class="ed-bar"><span>Design</span><span>Show code</span><span>+ New slide</span><span class="save" id="savebtn">Save</span></div>
+                <div class="ed-split">
+                  <div class="ed-code" id="edcode"></div>
+                  <div class="ed-prev" id="edprev">
+                    <div class="mini m-orbit" id="demoSlide"><div class="stars"></div><div class="mh">Our Solar System</div><div class="ms">8 planets · 1 star</div><div class="sys"><div class="sun"></div><div class="o" style="width:22cqw;height:22cqw;margin:-11cqw;--t:5s;--p:2.4cqw;--c:#7cc4ff"></div><div class="o" style="width:34cqw;height:34cqw;margin:-17cqw;--t:9s;--p:3cqw;--c:#ee7a58"></div><div class="o" style="width:46cqw;height:46cqw;margin:-23cqw;--t:14s;--p:2cqw;--c:#f5c84b"></div></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 9.5-6.6 1.4 3.9 7.4-2.9 1.5-3.9-7.4L4 19z" fill="#151515" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="hud">
+          <div class="zoom-read" id="zoomread">Zoom 100%</div>
+          <div class="toast" id="toast">Copied to clipboard ✓</div>
+          <div class="keys" id="keys"></div>
+        </div>
+      </div>
+
+      <div class="caption"><b id="cap-t">Open any AI chat</b><p id="cap-d"></p></div>
+      <div class="demo-ctl">
+        <button class="play" id="playbtn" aria-label="Pause"><svg viewBox="0 0 20 20" id="playico"><rect x="4" y="3" width="4" height="14" rx="1" fill="#fff"/><rect x="12" y="3" width="4" height="14" rx="1" fill="#fff"/></svg></button>
+        <ol class="steps" id="steps"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROMPT BUILDER ============ -->
+<section class="sec" id="prompt" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="kicker">Prompt builder</div><h2>Don't know what <span class="r">to ask?</span><br><span class="g">Tick a few boxes.</span></h2></div>
+      <p>A good prompt is the whole trick. This one already contains the rules that make AI code work in Slides, so you only fill in your topic. Copy it into any AI chat.</p>
+    </div>
+    <div class="builder rv">
+      <div class="panel">
+        <div class="field"><label for="f-topic">1 · What is the slide about?</label><input type="text" id="f-topic" value="How a seed becomes a tree"></div>
+        <div class="field"><label for="f-text">2 · Your own text (optional)</label><textarea id="f-text" rows="3" placeholder="Paste your bullet points or notes. Leave empty and the AI writes short text for you."></textarea></div>
+        <div class="field"><span class="lbl">3 · What should it show?</span><div class="chips" id="f-type"></div></div>
+        <div class="field"><span class="lbl">4 · Colours</span><div class="chips" id="f-pal"></div></div>
+        <div class="field" style="display:flex;gap:40px;align-items:flex-end;margin-bottom:0">
+          <div><span class="lbl" style="font:600 12px var(--mono);letter-spacing:.12em;color:var(--mute);display:block;margin-bottom:10px;white-space:nowrap;text-transform:uppercase">5 · How many slides</span><div class="num"><button type="button" id="n-dn" aria-label="Fewer">−</button><output id="n-out">1</output><button type="button" id="n-up" aria-label="More">+</button></div></div>
+          <div class="toggles">
+            <label class="tg"><input type="checkbox" id="t-anim" checked> Animations</label>
+            <label class="tg"><input type="checkbox" id="t-frag" checked> Reveal points on click</label>
+            <label class="tg"><input type="checkbox" id="t-notes"> Speaker notes</label>
+          </div>
+        </div>
+      </div>
+      <div class="panel out">
+        <div class="oh"><span>Your prompt · ready to paste</span><button class="copy" id="copyPrompt">Copy prompt</button></div>
+        <pre id="promptOut"></pre>
+        <div class="tip">Then: copy the code the AI sends back → in Slides press <b>New slide</b> → paste → <b>Save</b>. Want changes? Just reply “make the title bigger” and paste the new code again.</div>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="rule rv"><span class="n">RULE 01</span><b>One file per slide</b><p>Each slide is one complete HTML file. For a deck, ask for one code block per slide.</p></div>
+      <div class="rule rv"><span class="n">RULE 02</span><b>Everything inside</b><p>No outside libraries or web fonts. Then the slide works offline, on any projector.</p></div>
+      <div class="rule rv"><span class="n">RULE 03</span><b>Fill the screen</b><p>Ask for a 16:9 slide sized in <code>vw</code>/<code>vh</code>, so nothing scrolls or gets cut off.</p></div>
+      <div class="rule rv"><span class="n">RULE 04</span><b>Steps on click</b><p>Points with <code>class="fragment"</code> appear one at a time when you press <kbd>→</kbd>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SHOWCASE ============ -->
+<section class="sec" id="anything" style="padding-top:60px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="kicker">Showcase · all plain HTML</div><h2>If a browser can draw it,<br><span class="r">it's a slide.</span></h2></div>
+      <p>Charts, 3D, timelines, diagrams, live counters, code. PowerPoint can't do half of these. Click any slide to zoom in and copy the prompt that makes it.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- ============ PLAYGROUND ============ -->
+<section class="sec" id="try" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="kicker">Playground</div><h2>Check the AI's code<br><span class="g">before you</span> <span class="r">present it.</span></h2></div>
+      <p>Paste what the AI gave you on the left. The slide renders live on the right, at real projector size. Zoom in to check the details, zoom out to see it whole.</p>
+    </div>
+    <div class="play-g rv">
+      <div class="pg-in">
+        <textarea id="pg-code" spellcheck="false" aria-label="HTML code"></textarea>
+        <div class="row"><button class="btn sm dark" id="pg-run">Render ↻</button><button class="btn sm light" id="pg-ex">Load an example</button><button class="btn sm light" id="pg-clear">Clear</button><span class="hint">Renders as you type</span></div>
+      </div>
+      <div class="pg-out">
+        <div class="pg-screen" id="pg-screen"><div class="scaler" id="pg-scaler"><iframe id="pg-frame" title="Slide preview" sandbox="allow-scripts"></iframe></div></div>
+        <div class="pg-bar"><button class="zb" id="z-out" aria-label="Zoom out">−</button><output id="z-val">Fit</output><button class="zb" id="z-in" aria-label="Zoom in">+</button><button class="btn sm light" id="z-fit">Fit</button><span class="hint">Looks right? <a href="slides.html">Open Slides</a> and paste it into a new slide.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section class="sec" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="kicker">Why HTML</div><h2>Slides that <span class="r">move,</span><br><span class="g">not slides that sit.</span></h2></div>
+      <p>A slide made of HTML is a tiny web page. That means it can animate, compute, react and play, and it still opens in any browser.</p>
+    </div>
+    <div class="compare rv">
+      <table>
+        <tr><th>You want to…</th><th>Usual slide apps</th><th>Slides + AI</th></tr>
+        <tr><td>Make a slide without design skills</td><td><span class="no">~</span>Templates, then lots of dragging</td><td><span class="yes">✓</span>Describe it in a sentence</td></tr>
+        <tr><td>Animated charts and live numbers</td><td><span class="no">✕</span>Static pictures of charts</td><td><span class="yes">✓</span>Real charts that draw themselves</td></tr>
+        <tr><td>3D, physics, maps, simulations</td><td><span class="no">✕</span>Embed a video, hope it plays</td><td><span class="yes">✓</span>Running live on the slide</td></tr>
+        <tr><td>Change one thing quickly</td><td><span class="no">~</span>Find the box, fix the style</td><td><span class="yes">✓</span>“Make the title red”, paste again</td></tr>
+        <tr><td>Share the deck</td><td><span class="no">~</span>Needs the same app and fonts</td><td><span class="yes">✓</span>One offline file, any browser</td></tr>
+        <tr><td>Cost and setup</td><td><span class="no">~</span>Account or licence</td><td><span class="yes">✓</span>One free HTML file, no install</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FIXES ============ -->
+<section class="sec" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="kicker">When something looks off</div><h2>Don't fix the code.<br><span class="r">Ask again.</span></h2></div>
+      <p>Paste one of these follow-ups into the same chat. The AI changes its own code, you paste the new version. Repeat until you love it.</p>
+    </div>
+    <div class="fixes" id="fixes"></div>
+  </div>
+</section>
+
+<!-- ============ SHORTCUTS ============ -->
+<section class="sec" id="keys" style="padding-top:40px">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div><div class="kicker">Cheat sheet</div><h2>Present like <span class="r">a pro</span><br><span class="g">with a dozen keys.</span></h2></div>
+      <p>Press <kbd>?</kbd> inside Slides at any time to see every shortcut.</p>
+    </div>
+    <div class="keysgrid" id="keysgrid"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec" id="faq" style="padding-top:40px">
+  <div class="wrap faq">
+    <div class="rv"><div class="kicker">FAQ</div><h2 style="margin-top:18px">Questions,<br><span class="g">answered.</span></h2></div>
+    <div class="rv">
+      <details open><summary>Do I need to know how to code?</summary><p>No. You describe the slide in plain words, the AI writes the HTML, and you copy and paste it. If something looks wrong, you tell the AI and paste its new version.</p></details>
+      <details><summary>Which AI should I use?</summary><p>Any chat AI that writes code: ChatGPT, Claude, Gemini, Copilot and others. Use the prompt builder above so the code follows the rules Slides likes.</p></details>
+      <details><summary>Where are my slides saved?</summary><p>If you open a folder in Chrome or Edge, each slide is saved as an <code>.html</code> file in that folder. Without a folder, slides are kept in the browser tab, so use <b>⋯ → Download as one file</b> to keep them.</p></details>
+      <details><summary>Can I make a whole deck?</summary><p>Yes. Ask for several slides with one code block each, then use <b>+ New slide</b> in the editor for each one. Slides play in name order, and you can drag them into a new order in All slides (<kbd>G</kbd>).</p></details>
+      <details><summary>Can I add my own pictures?</summary><p>Yes. Put the image next to your slides in the folder and tell the AI the file name (for example <code>team.jpg</code>), or insert it with the <b>Media</b> button in the editor.</p></details>
+      <details><summary>Does it work offline and on a projector?</summary><p>Yes. Slides is one HTML file, and the exported deck is one file too, with every slide, image and note inside. Use a desktop browser; press <kbd>F11</kbd> for full screen.</p></details>
+      <details><summary>Is it free?</summary><p>Free for personal use, study, teaching, research, hobby work, charities and public institutions, under the PolyForm Noncommercial licence. Business use needs a separate licence.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<div class="wrap">
+  <div class="cta-band rv">
+    <svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1"><circle cx="100" cy="100" r="30"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="80"/><circle cx="100" cy="100" r="99"/></g></svg>
+    <div>
+      <div class="kicker" style="color:#8f8b86">Your turn</div>
+      <h2 style="margin-top:18px">What will you <span class="r">make</span><br><span class="g">your first slide about?</span></h2>
+      <p>Open Slides, press <kbd>C</kbd> for a new slide, and paste. That's it.</p>
+    </div>
+    <div class="acts">
+      <a class="btn dark" href="slides.html">Open Slides <span class="arr">→</span></a>
+      <a class="btn light" href="slides.html" download>Download slides.html ↓</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="#top" style="margin-bottom:14px">Slides</a>
+      <div class="lic">Licensed under PolyForm Noncommercial 1.0.0.<br>Required Notice: Copyright (c) 2026 Mohan P (https://github.com/quantummohan)</div>
+    </div>
+    <div style="text-align:right">Developed by <a href="https://github.com/quantummohan" target="_blank" rel="noopener noreferrer"><b>Mohan P</b> · @quantummohan ↗</a></div>
+  </div>
+</footer>
+
+<!-- lightbox -->
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="scrim" id="lb-scrim"></div>
+  <div class="frame" id="lb-frame"></div>
+  <div class="side"><p id="lb-prompt"></p><button class="copy" id="lb-copy" style="padding:12px 20px;font-size:13px">Copy prompt</button></div>
+  <button class="x" id="lb-x" aria-label="Close">✕</button>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- copy helper ---------- */
+async function copyText(text, btn){
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t=document.createElement('textarea'); t.value=text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  if (btn){ const o=btn.textContent; btn.textContent='Copied ✓'; btn.classList.add('done'); setTimeout(()=>{btn.textContent=o;btn.classList.remove('done');},1600); }
+}
+
+/* ---------- nav + reveal ---------- */
+addEventListener('scroll', () => $('#nav').classList.toggle('scrolled', scrollY > 8), {passive:true});
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }), {threshold:.12});
+const observeRv = () => document.querySelectorAll('.rv:not(.in)').forEach(el => io.observe(el));
+
+/* ---------- hero ---------- */
+setTimeout(() => $('#stack').classList.add('fanned'), 250);
+const words = ['anything.','charts.','3D.','timelines.','diagrams.','live code.','maps.','your idea.'];
+let wi = 0; const tick = $('#tick');
+setInterval(() => {
+  if (reduce) return;
+  tick.style.transform = 'translateY(-110%)';
+  setTimeout(() => { wi = (wi+1) % words.length; tick.style.transition='none'; tick.textContent = words[wi]; tick.style.transform='translateY(110%)';
+    void tick.offsetWidth; tick.style.transition=''; tick.style.transform='translateY(0)'; }, 700);
+}, 2600);
+
+/* ============================================================
+   ZOOM-MOTION TUTORIAL: a camera over a 1600×900 world
+   ============================================================ */
+const view = $('#view'), world = $('#world'), cursor = $('#cursor');
+const PROMPT = 'Make one self-contained HTML slide, 16:9, titled “Our Solar System”, with planets orbiting the sun. No external libraries.';
+const CODE = [
+  ['<span class="t-tag">&lt;!DOCTYPE html&gt;</span>'],
+  ['<span class="t-tag">&lt;html&gt;</span><span class="t-tag">&lt;head&gt;</span>'],
+  ['<span class="t-tag">&lt;style&gt;</span>'],
+  ['  body { <span class="t-at">margin</span>:0; <span class="t-at">background</span>:<span class="t-str">#0f1020</span> }'],
+  ['  .sun { <span class="t-at">width</span>:8vw; <span class="t-at">border-radius</span>:50% }'],
+  ['  .orbit { <span class="t-at">animation</span>: spin 9s linear infinite }'],
+  ['  @keyframes spin { to { <span class="t-at">transform</span>: rotate(1turn) } }'],
+  ['<span class="t-tag">&lt;/style&gt;</span><span class="t-tag">&lt;/head&gt;</span>'],
+  ['<span class="t-tag">&lt;body&gt;</span>'],
+  ['  <span class="t-tag">&lt;h1&gt;</span>Our Solar System<span class="t-tag">&lt;/h1&gt;</span>'],
+  ['  <span class="t-tag">&lt;div</span> <span class="t-at">class</span>=<span class="t-str">"sun"</span><span class="t-tag">&gt;&lt;/div&gt;</span> …'],
+].map(a => a[0]);
+
+let cam = {x:800, y:450, s:1};
+function VW(){ return view.clientWidth; } function VH(){ return view.clientHeight; }
+function fitScale(){ return Math.min(VW()/1600, VH()/900); }
+function setCam(x, y, s){
+  cam = {x, y, s};
+  const tx = VW()/2 - x*s, ty = VH()/2 - y*s;
+  world.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  $('#zoomread').textContent = 'Zoom ' + Math.round(s/fitScale()*100) + '%';
+}
+function rectOf(el){ let x=0,y=0,e=el; while(e && e!==world){ x+=e.offsetLeft; y+=e.offsetTop; e=e.offsetParent; } return {x,y,w:el.offsetWidth,h:el.offsetHeight}; }
+function overview(){ setCam(800, 450, fitScale()); }
+function focus(el, pad=1.35, max=4){ const r=rectOf(el); const s=Math.min(VW()/(r.w*pad), VH()/(r.h*pad), fitScale()*max); setCam(r.x+r.w/2, r.y+r.h/2, s); }
+function moveCursor(el, dx=.55, dy=.6){ const r=rectOf(el); cursor.style.transform = `translate(${r.x+r.w*dx}px,${r.y+r.h*dy}px)`; }
+function clickFx(el){ cursor.classList.remove('click'); void cursor.offsetWidth; cursor.classList.add('click'); if(el){ el.classList.add('press'); setTimeout(()=>el.classList.remove('press'),180);} }
+function keys(list){ const k=$('#keys'); k.innerHTML = list ? list.map(x => x==='+' ? '<em>+</em>' : `<kbd>${x}</kbd>`).join('') : ''; k.classList.toggle('on', !!list); }
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = isMac ? '⌘' : 'Ctrl';
+
+/* scene setters: put the DOM in the state *before* step i */
+function scene(i){
+  const u=$('#m-user'), a=$('#m-ai'), app=$('#w-app'), ed=$('#apped');
+  $('#typing').textContent = ''; $('#typing').classList.remove('caret');
+  u.textContent = PROMPT; u.classList.toggle('show', i>=2);
+  a.classList.toggle('show', i>=2);
+  $('#code').innerHTML = i>=3 ? CODE.join('\n') : '';
+  $('#copybtn').classList.remove('hit'); $('#copybtn').textContent='Copy code';
+  app.classList.toggle('on-ed', i>=5); app.classList.toggle('present', i>=7);
+  $('#edcode').innerHTML = i>=6 ? CODE.join('\n') : '';
+  ed.classList.toggle('live', i>=7);
+  $('#toast').classList.remove('on'); keys(null);
+}
+
+const STEPS = [
+  {t:'Open any AI chat', d:'ChatGPT, Claude, Gemini, Copilot: any of them can write HTML. Keep slides.html open in another tab.', s:'Start',
+   run: async g => { overview(); cursor.style.transform='translate(800px,470px)'; await g(2600); }},
+  {t:'Describe your slide', d:'Say what it is about and what it should show. Add “one self-contained HTML file”, or use the prompt builder below.', s:'Ask',
+   run: async g => { focus($('#chatin'),1.25); moveCursor($('#chatin'),.3,.5); await g(1100); clickFx(); $('#typing').classList.add('caret');
+     for (let i=1;i<=PROMPT.length;i+=2){ $('#typing').textContent = PROMPT.slice(0,i); await g(22); }
+     $('#typing').textContent = PROMPT; await g(500); moveCursor($('#send'),.5,.5); await g(900); clickFx($('#send'));
+     $('#typing').textContent=''; $('#typing').classList.remove('caret'); $('#m-user').classList.add('show'); await g(900); }},
+  {t:'The AI writes the code', d:'You\'ll get a block of code. Don\'t read it, don\'t edit it. Just wait until it finishes.', s:'Wait',
+   run: async g => { focus($('#codeblock'),1.15); $('#m-ai').classList.add('show'); await g(900);
+     for (let i=1;i<=CODE.length;i++){ $('#code').innerHTML = CODE.slice(0,i).join('\n'); await g(260); } await g(900); }},
+  {t:'Copy the code', d:'Press the “Copy code” button on the code block. That copies the whole slide in one go.', s:'Copy',
+   run: async g => { focus($('#copybtn'),4.5,3); await g(700); moveCursor($('#copybtn'),.5,.55); await g(1100);
+     clickFx($('#copybtn')); $('#copybtn').classList.add('hit'); $('#copybtn').textContent='Copied ✓'; $('#toast').classList.add('on'); await g(1500); $('#toast').classList.remove('on'); }},
+  {t:'Open slides.html, press New slide', d:'Click “New slide”, or just press C on the home screen. An editor opens.', s:'New',
+   run: async g => { overview(); await g(400); moveCursor($('#newbtn')); await g(1300); focus($('#newbtn'),2.6,3.4); await g(1100);
+     clickFx($('#newbtn')); keys(['C']); await g(700); $('#w-app').classList.add('on-ed'); await g(700); keys(null); focus($('#w-app'),1.08); await g(1300); }},
+  {t:'Paste it', d:`Click in the code area, press ${MOD} + A to select the starter code, then ${MOD} + V to paste yours over it.`, s:'Paste',
+   run: async g => { focus($('#edcode'),1.25); moveCursor($('#edcode'),.4,.3); await g(1200); clickFx();
+     keys([MOD,'+','A']); await g(900); keys([MOD,'+','V']); await g(500); $('#edcode').innerHTML = CODE.join('\n'); await g(1400); keys(null); await g(300); }},
+  {t:'Save, and watch it come alive', d:`Press Save (or ${MOD} + S). The preview on the right shows your real slide, animations and all.`, s:'Save',
+   run: async g => { focus($('.ed-bar'),1.6,3); moveCursor($('#savebtn'),.5,.55); await g(1200); clickFx($('#savebtn')); keys([MOD,'+','S']); await g(600);
+     $('#apped').classList.add('live'); keys(null); focus($('#edprev'),1.12); moveCursor($('#edprev'),.92,.9); await g(2600); }},
+  {t:'Present', d:'Close the editor and press F11 for full screen. → and Space go forward, ← goes back. Need another slide? “+ New slide”.', s:'Present',
+   run: async g => { $('#w-app').classList.add('present'); cursor.style.transform='translate(1500px,880px)'; focus($('#appbody'),1.02); await g(900);
+     keys(['F11']); await g(1200); keys(['←','→']); await g(1700); keys(null); overview(); await g(2200); }},
+];
+
+const stepsEl = $('#steps');
+stepsEl.innerHTML = STEPS.map((s,i)=>`<li><button type="button" data-i="${i}"><small>0${i+1}</small>${s.s}</button></li>`).join('');
+let cur = 0, token = 0, playing = !reduce, inView = false;
+
+function mark(i){
+  [...stepsEl.children].forEach((li,j)=>{ li.classList.toggle('done', j<i); li.classList.toggle('cur', j===i); li.querySelector('button').style.setProperty('--p', '0%'); });
+  $('#cap-t').textContent = STEPS[i].t; $('#cap-d').textContent = STEPS[i].d;
+}
+async function runFrom(i){
+  const my = ++token; cur = i; scene(i); mark(i);
+  const g = async ms => { await wait(ms); if (my !== token) throw 0; };
+  const t0 = performance.now(); const btn = stepsEl.children[i].querySelector('button');
+  const prog = () => { if (my!==token) return; btn.style.setProperty('--p', Math.min(100,(performance.now()-t0)/90) + '%'); requestAnimationFrame(prog); };
+  // progress bar: approximate, finishes when step ends
+  let raf = requestAnimationFrame(prog);
+  try { await STEPS[i].run(g); } catch { return; }
+  if (my !== token) return;
+  btn.style.setProperty('--p','100%');
+  while (!playing || !inView){ await wait(200); if (my !== token) return; }
+  runFrom((i+1) % STEPS.length);
+}
+stepsEl.addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; runFrom(+b.dataset.i); });
+function setPlay(p){ playing = p; $('#playbtn').setAttribute('aria-label', p?'Pause':'Play');
+  $('#playico').innerHTML = p ? '<rect x="4" y="3" width="4" height="14" rx="1" fill="#fff"/><rect x="12" y="3" width="4" height="14" rx="1" fill="#fff"/>' : '<path d="M5 3l12 7-12 7z" fill="#fff"/>'; }
+$('#playbtn').addEventListener('click', () => setPlay(!playing));
+setPlay(playing);
+let started = false;
+new IntersectionObserver(es => { inView = es[0].isIntersecting; if (inView && !started){ started = true; runFrom(0);} }, {threshold:.35}).observe(view);
+scene(0); mark(0);
+requestAnimationFrame(overview);
+addEventListener('resize', () => setCam(cam.x, cam.y, cam.s * 1));
+
+/* ============================================================
+   PROMPT BUILDER
+   ============================================================ */
+const TYPES = [
+  ['Bullet points','a title and 3–5 short bullet points, with a simple icon drawn in SVG next to each'],
+  ['Chart','an animated chart (bars or lines) drawn with SVG or CSS, with clear labels and numbers'],
+  ['Timeline','a horizontal timeline with dated milestones that appear one after another'],
+  ['Diagram','a flow diagram of boxes and arrows drawn with SVG, showing the steps in order'],
+  ['Big number','one huge key number that counts up, with a short line explaining it'],
+  ['Comparison','a two-column comparison (before/after or A vs B) with matching rows'],
+  ['3D','a 3D object built with CSS 3D transforms that slowly rotates'],
+  ['Interactive','a small interactive demo the presenter can click or drag during the talk'],
+  ['Title slide','a bold title slide with the topic, a subtitle and a striking background graphic'],
+];
+const PALS = [
+  ['Warm','#b33d27','warm: off-white background, near-black text, rust red and coral accents'],
+  ['Ocean','#2f6fe0','cool: white background, navy text, blue and teal accents'],
+  ['Forest','#2f8f63','natural: cream background, dark green text, green and sand accents'],
+  ['Mono','#151515','minimal black and white with one bright yellow accent'],
+  ['Dark','#5b45d6','dark background with bright violet and cyan accents'],
+  ['Let AI pick','#bbb','a colour palette that suits the topic'],
+];
+let type = 0, pal = 0, n = 1;
+$('#f-type').innerHTML = TYPES.map((t,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===type}">${t[0]}</button>`).join('');
+$('#f-pal').innerHTML = PALS.map((p,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${i===pal}"><span class="sw" style="background:${p[1]}"></span>${p[0]}</button>`).join('');
+function chipGroup(id, set){ $(id).addEventListener('click', e => { const b=e.target.closest('.chip'); if(!b) return; set(+b.dataset.i); $(id).querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed', c===b)); build(); }); }
+chipGroup('#f-type', i => type = i); chipGroup('#f-pal', i => pal = i);
+$('#n-up').onclick = () => { n = Math.min(12, n+1); build(); }; $('#n-dn').onclick = () => { n = Math.max(1, n-1); build(); };
+['#f-topic','#f-text','#t-anim','#t-frag','#t-notes'].forEach(id => $(id).addEventListener('input', build));
+let promptText = '';
+function esc(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function build(){
+  $('#n-out').textContent = n;
+  const topic = $('#f-topic').value.trim() || 'my topic';
+  const text = $('#f-text').value.trim();
+  const L = [];
+  L.push(n === 1 ? `Create ONE presentation slide as a single, self-contained HTML file.` : `Create ${n} presentation slides. Each slide must be its own complete, self-contained HTML file, in its own html code block.`);
+  L.push('', `Topic: ${topic}`);
+  L.push(`Layout: ${TYPES[type][1]}.`);
+  L.push(text ? `Use exactly this text, word for word:\n"""\n${text}\n"""` : `Write the text for me: short, clear and easy to read from the back of a room.`);
+  L.push(`Colours: ${PALS[pal][2]}.`);
+  L.push('', 'Rules:');
+  L.push('- 16:9 slide that fills the browser window. Size everything in vw/vh so nothing scrolls or gets cut off.');
+  L.push('- All CSS and JavaScript inside the file. No external libraries, CDNs, web fonts or online images. Use a system font stack.');
+  L.push('- Big, readable text. Leave generous margins.');
+  L.push($('#t-anim').checked ? '- Add smooth, tasteful entrance animations with CSS.' : '- No animations.');
+  if ($('#t-frag').checked) L.push('- Give each point class="fragment" so it appears one at a time on click. Do not write your own click or key handling.');
+  if ($('#t-notes').checked) L.push('- Add short speaker notes inside <aside class="notes"> at the end of the body.');
+  L.push('', n === 1 ? 'Reply with only the code, in one html code block.' : 'Reply with only the code blocks, one per slide, in order.');
+  promptText = L.join('\n');
+  $('#promptOut').innerHTML = esc(promptText).replace(esc(topic), `<mark>${esc(topic)}</mark>`);
+}
+build();
+$('#copyPrompt').onclick = e => copyText(promptText, e.currentTarget);
+
+/* ============================================================
+   SHOWCASE (+ zoom lightbox)
+   ============================================================ */
+const orbit = document.querySelector('.stack .m-orbit').outerHTML;
+const TILES = [
+  ['Animated bar chart','data', document.querySelector('.stack .m-bars').outerHTML, 'Bars grow in, the last one highlighted.', 'Make a 16:9 HTML slide titled "Q3 revenue" with an animated bar chart of 6 months. Bars grow up from zero one after another; highlight the last bar in black. Self-contained, no libraries.'],
+  ['Line that draws itself','data', `<div class="mini m-line"><div class="mh">Users, 2026</div><div class="ms">growth</div><svg viewBox="0 0 100 34" preserveAspectRatio="none"><path class="ar" d="M0 32 L14 28 L28 29 L42 20 L56 22 L70 12 L84 9 L100 2 L100 34 L0 34Z" fill="#5b8def" opacity=".2"/><path class="ln" pathLength="1" d="M0 32 L14 28 L28 29 L42 20 L56 22 L70 12 L84 9 L100 2" fill="none" stroke="#2f6fe0" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`, 'SVG stroke animation, like a hand drawing.', 'Make a 16:9 HTML slide titled "Users, 2026" with an SVG line chart that draws itself from left to right, then fades in a soft area under the line. Self-contained, no libraries.'],
+  ['Real 3D','3d', document.querySelector('.stack .m-cube').outerHTML.replace('<div class="scene">','<div class="lst">HTML<br>CSS<br>SVG<br>JavaScript</div><div class="scene">'), 'A cube built from six CSS faces.', 'Make a 16:9 HTML slide titled "Real 3D" with a cube built from CSS 3D transforms. Each face shows a word (HTML, CSS, SVG, JS, 3D, AI). It rotates slowly and pauses on hover. Self-contained.'],
+  ['Solar system','motion', orbit, 'Orbits in pure CSS. No video file.', 'Make a 16:9 HTML slide titled "Solar system" on a starry dark background: a glowing sun with three planets orbiting at different speeds, using only CSS animations. Self-contained.'],
+  ['Story timeline','story', document.querySelector('.stack .m-time').outerHTML, 'Milestones pop in as the line fills.', 'Make a 16:9 HTML slide titled "Our story" with a horizontal timeline. The line fills from left to right and four milestones (Idea 2023, Beta 2024, Launch 2025, Today 2026) pop in one by one. Self-contained.'],
+  ['Flow diagram','diagram', `<div class="mini m-flow"><div class="mh">How an order ships</div><div class="ms">process</div><svg viewBox="0 0 100 56.25"><g fill="none" stroke="#151515" stroke-width=".45" class="dash"><path d="M27 30.6 H36"/><path d="M57 30.6 H66"/></g><path d="M35 29.4 L36.4 30.6 L35 31.8Z M65 29.4 L66.4 30.6 L65 31.8Z" fill="#151515"/></svg><div class="box" style="left:6cqw">Order<small>step 1</small></div><div class="box hot" style="left:37cqw">Pack<small>step 2</small></div><div class="box" style="left:67cqw">Ship<small>step 3</small></div></div>`, 'Boxes and moving arrows in SVG.', 'Make a 16:9 HTML slide titled "How an order ships" with a flow diagram: three rounded boxes (Order, Pack, Ship) joined by arrows with marching dashes. Highlight the middle step in green. Self-contained, SVG only.'],
+  ['Live counter','number', `<div class="mini m-count"><div class="mh">Trees planted</div><div class="ms">live total</div><div class="big" data-count="1284930">0</div><div class="sub">and counting, since 2019</div><svg class="spark" viewBox="0 0 60 20"><polyline points="0,18 8,15 16,16 24,10 32,12 40,6 48,7 60,1" fill="none" stroke="#ee7a58" stroke-width="1.5"/></svg></div>`, 'A number that counts up on screen.', 'Make a 16:9 HTML slide on a black background titled "Trees planted" where a huge coral number counts up from 0 to 1,284,930 with thousands separators, plus a small sparkline. Self-contained.'],
+  ['Donut breakdown','data', document.querySelector('.stack .m-donut').outerHTML, 'Conic gradients, spinning into place.', 'Make a 16:9 HTML slide titled "Where time goes" with a donut chart (Build 42%, Design 26%, Test 18%, Other 14%) that spins into place, and a legend on the left. Self-contained, CSS only.'],
+  ['Code walkthrough','code', `<div class="mini m-code"><div class="mh">Deploy in 3 lines</div><div class="ms">terminal</div><pre><span style="--i:0"><span class="k">$</span> npm run build</span><span style="--i:1"><span class="ok">✓</span> built in 1.2s</span><span style="--i:2"><span class="k">$</span> npm run test</span><span style="--i:3"><span class="ok">✓</span> 42 passed</span><span style="--i:4"><span class="k">$</span> npm run deploy</span><span style="--i:5"><span class="y">→</span> live at your-site.app</span></pre></div>`, 'Lines appear like a real terminal.', 'Make a 16:9 HTML slide in a dark terminal style titled "Deploy in 3 lines". Show commands and their output appearing one line at a time, with green check marks. Self-contained, monospace system font.'],
+];
+$('#grid').innerHTML = TILES.map((t,i)=>`<button type="button" class="tile rv" data-i="${i}">${t[2]}<div class="tt"><b>${t[0]}</b><small>${t[1]}</small></div><p>${t[3]}</p></button>`).join('');
+observeRv();
+
+// count-up numbers
+function countUp(el){ const end=+el.dataset.count; const t0=performance.now(); const f=now=>{ const p=Math.min(1,(now-t0)/2200); el.textContent=Math.round(end*(1-Math.pow(1-p,3))).toLocaleString('en-US'); if(p<1) requestAnimationFrame(f); else setTimeout(()=>countUp(el),2500); }; requestAnimationFrame(f); }
+const cio = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ countUp(e.target); cio.unobserve(e.target);} }));
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+
+// lightbox: FLIP zoom from the tile
+const lb = $('#lb'), frame = $('#lb-frame'); let lbTile = null, lbPrompt = '';
+function place(r){ Object.assign(frame.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}); }
+function bigRect(){ const w=Math.min(innerWidth*.82,(innerHeight*.72)*16/9); const h=w*9/16; return {left:(innerWidth-w)/2, top:Math.max(24,(innerHeight-h)/2-50), width:w, height:h}; }
+$('#grid').addEventListener('click', e => {
+  const t = e.target.closest('.tile'); if(!t) return;
+  const m = t.querySelector('.mini'); lbTile = m; const r = m.getBoundingClientRect();
+  frame.style.transition='none'; frame.innerHTML = m.outerHTML; place(r); frame.querySelectorAll('[data-count]').forEach(countUp);
+  lbPrompt = TILES[+t.dataset.i][4]; $('#lb-prompt').textContent = '“' + lbPrompt + '”';
+  m.style.visibility='hidden'; lb.setAttribute('aria-hidden','false');
+  void frame.offsetWidth; frame.style.transition=''; lb.classList.add('open'); place(bigRect());
+});
+function closeLb(){ if(!lb.classList.contains('open')) return; lb.classList.remove('open'); place(lbTile.getBoundingClientRect());
+  setTimeout(()=>{ lbTile.style.visibility=''; frame.innerHTML=''; lb.setAttribute('aria-hidden','true'); },700); }
+$('#lb-scrim').onclick = closeLb; $('#lb-x').onclick = closeLb;
+addEventListener('keydown', e => { if (e.key==='Escape') closeLb(); });
+$('#lb-copy').onclick = e => copyText(lbPrompt, e.currentTarget);
+
+/* ============================================================
+   PLAYGROUND
+   ============================================================ */
+const EXAMPLE = `<!DOCTYPE html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: grid; place-items: center;
+    background: #fbfaf7; color: #151515;
+    font-family: system-ui, sans-serif;
+  }
+  h1 { font-size: 7vw; letter-spacing: -.04em; margin: 0; }
+  h1 span { color: #b33d27; }
+  p { font-size: 2.2vw; color: #777; text-align: center; }
+  .dot {
+    width: 3vw; height: 3vw; border-radius: 50%;
+    background: #ee7a58; margin: 2vw auto 0;
+    animation: bounce 1s ease-in-out infinite alternate;
+  }
+  @keyframes bounce { to { transform: translateY(-3vw); } }
+</style>
+</head>
+<body>
+  <div>
+    <h1>Hello, <span>Slides</span>.</h1>
+    <p>Replace this with the code your AI wrote.</p>
+    <div class="dot"></div>
+  </div>
+</body>
+</html>`;
+const ta = $('#pg-code'), fr = $('#pg-frame'), scr = $('#pg-screen'), sc = $('#pg-scaler');
+const LV = [.5,.75,1,1.5,2,3]; let zl = 2; // index into LV, relative to fit
+function render(){ fr.srcdoc = ta.value || '<body style="font:20px system-ui;display:grid;place-items:center;height:90vh;color:#999">Paste HTML on the left</body>'; }
+const spacer = document.createElement('div'); spacer.style.cssText='position:absolute;left:0;top:0;pointer-events:none'; scr.append(spacer);
+function applyZoom(){ const fit = scr.clientWidth/1280, z = LV[zl], s = fit*z;
+  sc.style.transform = `scale(${s})`; sc.style.left = Math.max(0,(scr.clientWidth-1280*s)/2)+'px'; sc.style.top = Math.max(0,(scr.clientHeight-720*s)/2)+'px';
+  spacer.style.width = 1280*s+'px'; spacer.style.height = 720*s+'px'; scr.style.overflow = z>1 ? 'auto' : 'hidden';
+  $('#z-val').textContent = z===1 ? 'Fit' : Math.round(z*100)+'%'; }
+ta.value = EXAMPLE; render();
+let deb; ta.addEventListener('input', () => { clearTimeout(deb); deb = setTimeout(render, 350); });
+ta.addEventListener('keydown', e => { if (e.key==='Tab'){ e.preventDefault(); const s=ta.selectionStart; ta.setRangeText('  ', s, ta.selectionEnd, 'end'); } });
+$('#pg-run').onclick = render; $('#pg-ex').onclick = () => { ta.value = EXAMPLE; render(); };
+$('#pg-clear').onclick = () => { ta.value=''; render(); ta.focus(); };
+function zoomTo(i){ const fx=(scr.scrollLeft+scr.clientWidth/2)/Math.max(1,spacer.offsetWidth), fy=(scr.scrollTop+scr.clientHeight/2)/Math.max(1,spacer.offsetHeight);
+  zl = Math.max(0, Math.min(LV.length-1, i)); applyZoom();
+  scr.scrollLeft = fx*spacer.offsetWidth - scr.clientWidth/2; scr.scrollTop = fy*spacer.offsetHeight - scr.clientHeight/2; }
+$('#z-in').onclick = () => zoomTo(zl+1);
+$('#z-out').onclick = () => zoomTo(zl-1);
+$('#z-fit').onclick = () => { zl = 2; applyZoom(); scr.scrollTo(0,0); };
+applyZoom(); addEventListener('resize', applyZoom);
+
+/* ============================================================
+   FIXES + SHORTCUTS
+   ============================================================ */
+const FIXES = [
+  ['Blank slide','Nothing shows up','The slide is blank when I open it. Please check for errors and send the full corrected HTML file again.'],
+  ['Overflow','Text is cut off or scrolls','Some text is cut off and the slide scrolls. Make everything fit inside one 16:9 screen using vw/vh units. Send the full file again.'],
+  ['Too small','Hard to read from the back','The text is too small for a projector. Make all text at least 2.4vw, cut words if needed, and send the full file again.'],
+  ['Broken offline','Fonts or charts missing','It uses things from the internet. Remove every external library, font and image link and do it all in plain HTML, CSS and JS. Send the full file again.'],
+  ['Style','Doesn\'t match my other slides','Restyle this slide to match: background #fbfaf7, text #151515, accent #b33d27, same title size as before. Send the full file again.'],
+  ['Next slide','I want another one','Great. Now make the next slide in exactly the same style about: [your next point]. One full HTML file.'],
+];
+$('#fixes').innerHTML = FIXES.map((f,i)=>`<div class="fix rv"><h3><span>${f[0]}</span>${f[1]}</h3><q>${esc(f[2])}</q><button class="copy" data-i="${i}">Copy fix prompt</button></div>`).join('');
+$('#fixes').addEventListener('click', e => { const b=e.target.closest('.copy'); if(b) copyText(FIXES[+b.dataset.i][2], b); });
+const KEYS = [['→','Next step or slide'],['←','Back'],['E','Edit this slide'],['G','All slides'],['B','Black screen'],['W','White screen'],['L','Laser pointer'],['T','Timer'],['N','Speaker notes'],['F11','Full screen'],['?','All shortcuts'],['O','Open a folder (home)']];
+$('#keysgrid').innerHTML = KEYS.map(k=>`<div class="k rv"><kbd>${k[0]}</kbd><span>${k[1]}</span></div>`).join('');
+observeRv();
+})();
+</script>
+</body>
+</html>

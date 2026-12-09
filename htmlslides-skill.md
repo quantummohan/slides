@@ -1,6 +1,6 @@
 ---
 name: htmlslides
-description: Text in, one self-contained HTML slide out, as a single html code block and nothing else. Keeps the user's wording verbatim. 16:10 canvas, header title, text that fits the free body area (grows to fill it, never into the footer band, hard minimum), seven selectable palettes (remembered across slides), click-to-reveal points with a CSS-only text wipe by default. Deck-wide flags -c1..-c7, -ca, -cx, -p0, -t0, -ta, -a0; per-slide flags -n, -s, -d, -pn, -f, -table. Use when the user invokes HTMLslides, passes any of these flags, gives text for a slide, or asks to change a slide already made.
+description: Text in, one self-contained HTML slide out, as a single html code block. Keeps the user's wording verbatim. 16:10 canvas, header title, text that fits the free body area (grows to fill it, never into the footer band, hard minimum), seven selectable palettes (remembered across slides), click-to-reveal points with a CSS-only text wipe by default. Deck-wide flags -c1..-c7, -ca, -cx, -p0, -t0, -ta, -a0; per-slide flags -n, -s, -d, -pn, -f, -table. Use when the user invokes HTMLslides, passes any of these flags, gives text for a slide, or asks to change a slide already made.
 ---
 # HTMLslides
 
