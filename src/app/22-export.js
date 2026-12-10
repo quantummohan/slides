@@ -56,6 +56,69 @@ async function exportDeck() {
   } catch (e) { toast('Couldn’t make the file. Try again. (' + errMsg(e) + ')', { type: 'error' }); }
   finally { busy(false); }
 }
+/* ================================================================ export: slides only (no presenter, no editor) */
+/* Same packing as combined.html, but the page is a tiny player (C.standaloneHTML). Every asset is stored once
+   and referenced as a "slides-asset:N" token; hidden slides are always left out, since nothing could reach them. */
+async function buildStandalone(onProgress) {
+  const sum = { slides: 0, embedded: 0, bytes: 0, external: [], missing: new Set() }, assets = [], tok = new Map();
+  async function token(p, chain) {
+    if (tok.has(p)) return tok.get(p);
+    const e = S.entries.get(p); if (!e || e.isSlide || chain.includes(p)) return null;
+    const type = C.mimeOf(p, e.type);
+    let a;
+    if (e.external) { a = { external: p }; sum.external.push([p, e.size || 0]); }
+    else {
+      let b; try { b = await entryBlob(e); } catch (err) { ignore(err, 'unreadable asset'); sum.missing.add(p); return null; }
+      if (b.size > LIMITS.exportEmbedMax) { a = { external: p }; sum.external.push([p, b.size]); }
+      else {
+        a = C.extOf(p) === 'css' ? { type: 'text/css', text: await rewrite(await b.text(), dirOf(p), true, chain.concat(p)) }
+          : { type, data: await blobToDataURL(new Blob([b], { type })) };
+        sum.embedded++; sum.bytes += b.size;
+      }
+    }
+    const t = 'slides-asset:' + assets.length; assets.push(a); tok.set(p, t);
+    return t;
+  }
+  async function rewrite(text, baseDir, isCss, chain, urls) {
+    const raws = new Set(); C.replaceRefs(text, isCss, r => { raws.add(r); return null; });
+    const rep = new Map();
+    for (const raw of raws) {
+      const c = C.parseRef(raw); if (!c) continue;
+      const abs = C.normPath(baseDir, c.path); if (!abs) continue;
+      const t = await token(abs, chain); if (t) rep.set(raw, t + c.hash);
+    }
+    if (urls) { /* fetch('data.json') and friends: handed to the deck shim as its urls map */
+      const re = /["'`]([^"'`\s<>(){}]{1,300})["'`]/g; let m;
+      while ((m = re.exec(text))) {
+        const c = C.parseRef(m[1]), abs = c && C.normPath(baseDir, c.path);
+        if (abs && !urls[abs]) { const t = await token(abs, chain); if (t) urls[abs] = t; }
+      }
+    }
+    return rep.size ? C.replaceRefs(text, isCss, r => (rep.has(r) ? rep.get(r) : null)) : text;
+  }
+  const list = S.slides.filter(p => !C.isHiddenPath(p)), slides = [];
+  for (const p of list) {
+    const src = await readText(S.entries.get(p)), urls = {};
+    const html = await rewrite(src.trim() ? src : '<!doctype html><html><head></head><body></body></html>', dirOf(p), false, [], urls);
+    slides.push({ path: p, html: C.injectShim(html, { mode: 'present', active: false, step: 0, dir: dirOf(p), urls, debug: false }) });
+    if (onProgress) onProgress(slides.length, list.length);
+  }
+  sum.slides = slides.length; sum.leftOut = S.slides.length - list.length;
+  return { html: C.standaloneHTML({ title: S.name || 'Presentation', slides, assets }), sum };
+}
+async function exportSlidesOnly() {
+  if (S.view !== 'deck' || !S.slides.length) { toast('Add a slide before downloading.'); return; }
+  if (S.slides.every(C.isHiddenPath)) { toast('Every slide is hidden, so there’s nothing to download. Show a slide in All slides first.'); return; }
+  busy('Building the slides…');
+  try {
+    const { html, sum } = await buildStandalone(exportProgress);
+    const name = (S.name || 'presentation').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 80) || 'presentation';
+    download(name + '.html', html, 'text/html');
+    showSummary(sum, 'Downloaded ' + name + '.html (slides only, no viewer).',
+      'Open it in a browser. → or Space for next, ← for back, F for full screen.');
+  } catch (e) { toast('Couldn’t make the file. Try again. (' + errMsg(e) + ')', { type: 'error' }); }
+  finally { busy(false); }
+}
 /* In-memory decks: write back to the opened combined.html when the browser allows it, otherwise download. */
 async function saveCombined(showSum) {
   if (S.view !== 'deck' || !S.slides.length) { toast('Add a slide before saving.'); return false; }

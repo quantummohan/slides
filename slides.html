@@ -2409,6 +2409,99 @@ function injectShim(html, cfg) {
   return '<!doctype html>' + tag + html;
 }
 
+/* ---------- slides-only export: a tiny player with no presenter or editor ----------
+   standalonePlayer is copied as TEXT into the exported page (like the frame shims), so it may use only browser
+   globals and its own locals. Each slide is already shim-injected; asset references in slides and CSS are
+   "slides-asset:N" tokens, turned into blob: URLs here so an asset used by many slides is stored only once. */
+function standalonePlayer(cfg) {
+  var TOK = /slides-asset:(\d+)/g, made = {}, slides = cfg.slides || [], assets = cfg.assets || [];
+  var stage = document.getElementById('stage'), count = document.getElementById('count');
+  var live = {}, cur = -1, seq = 0, hideT = 0;
+  function fill(text, chain) { return String(text).replace(TOK, function (m, n) { return url(+n, chain) || m; }); }
+  function url(i, chain) {
+    if (made[i] != null) return made[i];
+    var a = assets[i]; if (!a || chain.indexOf(i) >= 0) return '';
+    var b;
+    if (a.external) return (made[i] = a.external); /* too big to embed: kept beside the file */
+    if (a.text != null) b = new Blob([fill(a.text, chain.concat(i))], { type: a.type || 'text/css' });
+    else {
+      var k = a.data.indexOf(','), head = a.data.slice(5, k), body = a.data.slice(k + 1);
+      if (/;base64/i.test(head)) { var bin = atob(body), u = new Uint8Array(bin.length); for (var j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j); b = new Blob([u], { type: a.type }); }
+      else b = new Blob([decodeURIComponent(body)], { type: a.type });
+    }
+    return (made[i] = URL.createObjectURL(b));
+  }
+  function frame(i) {
+    if (live[i]) return live[i];
+    var el = document.createElement('iframe');
+    el.allow = 'autoplay; fullscreen; clipboard-write; encrypted-media; picture-in-picture';
+    el.title = 'Slide ' + (i + 1);
+    var rec = live[i] = { el: el, i: i, ready: false, enter: null };
+    el.srcdoc = fill(slides[i].html, []);
+    stage.appendChild(el);
+    return rec;
+  }
+  function post(rec, m) { if (rec && rec.el.contentWindow) rec.el.contentWindow.postMessage(m, '*'); }
+  function show(i, dir) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i === cur || !slides.length) return;
+    var prev = live[cur], rec = frame(i), enter = { deckCmd: 'enter', dir: dir || 0 };
+    cur = i;
+    if (rec.ready) post(rec, enter); else rec.enter = enter;
+    rec.el.className = 'on';
+    if (prev && prev !== rec) { prev.el.className = ''; post(prev, { deckCmd: 'leave' }); }
+    for (var k in live) if (Math.abs(k - i) > 1) { live[k].el.remove(); delete live[k]; } /* keep the neighbours warm */
+    if (i + 1 < slides.length) frame(i + 1);
+    if (i > 0) frame(i - 1);
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) { void e; /* file: pages may refuse */ }
+    count.textContent = (i + 1) + ' / ' + slides.length; count.className = 'on';
+    clearTimeout(hideT); hideT = setTimeout(function () { count.className = ''; }, 1500);
+  }
+  function step(d) {
+    var rec = live[cur];
+    if (rec && rec.ready) post(rec, { deckCmd: d > 0 ? 'next' : 'prev', seq: ++seq });
+    else show(cur + d, d);
+  }
+  function key(k) {
+    if (/^(ArrowRight|ArrowDown| |PageDown|Enter|n|N)$/.test(k)) step(1);
+    else if (/^(ArrowLeft|ArrowUp|PageUp|Backspace|p|P)$/.test(k)) step(-1);
+    else if (k === 'Home') show(0, 0);
+    else if (k === 'End') show(slides.length - 1, 0);
+    else if (k === 'f' || k === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {});
+    } else return false;
+    return true;
+  }
+  addEventListener('keydown', function (e) { if (!e.metaKey && !e.ctrlKey && !e.altKey && key(e.key)) e.preventDefault(); });
+  addEventListener('message', function (e) {
+    var d = e.data, rec = null;
+    if (!d || d.__deck !== 1) return;
+    for (var k in live) if (live[k].el.contentWindow === e.source) rec = live[k];
+    if (!rec) return; /* only our own frames */
+    if (d.type === 'ready') { rec.ready = true; if (rec.enter) { post(rec, rec.enter); rec.enter = null; } }
+    else if (d.type === 'edge' && rec.i === cur && d.seq === seq) show(cur + d.dir, d.dir);
+    else if (d.type === 'key' && rec.i === cur && !d.metaKey && !d.ctrlKey && !d.altKey) key(String(d.key));
+    else if (d.type === 'goto') { for (var j = 0; j < slides.length; j++) if (slides[j].path === d.path) show(j, j > cur ? 1 : -1); }
+    else if (d.type === 'resolve') post(rec, { deckCmd: 'resolved', rid: d.rid, path: d.path, url: null });
+  });
+  var start = parseInt(String(location.hash).slice(1), 10);
+  show(start > 0 ? start - 1 : 0, 0);
+}
+const PLAYER_CSS = 'html,body{margin:0;height:100%;overflow:hidden;background:#000}' +
+  '#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;visibility:hidden}#stage iframe.on{visibility:visible}' +
+  '#count{position:fixed;right:16px;bottom:14px;z-index:2;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font:600 13px system-ui,sans-serif;' +
+  'opacity:0;transition:opacity .3s;pointer-events:none}#count.on{opacity:1}';
+/* deck = { title, slides:[{path, html}], assets:[{type, data} | {type, text} | {external}] }; slide html is already shim-injected */
+const REQUIRED_NOTICE = 'Required Notice: Copyright (c) 2026 Mohan P (https://github.com/quantummohan)';
+function standaloneHTML(deck, notice = REQUIRED_NOTICE) {
+  return '<!doctype html>\n<!-- Made with Slides. ' + String(notice).replace(/--/g, '- -') + ' -->\n' +
+    '<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(deck.title || 'Presentation') + '</title><style>' + PLAYER_CSS + '</style></head>' +
+    '<body><div id="stage"></div><div id="count" aria-live="polite"></div>' +
+    '<script type="application/json" id="deck">' + safeJSON(deck) + '</' + 'script>' +
+    '<script>(' + standalonePlayer.toString() + ')(JSON.parse(document.getElementById("deck").textContent));</' + 'script>' +
+    '</body></html>\n';
+}
 /* ---------- hidden slides: a file name starting with "_" is skipped while presenting ----------
    The flag lives in the name itself, so it survives reopening from files, other browsers and combined.html. */
 const HIDE_PREFIX = '_';
@@ -2496,7 +2589,7 @@ root.SlidesCore = Object.freeze({
   isSlidePath, dirOf, baseName, stem, extOf, normPath, parseRef, acceptPath, replaceRefs, relPath,
   natCmp, orderSlides, moveItem, moveBlock, validateSlidePath, validateCountdown, parseJump, searchSlides,
   FORMAT_VERSION, migrate, sanitizeMeta, extractDeckJSON, parseDeckData, DECK_FORMAT, cleanText, fmtTime, timerView, nextSlideName, copyName,
-  MIME, mimeOf, History, injectShim, SHIM_CSS,
+  MIME, mimeOf, History, injectShim, SHIM_CSS, standaloneHTML,
   tagGetAttr, tagSetAttr, styleParse, styleSet, cssColorToHex, VOID_TAGS, COMMENT_OPEN,
   hlHTML, hlCSS, hlJS, scanHTML, instrument, escRe, SETTINGS_SCHEMA, sanitizeSettings,
   HIDE_PREFIX, isHiddenPath, toggleHiddenName, nextVisible, firstVisible, lastVisible, shellFrom
@@ -5075,7 +5168,7 @@ $('#st-count').addEventListener('blur', e => { if (!C.validateCountdown(e.target
 $('#st-auto').addEventListener('change', e => { settings.autoReload = e.target.checked; saveSettings(); Watch.start(); });
 $('#st-reset').addEventListener('click', () => { resetOrder(); $('#st-order').textContent = 'By file name'; $('#st-reset').disabled = true; });
 const summaryDlg = scrimDialog('dlg-summary');
-function showSummary(sum, where) {
+function showSummary(sum, where, hint = 'Open the file in a browser to present. Press H for the toolbar, ? for every key.') {
   const mb = b => (b / 1048576).toFixed(b > 1048576 ? 1 : 2) + ' MB';
   const body = $('#sum-body');
   body.replaceChildren(h('p', { text: where }), h('p', { html: '<b>' + sum.slides + '</b> ' + (sum.slides === 1 ? 'slide' : 'slides') + ' · <b>' + sum.embedded + '</b> embedded ' + (sum.embedded === 1 ? 'asset' : 'assets') + ' (' + mb(sum.bytes) + ')' }));
@@ -5085,7 +5178,7 @@ function showSummary(sum, where) {
   } else body.append(h('p', { class: 'muted', text: 'Everything is inside one file.' }));
   if (sum.leftOut) body.append(h('p', { class: 'muted', text: plural(sum.leftOut, 'hidden slide') + ' left out.' }));
   if (sum.missing.size) body.append(h('p', { class: 'bad-text', text: plural(sum.missing.size, 'file') + ' couldn’t be read and were left out: ' + Array.from(sum.missing).slice(0, 5).join(', ') }));
-  body.append(h('p', { class: 'muted', text: 'Open the file in a browser to present. Press H for the toolbar, ? for every key.' }));
+  body.append(h('p', { class: 'muted', text: hint }));
   summaryDlg.open();
 }
 
@@ -5144,6 +5237,69 @@ async function exportDeck() {
     download('combined.html', html, 'text/html');
     if (S.source === 'memory' && !skipHidden) { setDirty(false); } /* an export without hidden slides is not the whole deck */
     showSummary(sum, 'Downloaded combined.html.');
+  } catch (e) { toast('Couldn’t make the file. Try again. (' + errMsg(e) + ')', { type: 'error' }); }
+  finally { busy(false); }
+}
+/* ================================================================ export: slides only (no presenter, no editor) */
+/* Same packing as combined.html, but the page is a tiny player (C.standaloneHTML). Every asset is stored once
+   and referenced as a "slides-asset:N" token; hidden slides are always left out, since nothing could reach them. */
+async function buildStandalone(onProgress) {
+  const sum = { slides: 0, embedded: 0, bytes: 0, external: [], missing: new Set() }, assets = [], tok = new Map();
+  async function token(p, chain) {
+    if (tok.has(p)) return tok.get(p);
+    const e = S.entries.get(p); if (!e || e.isSlide || chain.includes(p)) return null;
+    const type = C.mimeOf(p, e.type);
+    let a;
+    if (e.external) { a = { external: p }; sum.external.push([p, e.size || 0]); }
+    else {
+      let b; try { b = await entryBlob(e); } catch (err) { ignore(err, 'unreadable asset'); sum.missing.add(p); return null; }
+      if (b.size > LIMITS.exportEmbedMax) { a = { external: p }; sum.external.push([p, b.size]); }
+      else {
+        a = C.extOf(p) === 'css' ? { type: 'text/css', text: await rewrite(await b.text(), dirOf(p), true, chain.concat(p)) }
+          : { type, data: await blobToDataURL(new Blob([b], { type })) };
+        sum.embedded++; sum.bytes += b.size;
+      }
+    }
+    const t = 'slides-asset:' + assets.length; assets.push(a); tok.set(p, t);
+    return t;
+  }
+  async function rewrite(text, baseDir, isCss, chain, urls) {
+    const raws = new Set(); C.replaceRefs(text, isCss, r => { raws.add(r); return null; });
+    const rep = new Map();
+    for (const raw of raws) {
+      const c = C.parseRef(raw); if (!c) continue;
+      const abs = C.normPath(baseDir, c.path); if (!abs) continue;
+      const t = await token(abs, chain); if (t) rep.set(raw, t + c.hash);
+    }
+    if (urls) { /* fetch('data.json') and friends: handed to the deck shim as its urls map */
+      const re = /["'`]([^"'`\s<>(){}]{1,300})["'`]/g; let m;
+      while ((m = re.exec(text))) {
+        const c = C.parseRef(m[1]), abs = c && C.normPath(baseDir, c.path);
+        if (abs && !urls[abs]) { const t = await token(abs, chain); if (t) urls[abs] = t; }
+      }
+    }
+    return rep.size ? C.replaceRefs(text, isCss, r => (rep.has(r) ? rep.get(r) : null)) : text;
+  }
+  const list = S.slides.filter(p => !C.isHiddenPath(p)), slides = [];
+  for (const p of list) {
+    const src = await readText(S.entries.get(p)), urls = {};
+    const html = await rewrite(src.trim() ? src : '<!doctype html><html><head></head><body></body></html>', dirOf(p), false, [], urls);
+    slides.push({ path: p, html: C.injectShim(html, { mode: 'present', active: false, step: 0, dir: dirOf(p), urls, debug: false }) });
+    if (onProgress) onProgress(slides.length, list.length);
+  }
+  sum.slides = slides.length; sum.leftOut = S.slides.length - list.length;
+  return { html: C.standaloneHTML({ title: S.name || 'Presentation', slides, assets }), sum };
+}
+async function exportSlidesOnly() {
+  if (S.view !== 'deck' || !S.slides.length) { toast('Add a slide before downloading.'); return; }
+  if (S.slides.every(C.isHiddenPath)) { toast('Every slide is hidden, so there’s nothing to download. Show a slide in All slides first.'); return; }
+  busy('Building the slides…');
+  try {
+    const { html, sum } = await buildStandalone(exportProgress);
+    const name = (S.name || 'presentation').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 80) || 'presentation';
+    download(name + '.html', html, 'text/html');
+    showSummary(sum, 'Downloaded ' + name + '.html (slides only, no viewer).',
+      'Open it in a browser. → or Space for next, ← for back, F for full screen.');
   } catch (e) { toast('Couldn’t make the file. Try again. (' + errMsg(e) + ')', { type: 'error' }); }
   finally { busy(false); }
 }
@@ -5378,6 +5534,7 @@ makeMenu({ name: 'navmenu', btn: $('#nv-more'), box: $('#nav-menu'),
       '-',
       Recent.ok && { id: 'recent', icon: 'i-recent', label: 'Open recent…', disabled: !Recent.list.length, run: () => Recent.show() },
       { id: 'export', icon: 'i-export', label: 'Download as one file', key: 'combined.html', disabled: !S.slides.length, run: () => exportDeck() },
+      { id: 'export-slides', icon: 'i-export', label: 'Download slides only', key: 'no viewer', disabled: !S.slides.length, run: () => exportSlidesOnly() },
       { id: 'exit', icon: 'i-exit', label: 'End show', run: () => closeDeck() }
     ].filter(Boolean);
   } });
@@ -5607,6 +5764,7 @@ window.SlidesApp = Object.freeze({
   openFolderFiles: files => openFileList(Array.from(files), true), /* Files carrying webkitRelativePath, as from a folder <input> */
   goTo: i => Player.goTo(i), next: () => Player.go(1), prev: () => Player.go(-1), skip: dir => Player.skip(dir),
   buildCombined: (o = {}) => buildCombined(null, o),
+  buildStandalone: () => buildStandalone(null),
   /* recent decks; add() takes real FileSystemHandles (tests use the origin-private file system) */
   recent: Object.freeze({ add: (kind, handles) => Recent.add(kind, handles), show: () => Recent.show(),
     get ready() { return Recent.ready; }, get ok() { return Recent.ok; }, get list() { return Recent.list.map(e => ({ kind: e.kind, label: e.label, time: e.time })); } }),

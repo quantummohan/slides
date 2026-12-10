@@ -39,6 +39,7 @@ slides.html  ◄── build.mjs ◄── src/slides.template.html   (@@include
 │   │   01-deck-shim ... builds/fragments, media, keys → parent (postMessage __deck)
 │   │   02-design-shim . Design mode: select, drag, resize, text edit, overlay
 │   │   03-inject ...... injectShim(html, cfg): adds the shims + cfg (incl. debug) to a slide
+│   │   04-player ...... standalonePlayer + standaloneHTML: the page of the "slides only" export
 │   12-hidden (_hidden slides, SETTINGS_SCHEMA, sanitizeSettings)  13-recent-exports (exports list)
 │
 └─ app/  one IIFE; modules are consts in order (later files may use earlier ones)
@@ -55,7 +56,7 @@ slides.html  ◄── build.mjs ◄── src/slides.template.html   (@@include
     20-editor/ ......... Editor = one closure split in sections:
     │   00-state 01-open-close 02-next-slide 03-code-view 04-preview 05-pick
     │   06-design-edits 07-slide-footer 08-inspector 09-format-boxes 10-modes-layout 11-save-api
-    21-settings-dialog  22-export (combined.html)  23-keyboard (KEYMAP → onKey + help)
+    21-settings-dialog  22-export (combined.html; slides only)  23-keyboard (KEYMAP → onKey + help)
     24-wiring (toolbar buttons)  25-menus (⋯ and home Open menu)  26-tour  27-tips (tooltips)
     28-home (HomeRecent "Jump back in", HomeCards, HomeScroll)
     29-boot (browser note, window.SlidesApp, BOOT: opens embedded deck or shows home; closes the IIFE)
@@ -75,6 +76,7 @@ slides.html  ◄── build.mjs ◄── src/slides.template.html   (@@include
 | the inspector / Format pane | `app/20-editor/08-inspector.js`, `09-format-boxes.js`, markup `05-editor.html` |
 | opening decks, folders, files | `app/07-open-deck.js`, `06-files.js`, `10-watch.js` |
 | export / combined.html | `app/22-export.js`, format in `core/04-deck-data.js` |
+| export without the viewer (slides only) | `app/22-export.js` (`buildStandalone`) + player in `core/11-frame-shims/04-player.js` |
 | .slides.json or deck format | `core/03-meta.js` / `04-deck-data.js`: bump `FORMAT_VERSION`, add a `MIGRATIONS` step |
 | a setting | `core/12-hidden.js` `SETTINGS_SCHEMA` + UI in `markup/06-dialogs.html` + `21-settings-dialog.js` |
 | welcome tour / credit / first-use tips | `app/26-tour.js` (Tour, FirstUse) |
@@ -86,7 +88,7 @@ slides.html  ◄── build.mjs ◄── src/slides.template.html   (@@include
 
 ## Rules that keep it safe (tests enforce the starred ones)
 
-- ★ **Shims are copied as text** (`fn.toString()`) into each slide: they may use only browser globals and
+- ★ **Shims (and the slides-only player) are copied as text** (`fn.toString()`) into each slide: they may use only browser globals and
   their own locals, never `C`, `$`, `esc`, `clamp`… Pass data through `cfg`. Use the local `ign()`, not `ignore()`.
 - ★ **KEYMAP is the only list of shortcuts**: no key bound twice; help groups must exist.
 - ★ **CSS**: every `var(--x)` is defined, every `:root` token is used, colours live in 01-tokens,

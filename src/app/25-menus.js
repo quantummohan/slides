@@ -49,6 +49,7 @@ makeMenu({ name: 'navmenu', btn: $('#nv-more'), box: $('#nav-menu'),
       '-',
       Recent.ok && { id: 'recent', icon: 'i-recent', label: 'Open recent…', disabled: !Recent.list.length, run: () => Recent.show() },
       { id: 'export', icon: 'i-export', label: 'Download as one file', key: 'combined.html', disabled: !S.slides.length, run: () => exportDeck() },
+      { id: 'export-slides', icon: 'i-export', label: 'Download slides only', key: 'no viewer', disabled: !S.slides.length, run: () => exportSlidesOnly() },
       { id: 'exit', icon: 'i-exit', label: 'End show', run: () => closeDeck() }
     ].filter(Boolean);
   } });

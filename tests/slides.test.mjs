@@ -74,7 +74,7 @@ test('frame shims use no helper from the surrounding core or app code', () => {
   const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ')
     .replace(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`/g, '""')
     .replace(/(^|[=(,:!&|?{};[]\s*|\breturn\s+|\btypeof\s+)\/(?![*/])(?:\\.|\[(?:\\.|[^\]\\])*\]|[^/\\\n])+\/[gimsuy]*/g, '$1""');
-  for (const name of ['deckShim', 'designShim']) {
+  for (const name of ['deckShim', 'designShim', 'standalonePlayer']) {
     const m = new RegExp('function ' + name + '\\(cfg\\) \\{[\\s\\S]*?\\n\\}\\n').exec(core); assert.ok(m, name);
     const body = strip(m[0]);
     const local = new Set(['cfg', name, ...[...body.matchAll(/\b(?:var|let|const|function)\s+([A-Za-z_$][\w$]*)/g)].map(x => x[1]),

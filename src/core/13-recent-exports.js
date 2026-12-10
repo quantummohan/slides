@@ -32,7 +32,7 @@ root.SlidesCore = Object.freeze({
   isSlidePath, dirOf, baseName, stem, extOf, normPath, parseRef, acceptPath, replaceRefs, relPath,
   natCmp, orderSlides, moveItem, moveBlock, validateSlidePath, validateCountdown, parseJump, searchSlides,
   FORMAT_VERSION, migrate, sanitizeMeta, extractDeckJSON, parseDeckData, DECK_FORMAT, cleanText, fmtTime, timerView, nextSlideName, copyName,
-  MIME, mimeOf, History, injectShim, SHIM_CSS,
+  MIME, mimeOf, History, injectShim, SHIM_CSS, standaloneHTML,
   tagGetAttr, tagSetAttr, styleParse, styleSet, cssColorToHex, VOID_TAGS, COMMENT_OPEN,
   hlHTML, hlCSS, hlJS, scanHTML, instrument, escRe, SETTINGS_SCHEMA, sanitizeSettings,
   HIDE_PREFIX, isHiddenPath, toggleHiddenName, nextVisible, firstVisible, lastVisible, shellFrom
