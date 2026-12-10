@@ -29,7 +29,7 @@ $('#st-count').addEventListener('blur', e => { if (!C.validateCountdown(e.target
 $('#st-auto').addEventListener('change', e => { settings.autoReload = e.target.checked; saveSettings(); Watch.start(); });
 $('#st-reset').addEventListener('click', () => { resetOrder(); $('#st-order').textContent = 'By file name'; $('#st-reset').disabled = true; });
 const summaryDlg = scrimDialog('dlg-summary');
-function showSummary(sum, where, hint = 'Open the file in a browser to present. Press H for the toolbar, ? for every key.') {
+function showSummary(sum, where) {
   const mb = b => (b / 1048576).toFixed(b > 1048576 ? 1 : 2) + ' MB';
   const body = $('#sum-body');
   body.replaceChildren(h('p', { text: where }), h('p', { html: '<b>' + sum.slides + '</b> ' + (sum.slides === 1 ? 'slide' : 'slides') + ' · <b>' + sum.embedded + '</b> embedded ' + (sum.embedded === 1 ? 'asset' : 'assets') + ' (' + mb(sum.bytes) + ')' }));
@@ -39,7 +39,7 @@ function showSummary(sum, where, hint = 'Open the file in a browser to present. 
   } else body.append(h('p', { class: 'muted', text: 'Everything is inside one file.' }));
   if (sum.leftOut) body.append(h('p', { class: 'muted', text: plural(sum.leftOut, 'hidden slide') + ' left out.' }));
   if (sum.missing.size) body.append(h('p', { class: 'bad-text', text: plural(sum.missing.size, 'file') + ' couldn’t be read and were left out: ' + Array.from(sum.missing).slice(0, 5).join(', ') }));
-  body.append(h('p', { class: 'muted', text: hint }));
+  body.append(h('p', { class: 'muted', text: 'Open the file in a browser to present. Press H for the toolbar, ? for every key.' }));
   summaryDlg.open();
 }
 

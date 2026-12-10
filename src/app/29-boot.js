@@ -14,7 +14,6 @@ window.SlidesApp = Object.freeze({
   openFolderFiles: files => openFileList(Array.from(files), true), /* Files carrying webkitRelativePath, as from a folder <input> */
   goTo: i => Player.goTo(i), next: () => Player.go(1), prev: () => Player.go(-1), skip: dir => Player.skip(dir),
   buildCombined: (o = {}) => buildCombined(null, o),
-  buildStandalone: () => buildStandalone(null),
   /* recent decks; add() takes real FileSystemHandles (tests use the origin-private file system) */
   recent: Object.freeze({ add: (kind, handles) => Recent.add(kind, handles), show: () => Recent.show(),
     get ready() { return Recent.ready; }, get ok() { return Recent.ok; }, get list() { return Recent.list.map(e => ({ kind: e.kind, label: e.label, time: e.time })); } }),
